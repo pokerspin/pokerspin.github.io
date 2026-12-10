@@ -4488,7 +4488,7 @@ const SIM=(()=>{
   function cevSpin(){try{const o=cevLoad(),t=sidOf();if(o.sums[t])return;const d=new Date(),z=n=>String(n).padStart(2,'0');
     o.sums[t]=[G.L.b,G.gain||0,G.place||3,G.prize,`${d.getUTCFullYear()}/${z(d.getUTCMonth()+1)}/${z(d.getUTCDate())} ${z(d.getUTCHours())}:${z(d.getUTCMinutes())}:${z(d.getUTCSeconds())}`,G.online?'Expresso Simulation (multijoueur)':'Expresso Simulation'];cevSave(o)}catch(e){}}
   function keep(){try{if(!G||view!=='play'||!H){localStorage.removeItem(CUR);return}const{next,...g}=G;localStorage.setItem(CUR,JSON.stringify({G:g,H:Object.assign({},H,{need:[...H.need]}),t:Date.now()}))}catch(e){}}
-  function resume(){try{const x=JSON.parse(localStorage.getItem(CUR)||'null');if(!x||!x.G||!x.H)return false;G=x.G;G.L=LV[G.li];H=x.H;H.need=new Set(H.need);view='play';
+  function resume(){try{const x=JSON.parse(localStorage.getItem(CUR)||'null');if(!x||!x.G||!x.H)return false;prepEq();/* la force des mains de l'IA doit être prête avant sa première décision */G=x.G;G.L=LV[G.li];H=x.H;H.need=new Set(H.need);view='play';
       if(H.done){G.next=null;const left=G.pl.filter(p=>p.stack>0).length;if(left<=1||G.pl[0].stack<=0)endSpin();else newHand()}else if(H.runout)runout();else loop();return true}catch(e){localStorage.removeItem(CUR);return false}}
   const hasCur=()=>{try{return!!localStorage.getItem(CUR)}catch(e){return false}};
   /* ---------- ranges : quel spot, quelle réponse ---------- */
@@ -4895,7 +4895,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',ini
 $('tab-res').onclick=()=>tab('res');$('tab-leak').onclick=()=>tab('leak');$('tab-rev').onclick=()=>tab('rev');$('l-go').onclick=()=>{tab('res');window.scrollTo({top:0})};$('tab-shots').onclick=()=>tab('shots');$('tab-err').onclick=()=>tab('err');
 updateSum();renderStats();ERR.sync();ERR.badge();newHand();dsGauge(st.streak||0,false);
 /* écran d'ouverture : moins d'une seconde, puis il s'efface (aucun si les animations sont coupées) */
-{const sp=$('ds-splash');if(sp){if(!animOn())sp.remove();else{
+{const sp=$('ds-splash');if(sp){/* une table du multi-tables n'a pas d'écran d'ouverture (ni bêlement) */if(!animOn()||window.__TABLE)sp.remove();else{
   /* écran d'ouverture : environ 3,8 s avec un bêlement de mouton (si le son est activé) ; un toucher l'écourte */
   const end=()=>{if(!sp.isConnected||sp.classList.contains('out'))return;clearTimeout(sp._t);sp.classList.add('out');setTimeout(()=>sp.remove(),260);try{if(mgain&&actx){mgain.gain.setTargetAtTime(0,actx.currentTime,.05);setTimeout(()=>{if(mgain)mgain.gain.value=st.vol==null?.35:st.vol},400)}}catch(e){}};
   sp._t=setTimeout(end,3800);document.addEventListener('pointerdown',end,{once:true,capture:true});
