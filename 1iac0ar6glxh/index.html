@@ -1419,7 +1419,7 @@ Object.assign(I18N.en.t,{"Regarder une pub":"Watch an ad","1 heure d'accès comp
 "Regarde une pub pour 1 h gratuite":"Watch an ad for 1 free hour","Débloquer →":"Unlock →","Sans pub →":"Ad-free →","Version gratuite : une pub = 1 heure d'accès complet.":"Free version: one ad = 1 hour of full access.",
 "Regarde une courte pub pour débloquer toute l'appli pendant 1 heure, ou abonne-toi pour ne plus jamais voir de pub.":"Watch a short ad to unlock the whole app for 1 hour, or subscribe to never see ads again.",
 "La pub a été fermée avant la fin : pas d'heure gratuite cette fois.":"The ad was closed before the end: no free hour this time.","Aucune pub disponible pour le moment. Réessaie dans un instant.":"No ad available right now. Try again in a moment.",
-"Chargement de la pub…":"Loading the ad…","Fermer la pub ?":"Close the ad?","Tu n'auras pas ton heure gratuite.":"You won't get your free hour.","Continuer la pub":"Keep watching","Fermer":"Close","1 heure débloquée":"1 hour unlocked","Continuer":"Continue","Récompense obtenue":"Reward earned","Pub":"Ad","Choix de confidentialité (pubs)":"Privacy choices (ads)","Aperçu : la pub s'affiche ici.":"Preview: the ad shows here."});
+"Chargement de la pub…":"Loading the ad…","Aucun Spin joué en Simulation pour l'instant.":"No Spin played in Simulation yet.","Joue des Spins dans l'onglet Simulation, contre l'IA ou en multijoueur : chaque main et chaque résultat s'ajoutent ici tout seuls, sans rien importer.":"Play Spins in the Simulation tab, against the AI or multiplayer: every hand and result is added here automatically, nothing to import.","Fermer la pub ?":"Close the ad?","Tu n'auras pas ton heure gratuite.":"You won't get your free hour.","Continuer la pub":"Keep watching","Fermer":"Close","1 heure débloquée":"1 hour unlocked","Continuer":"Continue","Récompense obtenue":"Reward earned","Pub":"Ad","Choix de confidentialité (pubs)":"Privacy choices (ads)","Aperçu : la pub s'affiche ici.":"Preview: the ad shows here."});
 I18N.en.r.unshift([/^Récompense dans (\d+) s$/,'Reward in $1 s']);
 I18N.en.r.unshift([/^Accès gratuit : encore (\d+) min(\.?)$/,'Free access: $1 min left$2'],[/^Accès gratuit : encore (\d+) min\. Abonne-toi pour tout garder, sans pub\.$/,'Free access: $1 min left. Subscribe to keep everything, ad-free.']);
 I18N.en.r.unshift([/^(\d+) mains gratuites restantes aujourd'hui$/,'$1 free hands left today'],[/^Essai gratuit : (\d+) jours restants(\.?)$/,'Free trial: $1 days left$2'],[/^Essai gratuit : (.+)\. Abonne-toi quand tu veux pour garder l'accès complet après l'essai\.$/,(m,a)=>T_('Essai gratuit : '+a)+'. Subscribe anytime to keep full access after the trial.']);
@@ -1768,7 +1768,12 @@ window.PST_PAY=(()=>{
     <div id="rev-body"></div>
   </section>
   <section id="res" hidden>
-    <div class="card imp">
+    <div class="rfilters r-src"><div class="flabel">Mains</div><div class="chips" id="r-src"></div></div>
+    <div id="r-sim-empty" class="card empty" hidden>
+      <b>Aucun Spin joué en Simulation pour l'instant.</b>
+      <span>Joue des Spins dans l'onglet Simulation, contre l'IA ou en multijoueur : chaque main et chaque résultat s'ajoutent ici tout seuls, sans rien importer.</span>
+    </div>
+    <div class="card imp" id="r-imp">
       <div class="imp-txt"><b>Importer mes mains Winamax</b>
         <span>Sélectionne les fichiers .txt de ton dossier <code>history</code>, ou un .zip de ce dossier. Les mains déjà importées sont ignorées. Tout reste sur ton appareil.</span></div>
       <div class="imp-btns">
@@ -2866,8 +2871,18 @@ const RES=(()=>{
       const t1=document.createElement('span');t1.textContent='Du';const t2=document.createElement('span');t2.textContent='au';
       w.append(t1,mk(fFrom,v=>fFrom=v),t2,mk(fTo,v=>fTo=v));el.appendChild(w);return}
     if(fPer!=='c')return;const i=document.createElement('input');i.type='number';i.min=1;i.max=3650;i.value=fCust;i.style.cssText='width:76px;margin-left:8px;padding:6px;border-radius:8px;border:1px solid #fff5;background:#0005;color:inherit;font:inherit';i.onchange=()=>{fCust=Math.max(1,parseInt(i.value)||1);render()};const t=document.createElement('span');t.textContent=' jours';t.style.marginLeft='6px';el.appendChild(i);el.appendChild(t)}
+  /* source des mains : Winamax (importées) ou Simulation (jouées dans l'appli) */
+  const tx2=(f,e)=>window.LANG==='en'?e:f;
+  let SRC='wina';try{if(localStorage.getItem('cev-src')==='sim')SRC='sim'}catch(e){}
   function render(){
-    const has=db.hands.length>0;$('r-empty').hidden=has;$('r-body').hidden=!has;$('l-empty').hidden=has;$('l-body').hidden=!has;if(!has)return;
+    const rs=$('r-src');if(rs){chips(rs,[['wina',tx2('Réel','Real')],['sim',tx2('Fictif','Practice')]],SRC,v=>{SRC=v;try{localStorage.setItem('cev-src',v)}catch(e){}});}
+    $('r-imp').hidden=SRC==='sim';{const rc=$('r-clear');if(rc)rc.hidden=SRC==='sim'}
+    if(SRC!=='sim'){$('r-sim-empty').hidden=true;return render0()}
+    const sim=window.__simCev?window.__simCev():{hands:[],sums:{}};const real=db;
+    db={hands:sim.hands.slice().sort((a,b)=>a[2]-b[2]),sums:sim.sums,raw:{},fl:{},tags:{hands:{},players:{}},marks:[],sim:true};
+    try{const has=db.hands.length>0;$('r-sim-empty').hidden=has;$('r-empty').hidden=true;$('r-body').hidden=!has;if(has)render0(true)}finally{db=real}}
+  function render0(simMode){
+    const has=db.hands.length>0;if(!simMode)$('r-empty').hidden=has;$('r-body').hidden=!has;if(!simMode){$('l-empty').hidden=has;$('l-body').hidden=!has}if(!has)return;
     const buys=[...new Set(db.hands.map(h=>h[3].toFixed(2)))].sort((a,b)=>a-b);if(fBuy!=='all'&&!buys.includes(fBuy))fBuy='all';
     chips($('r-buy'),[['all','Tous'],...buys.map(b=>[b,+b===0?'Freeroll':b.replace('.',',')+' €'])],fBuy,v=>fBuy=v);
     chips($('r-per'),[['all','Tout'],['30','30 jours'],['7','7 jours'],['c','Autre'],['d','Dates']],fPer,v=>fPer=v);perUI($('r-per'));
@@ -2903,7 +2918,7 @@ const RES=(()=>{
     $('r-depth').innerHTML=group(bucket,['0','1','2','3','4'],o=>['≤ 7 BB','8 à 12 BB','13 à 17 BB','18 à 22 BB','23 BB et +'][o]);
     const sw=H.filter(h=>h[10]>-2).sort((a,b)=>Math.abs(b[8]-b[9])-Math.abs(a[8]-a[9])).slice(0,8);
     $('r-swings').innerHTML=`<thead><tr><th>Main</th><th>Position</th><th>Équité</th><th>Réel</th><th>CEV</th></tr></thead><tbody>`+sw.map(h=>`<tr><td>${cardsHtml(h[11])}</td><td>${(h[6]?'HU ':'')+h[5]}</td><td>${h[10]>=0?Math.round(h[10]*100)+' %':'–'}</td><td class="${cls(h[8])}">${fmt(h[8])}</td><td class="${cls(h[9])}">${fmt(h[9])}</td></tr>`).join('')+'</tbody>';
-    renderLeaks(H);
+    if(!simMode)renderLeaks(H);
     drawChart(H);
     renderShark();
   }
@@ -4353,7 +4368,7 @@ const SIM=(()=>{
       const el=contrib.filter(i=>live.includes(i));if(!el.length){win[contrib[0]]+=pot;continue}
       const best=live.length>1?Math.max(...el.map(i=>sc[i])):0;const w=live.length>1?el.filter(i=>sc[i]===best):el;
       const share=Math.floor(pot/w.length);w.forEach(i=>win[i]+=share);win[w[0]]+=pot-share*w.length}
-    win.forEach((v,i)=>P(i).stack+=v);H.win=win;keep();
+    win.forEach((v,i)=>P(i).stack+=v);H.win=win;keep();cevHand();
     const ws=[0,1,2].filter(i=>win[i]>H.inv[i]||win[i]>0&&live.length===1);
     note(ws.map(i=>`${P(i).hero?tx('Tu gagnes','You win'):P(i).name+tx(' gagne',' wins')} ${bbs(win[i])}${H.shown?tx(' avec ',' with ')+handName(H.hole[i].concat(H.board)).replace(/^./,c=>c.toLowerCase()):''}`).join(' · '));
     if(win[0]>H.inv[0])sfx('ok');else if(H.inv[0]>0&&win[0]<H.inv[0]&&!H.fold[0])sfx('ko');
@@ -4365,13 +4380,34 @@ const SIM=(()=>{
   function endSpin(){clearTimeout(timer);const s=stats[G.li]=stats[G.li]||{n:0,w:0,net:0};s.n++;
     const won=P(0).stack>0&&G.pl.filter(p=>p.stack>0).length===1;const place=won?1:G.pl.filter(p=>p.stack>0).length+1;
     G.gain=c2(G.split?G.prize*({1:.8,2:.12,3:.08}[place]||0):won?G.prize:0);if(won){s.w++;sfx('end')}s.net+=G.gain-G.L.b;bank.v=c2(bank.v+G.gain);saveBank();updFB();
-    G.place=won?1:G.pl.filter(p=>p.stack>0).length+1;G.won=won;saveStats();view='end';keep();render()}
+    G.place=won?1:G.pl.filter(p=>p.stack>0).length+1;G.won=won;saveStats();view='end';cevSpin();keep();render()}
   const bbs=v=>{const x=v/H.bbv;return(Math.round(x*10)/10).toLocaleString(LOC)+' BB'};
   /* libellé d'action affiché (gardé en français en interne) */
   const LB=l=>EN?({'Couché':'Fold','Check':'Check','Limp':'Limp','Suit':'Call','Tapis':'All-in','Relance':'Raise','Ouvre':'Open','Mise':'Bet'}[l]||l):l;
   function note(t){G.log.push(t);if(G.log.length>40)G.log.shift()}
   /* Spin en cours gardé dans le téléphone : si l'appli est fermée, on le reprend là où il en était */
   const CUR=LS+'-cur';
+  /* ---------- CEV Simulation : chaque main et chaque Spin joués sont gardés pour l'onglet CEV ---------- */
+  const SCEV='spin-sim-cev';
+  function cevLoad(){try{const o=JSON.parse(localStorage.getItem(SCEV)||'null');if(o&&o.hands&&o.sums)return o}catch(e){}return{hands:[],sums:{}}}
+  function cevSave(o){if(o.hands.length>20000)o.hands.splice(0,o.hands.length-20000);try{localStorage.setItem(SCEV,JSON.stringify(o))}catch(e){try{o.hands.splice(0,Math.ceil(o.hands.length/4));localStorage.setItem(SCEV,JSON.stringify(o))}catch(e2){}}}
+  window.__simCev=cevLoad;
+  const sidOf=()=>{if(!G.sid)G.sid=(G.online?'mp-'+G.tid:'')+Date.now().toString(36);return'sim-'+G.sid};
+  /* une main finie : même format que les mains Winamax importées (id, tournoi, date, buy-in, BB, position, HU, tapis effectif en BB, réel, CEV, équité, cartes) */
+  function cevHand(){try{if(!G||!H||!H.done||!H.win||G.cevHand===G.hand)return;G.cevHand=G.hand;
+    if(!H.order||!H.order.includes(0)||!H.hole[0]||!H.hole[0][0]||H.hole[0][0]==='??')return;
+    const st=H.start||[0,1,2].map(i=>P(i).stack-(H.win[i]||0)+(H.inv[i]||0));
+    const opp=H.order.filter(i=>i!==0).map(i=>st[i]);const eff=Math.min(st[0],Math.max(0,...opp));
+    const net=(H.win[0]||0)-(H.inv[0]||0);let ev=net,eq=-2;
+    const live=H.live||H.order.filter(i=>!H.fold[i]);
+    if(H.shown&&!H.fold[0]&&live.length>1&&H.eqs){const k=H.aiStreet!=null?H.aiStreet:3;const e=H.eqs[Math.min(3,k)];
+      if(e&&e[1]&&e[1][0]!=null){eq=e[1][0]/100;const pot=[0,1,2].reduce((a,j)=>a+Math.min(H.inv[j]||0,H.inv[0]||0),0);ev=Math.round(eq*pot-(H.inv[0]||0))}}
+    const pos=H.hu?(H.pos[0]==='BB'?'BB':'SB'):(H.pos[0]||'BB');
+    const o=cevLoad(),id=sidOf()+'-'+G.hand;if(o.hands.some(h=>h[0]===id))return;
+    o.hands.push([id,sidOf(),Date.now(),G.L.b,H.bbv,pos,H.hu?1:0,Math.round(eff/H.bbv*10)/10,net,ev,eq>=0?Math.round(eq*1000)/1000:-2,H.hole[0].join(''),0,0]);cevSave(o)}catch(e){}}
+  /* un Spin fini : comme un résumé de tournoi Expresso (buy-in, gain, place, prize pool, date, nom) */
+  function cevSpin(){try{const o=cevLoad(),t=sidOf();if(o.sums[t])return;const d=new Date(),z=n=>String(n).padStart(2,'0');
+    o.sums[t]=[G.L.b,G.gain||0,G.place||3,G.prize,`${d.getUTCFullYear()}/${z(d.getUTCMonth()+1)}/${z(d.getUTCDate())} ${z(d.getUTCHours())}:${z(d.getUTCMinutes())}:${z(d.getUTCSeconds())}`,G.online?'Expresso Simulation (multijoueur)':'Expresso Simulation'];cevSave(o)}catch(e){}}
   function keep(){try{if(!G||view!=='play'||!H){localStorage.removeItem(CUR);return}const{next,...g}=G;localStorage.setItem(CUR,JSON.stringify({G:g,H:Object.assign({},H,{need:[...H.need]}),t:Date.now()}))}catch(e){}}
   function resume(){try{const x=JSON.parse(localStorage.getItem(CUR)||'null');if(!x||!x.G||!x.H)return false;G=x.G;G.L=LV[G.li];H=x.H;H.need=new Set(H.need);view='play';
       if(H.done){G.next=null;const left=G.pl.filter(p=>p.stack>0).length;if(left<=1||G.pl[0].stack<=0)endSpin();else newHand()}else if(H.runout)runout();else loop();return true}catch(e){localStorage.removeItem(CUR);return false}}
@@ -4571,7 +4607,7 @@ const SIM=(()=>{
     const li=Math.max(0,LV.findIndex(L=>L.b===m.buy));
     G={online:true,tid:m.id,li,L:LV[li],mult:g.mult,prize:g.prize,split:g.split,hand:g.hand,
       pl:[0,1,2].map(k=>{const p=g.pl[S(k)],st=m.seats[S(k)];return{name:k===0?tx('Toi','You'):p.name+(p.bot?' (IA)':''),hero:k===0,stack:p.stack,bot:p.bot,away:p.away||!st.on}}),
-      grade:prev?prev.grade:{ok:0,n:0},miss:prev?prev.miss:[],last:prev&&prev.hand===g.hand?prev.last:null,bannerSeen:prev?prev.bannerSeen:false,quitArm:prev?prev.quitArm:false,
+      grade:prev?prev.grade:{ok:0,n:0},miss:prev?prev.miss:[],sid:prev?prev.sid:null,cevHand:prev?prev.cevHand:null,last:prev&&prev.hand===g.hand?prev.last:null,bannerSeen:prev?prev.bannerSeen:false,quitArm:prev?prev.quitArm:false,
       seen:prev?prev.seen:(g.seq||0),eqHand:prev?prev.eqHand:null,eqs:prev?prev.eqs:null,myTurn:prev?prev.myTurn:false,log:[]};
     const nm=i=>{const k=R(i);return k===0?tx('Tu','You'):G.pl[k].name};
     G.log=(g.log||[]).map(e=>e.k==='hand'?tx(`Main ${e.n} · blindes ${e.s}/${e.b}`,`Hand ${e.n} · blinds ${e.s}/${e.b}`):
@@ -4589,13 +4625,14 @@ const SIM=(()=>{
     const known=i=>H.hole[i][0]&&H.hole[i][0]!=='??';
     if(H.runout&&!H.done){const live=H.order.filter(i=>!H.fold[i]);if(live.every(known))H.liveEq=eqOf(live,H.board)}
     if(H.done&&H.shown&&H.live&&H.live.every(known)){if(G.eqHand!==G.hand){G.eqHand=G.hand;G.eqs=[[tx('Préflop','Preflop'),0],['Flop',3],['Turn',4],['River',5]].map(([n0,k])=>[n0,eqOf(H.live,H.board.slice(0,k))])}H.eqs=G.eqs}
+    if(H.done&&H.win)cevHand();
     /* sons des actions reçues */
     (g.ev||[]).forEach(e=>{if(e.n<=G.seen)return;G.seen=e.n;
       if(e.k==='act'){sfx(e.t==='fold'?'muck':e.t==='check'?'knock':e.t==='call'?'chip':'bet');if(e.allin)sfx('stack')}
       else if(e.k==='deal'||e.k==='board')sfx('deal');else if(e.k==='win'&&H.win&&H.win[0]>H.inv[0])sfx('ok')});
     if(H.turn===0&&!H.done&&!G.myTurn){try{haptic('tap')}catch(e){}sfx('tap')}G.myTurn=H.turn===0&&!H.done;
     if(!g.over)view='play'}
-  function mpEnd(m){const g=m.g,me=m.seat;G.place=g.places[me]||3;G.gain=(g.gains&&g.gains[me])||0;G.won=G.place===1;
+  function mpEnd(m){const g=m.g,me=m.seat;G.place=g.places[me]||3;G.gain=(g.gains&&g.gains[me])||0;G.won=G.place===1;cevSpin();
     const s=stats[G.li]=stats[G.li]||{n:0,w:0,net:0};s.n++;if(G.won){s.w++;sfx('end')}s.net+=G.gain-m.buy;bank.v=c2(bank.v+G.gain);saveStats();saveBank();updFB();
     view='end';mpSend({t:'done'});MP.t=null}
   function mpCreate(b){if(bank.v<b-1e-9)return;if(!MP.name)return askName(()=>mpCreate(b));MP.err='';mpSend({t:'create',buy:b})}
@@ -4851,6 +4888,7 @@ updateSum();renderStats();ERR.sync();ERR.badge();newHand();dsGauge(st.streak||0,
 #pay{position:fixed;inset:0;z-index:58;display:grid;place-items:center;padding:20px;overflow:auto;background:rgba(4,20,13,.82);backdrop-filter:blur(3px)}
 #pay[hidden]{display:none}
 .pay-ad[hidden],.pay-or[hidden]{display:none}
+#res .r-src{margin:0 0 10px}
 #dad{position:fixed;inset:0;z-index:200;background:#000;display:grid;place-items:center}
 #dad video{width:100%;height:100%;object-fit:contain;background:#000}
 #dad .dad-top{position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:8px}
