@@ -2,6 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script>/* multi-tables : cette page est une des tables (index.html?simtable=N-niveau) */(function(){var m=/[?#&]simtable=(\d)-(\d)/.exec(location.search+location.hash);if(m&&window.parent!==window){window.__TABLE={k:+m[1],lv:+m[2]};document.documentElement.classList.add('tablemode')}})()</script>
+<style>html.tablemode .wrap>*:not(#sim),html.tablemode #intro,html.tablemode #pay,html.tablemode #tour,html.tablemode #set-bg,html.tablemode #lic,html.tablemode #ds-splash,html.tablemode #sm-multi{display:none!important}
+html.tablemode #sim{display:block!important}html.tablemode .wrap{padding-top:6px}html.tablemode #sim .sm-fixw,html.tablemode #sim #sm-fix{display:none!important}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Poker Spin Trainer</title>
 <!-- version web installable (iPhone : Partager → « Sur l'écran d'accueil ») ; sans effet dans l'appli Android -->
@@ -788,17 +791,24 @@ body:not(.noanim) #sim .sm-banner.pop{animation:smPop .9s cubic-bezier(.2,.9,.3,
 /* téléphone en paysage : la partie remplit l'écran, la table à gauche, les boutons de mise à droite */
 @media (orientation:landscape) and (max-height:560px){
   #sim.sm-playing{animation:none!important;translate:none!important;transform:none!important;filter:none!important}
-  #sim .sm-play{position:fixed;inset:0;z-index:57;display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,36%);gap:10px;background:var(--bg);
+  #sim .sm-play{position:fixed;inset:0;z-index:57;display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,36%);grid-template-rows:auto auto minmax(0,1fr);column-gap:10px;row-gap:4px;background:var(--bg);
     padding:max(6px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(6px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));overflow:hidden}
-  #sim .sm-pl{display:flex;flex-direction:column;min-height:0;min-width:0}
-  #sim .sm-pr{display:flex;flex-direction:column;gap:6px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 8px}
+  /* la table prend toute la hauteur à gauche ; multiplicateur et infos passent en haut de la colonne de droite */
+  #sim .sm-pl{display:contents}
+  #sim .sm-pl>.sm-banner{grid-column:2;grid-row:1}#sim .sm-pl>.sm-top{grid-column:2;grid-row:2}
+  #sim .sm-pl>.sm-room{grid-column:1;grid-row:1/-1}
+  #sim .sm-pr{grid-column:2;grid-row:3;display:flex;flex-direction:column;gap:6px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 8px}
   #sim .sm-pl .sm-banner{margin:0 0 4px;padding:3px 12px;gap:10px;border-radius:10px}
   #sim .sm-pl .sm-banner .sm-x{font-size:1.5rem}#sim .sm-pl .sm-banner .sm-prize{font-size:1rem}#sim .sm-pl .sm-banner .sm-prize small{font-size:.6rem}
   #sim .sm-pl .sm-top{margin-bottom:2px;font-size:.7rem}
-  #sim .sm-pl .sm-room{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;max-width:none;margin:0;padding:30px 44px 58px}
-  #sim .sm-pl .sm-room.sm-hu{padding-top:46px}
-  #sim .sm-pl .felt{aspect-ratio:2/1;width:min(100%,calc((100dvh - 168px)*2));flex:none}
-  #sim .sm-pl .sm-room.sm-hu .felt{width:min(100%,calc((100dvh - 184px)*2))}
+  #sim .sm-pl .sm-room{min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;max-width:none;margin:0;padding:40px 44px 78px}
+  #sim .sm-pl .sm-room.sm-hu{padding-top:56px}
+  #sim .sm-pl .felt{aspect-ratio:2/1;width:min(100%,calc((100dvh - 132px)*2));flex:none}
+  #sim .sm-pl .sm-room.sm-hu .felt{width:min(100%,calc((100dvh - 148px)*2))}
+  #sim .sm-pl .sm-top{display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:space-between}
+  /* heads-up couché : les cartes du joueur d'en haut passent à gauche de son nom, pour laisser la place au pot et au board */
+  #sim .sm-pl .sm-hu .seat.T .hand.sm-sh{position:absolute;right:calc(100% + 6px);bottom:0;margin:0}
+  #sim .sm-pl .sm-hu .seat.T .sm-made{position:absolute;right:calc(100% + 6px);top:calc(100% + 4px);margin:0;transform:none;white-space:nowrap}
   #sim .sm-pr .sm-act{margin-top:0;grid-template-columns:1fr 1fr;gap:6px;max-width:none}
   #sim .sm-pr .sm-act button{min-height:40px;padding:6px 8px;font-size:.9rem}
   #sim .sm-pr .sm-step{grid-template-columns:40px 1fr 40px;margin-top:2px}
@@ -1419,7 +1429,7 @@ Object.assign(I18N.en.t,{"Regarder une pub":"Watch an ad","1 heure d'accès comp
 "Regarde une pub pour 1 h gratuite":"Watch an ad for 1 free hour","Débloquer →":"Unlock →","Sans pub →":"Ad-free →","Version gratuite : une pub = 1 heure d'accès complet.":"Free version: one ad = 1 hour of full access.",
 "Regarde une courte pub pour débloquer toute l'appli pendant 1 heure, ou abonne-toi pour ne plus jamais voir de pub.":"Watch a short ad to unlock the whole app for 1 hour, or subscribe to never see ads again.",
 "La pub a été fermée avant la fin : pas d'heure gratuite cette fois.":"The ad was closed before the end: no free hour this time.","Aucune pub disponible pour le moment. Réessaie dans un instant.":"No ad available right now. Try again in a moment.",
-"Chargement de la pub…":"Loading the ad…","Aucun Spin joué en Simulation pour l'instant.":"No Spin played in Simulation yet.","Joue des Spins dans l'onglet Simulation, contre l'IA ou en multijoueur : chaque main et chaque résultat s'ajoutent ici tout seuls, sans rien importer.":"Play Spins in the Simulation tab, against the AI or multiplayer: every hand and result is added here automatically, nothing to import.","Fermer la pub ?":"Close the ad?","Tu n'auras pas ton heure gratuite.":"You won't get your free hour.","Continuer la pub":"Keep watching","Fermer":"Close","1 heure débloquée":"1 hour unlocked","Continuer":"Continue","Récompense obtenue":"Reward earned","Pub":"Ad","Choix de confidentialité (pubs)":"Privacy choices (ads)","Aperçu : la pub s'affiche ici.":"Preview: the ad shows here."});
+"Chargement de la pub…":"Loading the ad…","Aucune main fictive pour l’instant. Joue des Spins dans l’onglet Simulation : chaque main se retrouve ici.":"No practice hands yet. Play Spins in the Simulation tab: every hand shows up here.","Aucune main fictive pour l'instant.":"No practice hands yet.","Joue des Spins dans l'onglet Simulation : tes décisions préflop y sont comparées aux ranges, comme pour tes vraies mains.":"Play Spins in the Simulation tab: your preflop decisions are compared to the ranges, just like your real hands.","Aucun Spin joué en Simulation pour l'instant.":"No Spin played in Simulation yet.","Joue des Spins dans l'onglet Simulation, contre l'IA ou en multijoueur : chaque main et chaque résultat s'ajoutent ici tout seuls, sans rien importer.":"Play Spins in the Simulation tab, against the AI or multiplayer: every hand and result is added here automatically, nothing to import.","Fermer la pub ?":"Close the ad?","Tu n'auras pas ton heure gratuite.":"You won't get your free hour.","Continuer la pub":"Keep watching","Fermer":"Close","1 heure débloquée":"1 hour unlocked","Continuer":"Continue","Récompense obtenue":"Reward earned","Pub":"Ad","Choix de confidentialité (pubs)":"Privacy choices (ads)","Aperçu : la pub s'affiche ici.":"Preview: the ad shows here."});
 I18N.en.r.unshift([/^Récompense dans (\d+) s$/,'Reward in $1 s']);
 I18N.en.r.unshift([/^Accès gratuit : encore (\d+) min(\.?)$/,'Free access: $1 min left$2'],[/^Accès gratuit : encore (\d+) min\. Abonne-toi pour tout garder, sans pub\.$/,'Free access: $1 min left. Subscribe to keep everything, ad-free.']);
 I18N.en.r.unshift([/^(\d+) mains gratuites restantes aujourd'hui$/,'$1 free hands left today'],[/^Essai gratuit : (\d+) jours restants(\.?)$/,'Free trial: $1 days left$2'],[/^Essai gratuit : (.+)\. Abonne-toi quand tu veux pour garder l'accès complet après l'essai\.$/,(m,a)=>T_('Essai gratuit : '+a)+'. Subscribe anytime to keep full access after the trial.']);
@@ -1740,6 +1750,11 @@ window.PST_PAY=(()=>{
   </section>
 
   <section id="leak" hidden style="display:flex;flex-direction:column;gap:14px">
+    <div class="rfilters"><div class="flabel">Mains</div><div class="chips" id="l-src"></div></div>
+    <div id="l-sim-empty" class="card empty" hidden>
+      <b>Aucune main fictive pour l'instant.</b>
+      <span>Joue des Spins dans l'onglet Simulation : tes décisions préflop y sont comparées aux ranges, comme pour tes vraies mains.</span>
+    </div>
     <div id="l-empty" class="card empty">
       <b>Aucune main importée pour l'instant.</b>
       <span>Le Leak finder compare tes vraies décisions aux ranges. Importe d'abord tes historiques Winamax dans la page CEV : ils servent aux deux pages.</span>
@@ -1765,6 +1780,7 @@ window.PST_PAY=(()=>{
 
   <section id="rev" hidden style="display:flex;flex-direction:column;gap:14px">
     <div class="card imp"><div class="imp-txt"><b>Replay des mains</b><span>Tes tournois importés, puis leurs mains. Tu avances action par action avec Précédent et Suivant. Tout reste sur ton appareil.</span></div></div>
+    <div class="rfilters"><div class="flabel">Mains</div><div class="chips" id="rev-src"></div></div>
     <div id="rev-body"></div>
   </section>
   <section id="res" hidden>
@@ -2370,9 +2386,13 @@ function pickSpot(){let p=pool();if(!p.length)p=SPOTS.filter(s=>st.spots.include
 const LAD_N=3;
 function ladSteps(key,dir){const[cat,spot]=key.split('|');const d=[...new Set(SPOTS.filter(s=>s.cat===cat&&s.spot===spot).map(s=>s.bb))].sort((a,b)=>a-b);return dir==='down'?d.reverse():d}
 function ladNew(dir){const p=SPOTS.filter(s=>st.cats.includes(s.cat)&&st.spots.includes(spotKey(s)));
-  let keys=[...new Set((p.length?p:SPOTS).map(s=>s.cat+'|'+s.spot))].filter(k=>ladSteps(k,dir).length>1);
-  if(!keys.length)keys=[...new Set(SPOTS.map(s=>s.cat+'|'+s.spot))].filter(k=>ladSteps(k,dir).length>1);
-  const key=keys[Math.floor(Math.random()*keys.length)];return{dir,key,steps:ladSteps(key,dir),i:0,n:0,played:false,same:!!st.ladSame,hand:null}}
+  /* l'échelle suit aussi les profondeurs cochées (au moins deux) ; sinon elle prend toutes celles du spot */
+  const inBB=k=>ladSteps(k,dir).filter(b=>(st.bbs||[]).includes(b));
+  const all=[...new Set((p.length?p:SPOTS).map(s=>s.cat+'|'+s.spot))];
+  let keys=all.filter(k=>inBB(k).length>1),useBB=true;
+  if(!keys.length){keys=all.filter(k=>ladSteps(k,dir).length>1);useBB=false}
+  if(!keys.length){keys=[...new Set(SPOTS.map(s=>s.cat+'|'+s.spot))].filter(k=>ladSteps(k,dir).length>1);useBB=false}
+  const key=keys[Math.floor(Math.random()*keys.length)];return{dir,key,steps:useBB?inBB(key):ladSteps(key,dir),i:0,n:0,played:false,same:!!st.ladSame,hand:null}}
 /* option « même main » : de préférence une main dont la bonne action change selon le tapis */
 function ladHand(L){const[cat,spot]=L.key.split('|');const sp=L.steps.map(b=>SPOTS.find(s=>s.cat===cat&&s.spot===spot&&s.bb===b)).filter(Boolean);
   const top=(s,i)=>s.cells[i].slice().sort((a,b)=>b[1]-a[1])[0][0];
@@ -2471,7 +2491,10 @@ $('f-go').onclick=()=>{ac();sfx('click');foldClose($('filters'));
   /* une série déjà terminée (par ex. à l'ouverture de l'appli) : Démarrer en relance une nouvelle de la même taille, sinon on repart en jeu libre */
   if(runPick!=null){const v=runPick;runPick=null;$('train').classList.remove('done');$('summary').hidden=true;
     if(v>0)startSeries('100',v);else{if(st.series&&st.series.type==='100'){st.series=null;save();$('next').textContent='Main suivante ↵'}renderSeries();newHand()}}
-  else{const se=st.series;if(se&&se.done>=se.total){$('train').classList.remove('done');$('summary').hidden=true;
+  else{/* Démarrer applique toujours les filtres choisis : une révision d'erreurs en cours s'arrête, l'échelle repart avec la sélection */
+    if(st.series&&st.series.type!=='100'&&st.series.done<st.series.total){st.series=null;save();$('next').textContent='Main suivante ↵';renderSeries()}
+    if(st.ladder&&st.ladder.dir){st.ladder=ladNew(st.ladder.dir);save();renderLadder()}
+    const se=st.series;if(se&&se.done>=se.total){$('train').classList.remove('done');$('summary').hidden=true;
     if(se.type==='100'){startSeries('100',se.total)}else{st.series=null;save();renderSeries();newHand()}}
    else newHand()}const t=$('felt');if(t)setTimeout(()=>t.closest('.play,.room,section')?.scrollIntoView({behavior:animOn()?'smooth':'auto',block:'start'}),animOn()?360:60)};
 $('lad-stop').onclick=()=>{st.ladder=null;save();renderLadder()};
@@ -2716,7 +2739,7 @@ const RES=(()=>{
   /* coups repérés dans le texte d'une main (c-bet, probe, donk) : calculés une fois, gardés dans db.fl */
   const flagsOf=t=>{try{return window.__hhFlags?__hhFlags(t).join(','):null}catch(e){return null}};
   /* texte d'une main, pour la rejouer : d'abord en mémoire, sinon dans IndexedDB */
-  window.__hhText=id=>db.raw[id]?Promise.resolve(db.raw[id]):hasIDB?IDB.get(id,'txt').then(t=>{if(t)db.raw[id]=t;return t||null}).catch(()=>null):Promise.resolve(null);
+  window.__hhText=id=>/^sim-/.test(id)?(window.__simTxt?window.__simTxt(id).then(t=>{try{if(t&&SIMD)SIMD.raw[id]=t}catch(e){}return t}):Promise.resolve(null)):db.raw[id]?Promise.resolve(db.raw[id]):hasIDB?IDB.get(id,'txt').then(t=>{if(t)db.raw[id]=t;return t||null}).catch(()=>null):Promise.resolve(null);
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
   const warnFull=()=>{$('r-status').textContent='Attention : la mémoire du téléphone est pleine, les dernières mains importées ne seront pas gardées après fermeture. Libère de la place sur le téléphone puis réimporte-les.'};
   /* la liste des mains d'abord (petite, rapide), puis les textes par paquets de 2000 : si l'appli est fermée en plein
@@ -2727,7 +2750,7 @@ const RES=(()=>{
         if(lsCore){try{localStorage.removeItem(KEY);localStorage.removeItem(RAWKEY)}catch(e){}lsCore=false}})
       .catch(()=>{Object.assign(pend,sent);try{localStorage.setItem(KEY,JSON.stringify(core));lsCore=true}catch(e){warnFull()}})};
   let dirty=false,lastWrite=Promise.resolve();
-  const persist=()=>{if(hasIDB){if(!loaded){dirty=true;return true}lastWrite=lastWrite.then(write,write);return true}
+  const persist=()=>{if(window.__TABLE)return true;if(hasIDB){if(!loaded){dirty=true;return true}lastWrite=lastWrite.then(write,write);return true}
     const {raw,...core}=db;try{localStorage.setItem(KEY,JSON.stringify(core))}catch(e){warnFull();return false}
     try{localStorage.setItem(RAWKEY,JSON.stringify(raw||{}))}catch(e){try{localStorage.removeItem(RAWKEY)}catch(_){}}return true};
   /* ancien gros bloc de texte ('raw' dans IndexedDB) : rangé main par main s'il est raisonnable, sinon supprimé
@@ -2737,7 +2760,7 @@ const RES=(()=>{
     return est.then(u=>{if(u>40e6){db.lostTxt=true;return IDB.del('raw')}
       return IDB.get('raw').then(r=>{if(r&&typeof r==='object'){for(const k in r){pend[k]=r[k];if(db.fl[k]==null){const f=flagsOf(r[k]);if(f!=null)db.fl[k]=f}}}return IDB.del('raw')})})});
   let coreReady=Promise.resolve();
-  if(hasIDB)coreReady=IDB.get('core').then(c=>{if(c&&c.hands&&(!lsCore||c.hands.length>=db.hands.length)){const cache=db.raw;db=c;db.raw=cache;fix()}})
+  if(hasIDB&&!window.__TABLE)coreReady=IDB.get('core').then(c=>{if(c&&c.hands&&(!lsCore||c.hands.length>=db.hands.length)){const cache=db.raw;db=c;db.raw=cache;fix()}})
     .then(migrateOld).catch(()=>{})
     .then(()=>{for(const k in pend)if(db.fl[k]==null){const f=flagsOf(pend[k]);if(f!=null)db.fl[k]=f}
       loaded=true;if(lsCore||dirty||Object.keys(pend).length||db.lostTxt)return lastWrite=write()})
@@ -2874,20 +2897,27 @@ const RES=(()=>{
   /* source des mains : Winamax (importées) ou Simulation (jouées dans l'appli) */
   const tx2=(f,e)=>window.LANG==='en'?e:f;
   let SRC='wina';try{if(localStorage.getItem('cev-src')==='sim')SRC='sim'}catch(e){}
-  function render(){
-    const rs=$('r-src');if(rs){chips(rs,[['wina',tx2('Réel','Real')],['sim',tx2('Fictif','Practice')]],SRC,v=>{SRC=v;try{localStorage.setItem('cev-src',v)}catch(e){}});}
+  let LSRC='wina';try{if(localStorage.getItem('leak-src')==='sim')LSRC='sim'}catch(e){}
+  const simDb=()=>{const sim=window.__simCev?window.__simCev():{hands:[],sums:{}};return{hands:sim.hands.slice().sort((a,b)=>a[2]-b[2]),sums:sim.sums,raw:{},fl:{},tags:{hands:{},players:{}},marks:[],sim:true}};
+  /* Leak Finder : mains réelles ou fictives (Simulation), indépendamment du CEV */
+  function renderL(){const ls=$('l-src');if(ls)chips(ls,[['wina',tx2('Mains réelles','Real hands')],['sim',tx2('Mains fictives','Practice hands')]],LSRC,v=>{LSRC=v;try{localStorage.setItem('leak-src',v)}catch(e){}});
+    const real=db;if(LSRC==='sim')db=simDb();
+    try{const has=db.hands.length>0;$('l-sim-empty').hidden=LSRC!=='sim'||has;$('l-empty').hidden=has||LSRC==='sim';$('l-body').hidden=!has;if(!has)return;
+      const buys=[...new Set(db.hands.map(h=>h[3].toFixed(2)))].sort((a,b)=>a-b);
+      chips($('l-buy'),[['all','Tous'],...buys.map(b=>[b,+b===0?'Freeroll':b.replace('.',',')+' €'])],fBuy,v=>fBuy=v);
+      chips($('l-per'),[['all','Tout'],['30','30 jours'],['7','7 jours'],['c','Autre'],['d','Dates']],fPer,v=>fPer=v);perUI($('l-per'));
+      renderLeaks(filtered())}finally{db=real}}
+  function render(){try{renderL()}catch(e){}
+    const rs=$('r-src');if(rs){chips(rs,[['wina',tx2('Mains réelles','Real hands')],['sim',tx2('Mains fictives','Practice hands')]],SRC,v=>{SRC=v;try{localStorage.setItem('cev-src',v)}catch(e){}});}
     $('r-imp').hidden=SRC==='sim';{const rc=$('r-clear');if(rc)rc.hidden=SRC==='sim'}
     if(SRC!=='sim'){$('r-sim-empty').hidden=true;return render0()}
-    const sim=window.__simCev?window.__simCev():{hands:[],sums:{}};const real=db;
-    db={hands:sim.hands.slice().sort((a,b)=>a[2]-b[2]),sums:sim.sums,raw:{},fl:{},tags:{hands:{},players:{}},marks:[],sim:true};
+    const real=db;db=simDb();
     try{const has=db.hands.length>0;$('r-sim-empty').hidden=has;$('r-empty').hidden=true;$('r-body').hidden=!has;if(has)render0(true)}finally{db=real}}
   function render0(simMode){
-    const has=db.hands.length>0;if(!simMode)$('r-empty').hidden=has;$('r-body').hidden=!has;if(!simMode){$('l-empty').hidden=has;$('l-body').hidden=!has}if(!has)return;
+    const has=db.hands.length>0;if(!simMode)$('r-empty').hidden=has;$('r-body').hidden=!has;if(!has)return;
     const buys=[...new Set(db.hands.map(h=>h[3].toFixed(2)))].sort((a,b)=>a-b);if(fBuy!=='all'&&!buys.includes(fBuy))fBuy='all';
     chips($('r-buy'),[['all','Tous'],...buys.map(b=>[b,+b===0?'Freeroll':b.replace('.',',')+' €'])],fBuy,v=>fBuy=v);
     chips($('r-per'),[['all','Tout'],['30','30 jours'],['7','7 jours'],['c','Autre'],['d','Dates']],fPer,v=>fPer=v);perUI($('r-per'));
-    chips($('l-buy'),[['all','Tous'],...buys.map(b=>[b,+b===0?'Freeroll':b.replace('.',',')+' €'])],fBuy,v=>fBuy=v);
-    chips($('l-per'),[['all','Tout'],['30','30 jours'],['7','7 jours'],['c','Autre'],['d','Dates']],fPer,v=>fPer=v);perUI($('l-per'));
     const H=filtered();const tids=[...new Set(H.map(h=>h[1]))];
     const net=H.reduce((a,h)=>a+h[8],0),ev=H.reduce((a,h)=>a+h[9],0);
     const bbNet=H.reduce((a,h)=>a+uR(h),0),bbEv=H.reduce((a,h)=>a+uE(h),0),bb100=H.reduce((a,h)=>a+(h[4]?h[9]/h[4]:0),0),dU=cUnit==='bb'?1:0;
@@ -2918,7 +2948,6 @@ const RES=(()=>{
     $('r-depth').innerHTML=group(bucket,['0','1','2','3','4'],o=>['≤ 7 BB','8 à 12 BB','13 à 17 BB','18 à 22 BB','23 BB et +'][o]);
     const sw=H.filter(h=>h[10]>-2).sort((a,b)=>Math.abs(b[8]-b[9])-Math.abs(a[8]-a[9])).slice(0,8);
     $('r-swings').innerHTML=`<thead><tr><th>Main</th><th>Position</th><th>Équité</th><th>Réel</th><th>CEV</th></tr></thead><tbody>`+sw.map(h=>`<tr><td>${cardsHtml(h[11])}</td><td>${(h[6]?'HU ':'')+h[5]}</td><td>${h[10]>=0?Math.round(h[10]*100)+' %':'–'}</td><td class="${cls(h[8])}">${fmt(h[8])}</td><td class="${cls(h[9])}">${fmt(h[9])}</td></tr>`).join('')+'</tbody>';
-    if(!simMode)renderLeaks(H);
     drawChart(H);
     renderShark();
   }
@@ -3870,7 +3899,11 @@ function chipStack(btn){if(!animOn())return;const ch=btn.querySelector('.tchip')
   fan.addEventListener('click',e=>{const b=e.target.closest('#fan button');if(!b)return;ac();sfx('stack')});
 })();
 /* ===== Replay : rejoue les mains importées sur une table, action par action ===== */
-const D=()=>(window.__hhDb&&window.__hhDb())||{hands:[],sums:{},raw:{},fl:{}};
+/* source du Replay : mains réelles (importées) ou fictives (Simulation) */
+let REVSRC='wina';try{if(localStorage.getItem('rev-src')==='sim')REVSRC='sim'}catch(e){}
+let SIMD=null;
+const D=()=>{if(REVSRC!=='sim')return(window.__hhDb&&window.__hhDb())||{hands:[],sums:{},raw:{},fl:{}};
+  const v=window.__simCevV||0;if(!SIMD||SIMD.v!==v){const o=window.__simCev?window.__simCev():{hands:[],sums:{}};SIMD={v,hands:o.hands,sums:o.sums,raw:{},fl:{},tags:{hands:{},players:{}},marks:[]}}return SIMD};
 const REV=(()=>{let view={day:null,tid:null,id:null,step:0,unit:'bb'};
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const money=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toLocaleString('fr-FR',{maximumFractionDigits:1});
@@ -4151,7 +4184,10 @@ const REV=(()=>{let view={day:null,tid:null,id:null,step:0,unit:'bb'};
     b.querySelectorAll('[data-fb]').forEach(x=>x.onclick=()=>{const v=+x.dataset.fb;if(!x.dataset.fb)F.bbs=[];else tg(F.bbs,v);go()});
     const r=$('rev-freset');if(r)r.onclick=()=>{F.spots=[];F.sit='';F.sp='';F.bbs=[];F.gd='';view.year=view.month=view.day=view.tid=null;saveF();render()}}
   const noneF='<p class="note2">Aucune main ne correspond à ces filtres.</p>';
-  function render(){const p=window.VOCF;window.VOCF='reg';try{render0()}finally{window.VOCF=p}}
+  function render(){const p=window.VOCF;window.VOCF='reg';try{srcBar();render0()}finally{window.VOCF=p}}
+  function srcBar(){const el=$('rev-src');if(!el)return;const EN=window.LANG==='en';el.innerHTML='';
+    [['wina',EN?'Real hands':'Mains réelles'],['sim',EN?'Practice hands':'Mains fictives']].forEach(([v,l])=>{const b=document.createElement('button');b.className='chip';b.textContent=l;b.setAttribute('aria-pressed',v===REVSRC);
+      b.onclick=()=>{if(REVSRC===v)return;REVSRC=v;try{localStorage.setItem('rev-src',v)}catch(e){}view={day:null,tid:null,id:null,step:0,unit:view.unit};render()};el.appendChild(b)})}
   function render0(){const body=$('rev-body');if(!body)return;
     if(!document.getElementById('rev-css')){const st=document.createElement('style');st.id='rev-css';st.textContent=CSS.replace(/<\/?style>/g,'');document.head.appendChild(st)}
     if(view.marked){const hs=markedIds().map(id=>D().hands.find(h=>h[0]===id)).filter(Boolean).sort((a,c)=>c[2]-a[2]);const T=TG();
@@ -4170,7 +4206,7 @@ const REV=(()=>{let view={day:null,tid:null,id:null,step:0,unit:'bb'};
       body.querySelectorAll('.rev-row').forEach(x=>x.onclick=()=>{const h=hs.find(y=>y[0]===x.dataset.k);ac();view.tid=String(h[1]||'?');view.day=dk(h);view.id=h[0];view.step=0;view.play=true;render()});return}
     if(!view.day){const g={};HS().forEach(h=>{const k=dk(h);(g[k]=g[k]||{k,n:0,net:0});g[k].n++;g[k].net+=h[8]||0});
       const gs=Object.values(g).sort((a,c)=>c.k.localeCompare(a.k));
-      if(!gs.length&&!D().hands.length){body.innerHTML=markBar+'<p class="note2">Aucune main importée. Importe tes fichiers .txt dans l’onglet CEV.</p>';bindMark();return}
+      if(!gs.length&&!D().hands.length){body.innerHTML=markBar+(REVSRC==='sim'?'<p class="note2">Aucune main fictive pour l’instant. Joue des Spins dans l’onglet Simulation : chaque main se retrouve ici.</p>':'<p class="note2">Aucune main importée. Importe tes fichiers .txt dans l’onglet CEV.</p>');bindMark();return}
       const mkN=markedIds().length;
       const MLn=q=>{const [y,m]=q.split('-');const s=new Date(+y,+m-1,1).toLocaleDateString((LANG==='en'?'en-GB':'fr-FR'),{month:'long',year:'numeric'});return s.charAt(0).toUpperCase()+s.slice(1)};
       const agg=f=>{const o={};gs.forEach(x=>{const q=f(x.k);(o[q]=o[q]||{k:q,n:0,net:0});o[q].n+=x.n;o[q].net+=x.net});return Object.values(o).sort((a,c)=>c.k.localeCompare(a.k))};
@@ -4201,7 +4237,7 @@ const REV=(()=>{let view={day:null,tid:null,id:null,step:0,unit:'bb'};
     const raw=(D().raw||{})[view.id];
     if(!raw&&window.__hhText&&view.miss!==view.id){const id=view.id;body.innerHTML='<p class="note2">Chargement de la main…</p>';__hhText(id).then(t=>{if(!t)view.miss=id;if(view.id===id)render()});return}
     const rp=raw?replay(raw):null;const steps=rp?rp.steps:null;const bbv=rp?rp.bb:0;
-    if(!steps){body.innerHTML='<button class="chip" id="rev-back">← Mains</button><p class="note2">Cette main ne peut pas être rejouée. Réimporte une fois tes fichiers .txt : les mains déjà là seront complétées, sans doublon.</p>';$('rev-back').onclick=()=>{view.id=null;render()};return}
+    if(!steps){body.innerHTML='<button class="chip" id="rev-back">← Mains</button><p class="note2">'+(REVSRC==='sim'?'Cette main fictive a été jouée avant la mise à jour du Replay : elle ne peut pas être rejouée.':'Cette main ne peut pas être rejouée. Réimporte une fois tes fichiers .txt : les mains déjà là seront complétées, sans doublon.')+'</p>';$('rev-back').onclick=()=>{view.id=null;render()};return}
     view.step=Math.min(Math.max(0,view.step),steps.length-1);
     const st=steps[view.step];
     const hsT=(fOn()?HS():HS().filter(h=>String(h[1]||'?')===String(view.tid))).sort((a,c)=>a[2]-c[2]);const ix=hsT.findIndex(h=>h[0]===view.id);const nh=ix>=0&&ix<hsT.length-1?hsT[ix+1]:null,ph=ix>0?hsT[ix-1]:null;
@@ -4265,6 +4301,13 @@ const SIM=(()=>{
   /* solde de la Simulation : 50 € au départ ; chaque Spin coûte son buy-in, une victoire rapporte le prix ; free bet = retour à 50 €, une fois par mois */
   let bank={v:50,fb:''};try{const x=JSON.parse(localStorage.getItem(LS+'-bank')||'null');if(x&&typeof x.v==='number')bank=x}catch(e){}
   const saveBank=()=>{try{localStorage.setItem(LS+'-bank',JSON.stringify(bank))}catch(e){}};
+  /* multi-tables : le solde et les stats sont partagés ; on relit la dernière valeur avant de la changer */
+  const reBank=()=>{try{const x=JSON.parse(localStorage.getItem(LS+'-bank')||'null');if(x&&typeof x.v==='number')bank=x}catch(e){}};
+  const reStats=()=>{try{stats=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){}};
+  const TB=window.__TABLE||null;
+  /* le solde change sur une autre table : on l'affiche à jour partout */
+  addEventListener('storage',e=>{if(e.key===LS+'-bank'){reBank();try{const b=document.querySelector('#sim .sm-bank');if(b)b.textContent=tx('Solde','Balance')+' '+eur(bank.v);else if(view==='menu')render()}catch(_){}}});
+  const nTab=()=>{try{return Math.max(1,Math.min(4,+localStorage.getItem(LS+'-ntab')||1))}catch(e){return 1}};
   const c2=v=>Math.round(v*100)/100;
   const month=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
   const fbOk=()=>bank.fb!==month();
@@ -4300,7 +4343,7 @@ const SIM=(()=>{
   const P=i=>G.pl[i];
   const alive=()=>G.pl.map((p,i)=>i).filter(i=>G.pl[i].stack>0||H&&H.inv[i]>0);
   const bbNow=()=>BL[Math.min(BL.length-1,Math.floor(G.hand/PER))][1];
-  function newSpin(li){if(bank.v<LV[li].b-1e-9)return;bank.v=c2(bank.v-LV[li].b);saveBank();updFB();prepEq();let r=Math.random()*1e7,m=2;for(const[x,p]of MULTS[LV[li].b]){if(r<p){m=x;break}r-=p}
+  function newSpin(li){reBank();if(bank.v<LV[li].b-1e-9){if(TB){view='menu';render()}return}bank.v=c2(bank.v-LV[li].b);saveBank();updFB();prepEq();let r=Math.random()*1e7,m=2;for(const[x,p]of MULTS[LV[li].b]){if(r<p){m=x;break}r-=p}
     const L=LV[li];G={li,L,mult:m,prize:L.b*m,split:m>=100,hand:0,btn:Math.floor(Math.random()*3),pl:[{name:tx('Toi','You'),hero:true,stack:START},{name:NAMES[li][0],stack:START},{name:NAMES[li][1],stack:START}],out:[],grade:{ok:0,n:0},miss:[],log:[],last:null};
     view='play';stats[li]=stats[li]||{n:0,w:0,net:0};
     G.roll=SPD>0?(G.mult>=100?26:G.mult>=10?20:G.mult>=4?16:13):0;let k=0;const SEQ=[2,3,2,4,2,3,5,2,10,3,2,4,3,2,5,20,2,3,100,2,4,3,1000,2,5,3];H=null;G.rollV=2;
@@ -4332,7 +4375,7 @@ const SIM=(()=>{
   function postOrder(){/* après le flop : SB, BB, puis BTN (à 2 : BB puis BTN) */const o=H.order;return H.hu?[o[1],o[0]]:[o[1],o[2],o[0]]}
   function apply(i,a){/* a : {t:'fold'|'check'|'call'|'raise',to} */
     if(i===0&&H.bankAt){G.rsv=Math.max(0,(G.rsv??RSV_MS)-Math.max(0,Date.now()-H.bankAt));H.bankAt=0;H.deadline=0}
-    const p=P(i),toCall=H.cur-H.bet[i];let lbl='';
+    const p=P(i),toCall=H.cur-H.bet[i];let lbl='';const cur0=H.cur;
     if(window.__simRec){const eff=Math.min(H.start[i],Math.max(...H.order.filter(j=>j!==i).map(j=>H.start[j])))/H.bbv;window.__simRec.push({i,st:H.street,ctx:H.street===0&&!H.hist.some(x=>x.i===i)?(H.hu?'HU ':'')+H.pos[i]+'|'+H.hist.map(x=>H.pos[x.i]+':'+x.t).join(' '):null,bk:eff<=8?0:eff<=12?1:eff<=17?2:3,t:a.t,allin:a.t==='raise'&&a.to>=H.bet[i]+p.stack,tc:toCall,agg:H.pfAgg===i,bet0:H.cur===0})}
     if(H.street===0&&!H.act[i])H.act[i]=a.t;
     if(a.t==='fold'){H.fold[i]=true;lbl='Couché';sfx('muck')}
@@ -4343,6 +4386,7 @@ const SIM=(()=>{
       lbl=p.stack===0?'Tapis':H.street===0?(H.hist.some(h=>h.t==='raise'||h.t==='limp')?'Relance':'Ouvre'):(toCall>0?'Relance':'Mise');
       if(opened){H.need=new Set(H.order.filter(j=>j!==i&&canAct(j)));H.lastAgg=i}sfx('bet');if(p.stack===0)sfx('stack')}
     H.need.delete(i);
+    (H.ax=H.ax||[]).push({i,st:H.street,t:a.t==='raise'?(cur0===0?'bet':'raise'):a.t,to:H.bet[i],ai:p.stack===0&&(a.t==='call'||a.t==='raise')});
     if(H.street===0)H.hist.push({i,t:a.t==='raise'&&p.stack===0?'allin':a.t==='call'&&H.cur===H.bbv&&i!==H.bb?'limp':a.t,to:H.bet[i]});
     H.lastLbl={i,l:lbl};note(`${p.hero?tx('Tu','You'):p.name}${tx(' : ',': ')}${LB(lbl)}${a.t==='call'||a.t==='raise'?' '+bbs(H.bet[i]):''}`);
     advance(i)}
@@ -4377,7 +4421,7 @@ const SIM=(()=>{
     const left=G.pl.filter(p=>p.stack>0).length;
     G.next=()=>{clearTimeout(timer);G.next=null;if(left<=1||P(0).stack<=0)endSpin();else newHand()};
     /* abattage : on laisse le temps de lire les équités (bouton « Main suivante », ou 12 s) */timer=setTimeout(()=>G.next&&G.next(),(H.shown?12000:1500)*SPD)}
-  function endSpin(){clearTimeout(timer);const s=stats[G.li]=stats[G.li]||{n:0,w:0,net:0};s.n++;
+  function endSpin(){clearTimeout(timer);reBank();reStats();const s=stats[G.li]=stats[G.li]||{n:0,w:0,net:0};s.n++;
     const won=P(0).stack>0&&G.pl.filter(p=>p.stack>0).length===1;const place=won?1:G.pl.filter(p=>p.stack>0).length+1;
     G.gain=c2(G.split?G.prize*({1:.8,2:.12,3:.08}[place]||0):won?G.prize:0);if(won){s.w++;sfx('end')}s.net+=G.gain-G.L.b;bank.v=c2(bank.v+G.gain);saveBank();updFB();
     G.place=won?1:G.pl.filter(p=>p.stack>0).length+1;G.won=won;saveStats();view='end';cevSpin();keep();render()}
@@ -4386,11 +4430,11 @@ const SIM=(()=>{
   const LB=l=>EN?({'Couché':'Fold','Check':'Check','Limp':'Limp','Suit':'Call','Tapis':'All-in','Relance':'Raise','Ouvre':'Open','Mise':'Bet'}[l]||l):l;
   function note(t){G.log.push(t);if(G.log.length>40)G.log.shift()}
   /* Spin en cours gardé dans le téléphone : si l'appli est fermée, on le reprend là où il en était */
-  const CUR=LS+'-cur';
+  const CUR=LS+'-cur'+(window.__TABLE?'-t'+window.__TABLE.k:'');
   /* ---------- CEV Simulation : chaque main et chaque Spin joués sont gardés pour l'onglet CEV ---------- */
   const SCEV='spin-sim-cev';
   function cevLoad(){try{const o=JSON.parse(localStorage.getItem(SCEV)||'null');if(o&&o.hands&&o.sums)return o}catch(e){}return{hands:[],sums:{}}}
-  function cevSave(o){if(o.hands.length>20000)o.hands.splice(0,o.hands.length-20000);try{localStorage.setItem(SCEV,JSON.stringify(o))}catch(e){try{o.hands.splice(0,Math.ceil(o.hands.length/4));localStorage.setItem(SCEV,JSON.stringify(o))}catch(e2){}}}
+  function cevSave(o){window.__simCevV=(window.__simCevV||0)+1;if(o.hands.length>20000)o.hands.splice(0,o.hands.length-20000);try{localStorage.setItem(SCEV,JSON.stringify(o))}catch(e){try{o.hands.splice(0,Math.ceil(o.hands.length/4));localStorage.setItem(SCEV,JSON.stringify(o))}catch(e2){}}}
   window.__simCev=cevLoad;
   const sidOf=()=>{if(!G.sid)G.sid=(G.online?'mp-'+G.tid:'')+Date.now().toString(36);return'sim-'+G.sid};
   /* une main finie : même format que les mains Winamax importées (id, tournoi, date, buy-in, BB, position, HU, tapis effectif en BB, réel, CEV, équité, cartes) */
@@ -4403,8 +4447,43 @@ const SIM=(()=>{
     if(H.shown&&!H.fold[0]&&live.length>1&&H.eqs){const k=H.aiStreet!=null?H.aiStreet:3;const e=H.eqs[Math.min(3,k)];
       if(e&&e[1]&&e[1][0]!=null){eq=e[1][0]/100;const pot=[0,1,2].reduce((a,j)=>a+Math.min(H.inv[j]||0,H.inv[0]||0),0);ev=Math.round(eq*pot-(H.inv[0]||0))}}
     const pos=H.hu?(H.pos[0]==='BB'?'BB':'SB'):(H.pos[0]||'BB');
-    const o=cevLoad(),id=sidOf()+'-'+G.hand;if(o.hands.some(h=>h[0]===id))return;
-    o.hands.push([id,sidOf(),Date.now(),G.L.b,H.bbv,pos,H.hu?1:0,Math.round(eff/H.bbv*10)/10,net,ev,eq>=0?Math.round(eq*1000)/1000:-2,H.hole[0].join(''),0,0]);cevSave(o)}catch(e){}}
+    const o=cevLoad(),id=sidOf()+'-'+G.hand;if(o.hands.some(h=>h[0]===id))return;cevText(id);
+    o.hands.push([id,sidOf(),Date.now(),G.L.b,H.bbv,pos,H.hu?1:0,Math.round(eff/H.bbv*10)/10,net,ev,eq>=0?Math.round(eq*1000)/1000:-2,H.hole[0].join(''),G.lk&&G.lk.hand===G.hand?G.lk.sk:0,G.lk&&G.lk.hand===G.hand?G.lk.f:0]);cevSave(o)}catch(e){}}
+  /* historique texte d'une main fictive (même format que Winamax) : le Replay la rejoue comme une vraie main */
+  const SIMTXT=(()=>{let dbp=null;const open=()=>dbp||(dbp=new Promise((ok,ko)=>{try{const r=indexedDB.open('spin-sim',1);r.onupgradeneeded=()=>r.result.createObjectStore('txt');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}}));
+    const tx0=(m,f)=>open().then(d=>new Promise((ok,ko)=>{const t=d.transaction('txt',m),st=t.objectStore('txt');const q=f(st);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ko(t.error)}));
+    return{put:(id,t)=>tx0('readwrite',st=>st.put(t,id)).then(()=>tx0('readonly',st=>st.count())).then(n=>{if(n>6000)return tx0('readwrite',st=>{let k=0;const c=st.openCursor();c.onsuccess=()=>{const cu=c.result;if(cu&&k++<1000){cu.delete();cu.continue()}};return null})}).catch(()=>{}),
+      get:id=>tx0('readonly',st=>st.get(id)).then(t=>t||null).catch(()=>null)}})();
+  window.__simTxt=SIMTXT.get;
+  function hhText(id,names,st,pos,btnI,sbI,bbI,sbv,bbv,ax,board,hole,shown,win,inv,order){const d=new Date(),z=n=>String(n).padStart(2,'0'),N=i=>names[i];
+    const L=[`Winamax Poker - Tournament "Expresso Simulation" buyIn: ${G.L.b.toFixed(2)}€ level: 1 - HandId: #${id} - Holdem no limit (${sbv}/${bbv}) - ${d.getUTCFullYear()}/${z(d.getUTCMonth()+1)}/${z(d.getUTCDate())} ${z(d.getUTCHours())}:${z(d.getUTCMinutes())}:${z(d.getUTCSeconds())} UTC`,
+      `Table: 'Simulation' 3-max (real money) Seat #${btnI+1} is the button`];
+    order.slice().sort((a,b)=>a-b).forEach(i=>L.push(`Seat ${i+1}: ${N(i)} (${st[i]})`));
+    L.push('*** ANTE/BLINDS ***');const bet=[0,0,0];
+    if(sbI!=null){const x=Math.min(sbv,st[sbI]);bet[sbI]=x;L.push(`${N(sbI)} posts small blind ${x}`)}
+    {const x=Math.min(bbv,st[bbI]);bet[bbI]=x;L.push(`${N(bbI)} posts big blind ${x}`)}
+    if(hole[0]&&hole[0][0]&&hole[0][0]!=='??')L.push(`Dealt to ${N(0)} [${hole[0].join(' ')}]`);
+    L.push('*** PRE-FLOP ***');let s0=0,cur=bbv;const left=st.slice();left[sbI??0]-=sbI!=null?bet[sbI]:0;left[bbI]-=bet[bbI];
+    const SN=['','FLOP','TURN','RIVER'],bd=k=>k===1?`[${board.slice(0,3).join(' ')}]`:`[${board.slice(0,k+1).join(' ')}][${board[k+1]}]`;
+    for(const a of ax){while(a.st>s0){s0++;bet.fill(0);cur=0;if(board.length>=s0+2)L.push(`*** ${SN[s0]} *** ${bd(s0)}`)}
+      const A=a.ai?' and is all-in':'';
+      if(a.t==='fold')L.push(`${N(a.i)} folds`);else if(a.t==='check')L.push(`${N(a.i)} checks`);
+      else if(a.to<=cur||a.t==='call'){const x=a.to-bet[a.i];bet[a.i]=a.to;left[a.i]-=x;L.push(`${N(a.i)} calls ${x}${A}`)}
+      else if(cur===0){const x=a.to-bet[a.i];bet[a.i]=a.to;left[a.i]-=x;cur=a.to;L.push(`${N(a.i)} bets ${x}${A}`)}
+      else{const x=a.to-bet[a.i];L.push(`${N(a.i)} raises ${a.to-cur} to ${a.to}${A}`);bet[a.i]=a.to;left[a.i]-=x;cur=a.to}}
+    while(s0<3&&board.length>=s0+3){s0++;L.push(`*** ${SN[s0]} *** ${bd(s0)}`)}
+    /* mise non payée rendue, puis gains */
+    const live=order.filter(i=>inv[i]>0);const top=Math.max(...live.map(i=>inv[i])),sec=Math.max(0,...live.filter(i=>inv[i]!==top||live.filter(j=>inv[j]===top).length>1).map(i=>inv[i]));
+    const back={};const tops=live.filter(i=>inv[i]===top);if(tops.length===1&&top>sec){back[tops[0]]=top-sec;L.push(`Uncalled bet (${top-sec}) returned to ${N(tops[0])}`)}
+    if(shown){L.push('*** SHOW DOWN ***');shown.forEach(i=>{if(hole[i]&&hole[i][0]&&hole[i][0]!=='??')L.push(`${N(i)} shows [${hole[i].join(' ')}]`)})}
+    order.forEach(i=>{const w=(win[i]||0)-(back[i]||0);if(w>0)L.push(`${N(i)} collected ${w} from pot`)});
+    L.push('*** SUMMARY ***');return L.join('\n')}
+  function cevText(id){try{if(!H||!H.ax&&!G.online)return;const names=G.pl.map((p,i)=>i===0?tx('Toi','You'):String(p.name||'Joueur '+(i+1)).replace(/ \(IA\)$/,''));
+    const st=H.start||[0,1,2].map(i=>P(i).stack-(H.win[i]||0)+(H.inv[i]||0));const by=p=>Object.keys(H.pos).map(Number).find(i=>H.pos[i]===p);
+    const btnI=H.hu?by('BTN'):by('BTN'),sbI=H.hu?btnI:by('SB'),bbI=by('BB');
+    const ax=G.online?(G.hax||[]):H.ax;const sv=H.sbv||Math.round(H.bbv/2);
+    const shown=H.shown?(H.live||H.order.filter(i=>!H.fold[i])):null;
+    SIMTXT.put(id,hhText(id,names,st,H.pos,btnI,H.hu?btnI:sbI,bbI,sv,H.bbv,ax,H.board,H.hole,shown,H.win,H.inv,H.order))}catch(e){}}
   /* un Spin fini : comme un résumé de tournoi Expresso (buy-in, gain, place, prize pool, date, nom) */
   function cevSpin(){try{const o=cevLoad(),t=sidOf();if(o.sums[t])return;const d=new Date(),z=n=>String(n).padStart(2,'0');
     o.sums[t]=[G.L.b,G.gain||0,G.place||3,G.prize,`${d.getUTCFullYear()}/${z(d.getUTCMonth()+1)}/${z(d.getUTCDate())} ${z(d.getUTCHours())}:${z(d.getUTCMinutes())}:${z(d.getUTCSeconds())}`,G.online?'Expresso Simulation (multijoueur)':'Expresso Simulation'];cevSave(o)}catch(e){}}
@@ -4522,7 +4601,7 @@ const SIM=(()=>{
     const fams=rc.c.filter(x=>x[1]>0).map(([k,pp])=>[FAMG(k,rc.s.cat,rc.s.spot),k,pp]);
     const ok=fams.some(([f])=>f===fam||(fam==='ALLIN_C'&&(f==='CALL'||f==='ALLIN')));
     const best=fams.slice().sort((x,y)=>y[2]-x[2])[0];
-    G.grade.n++;if(ok)G.grade.ok++;
+    G.grade.n++;if(ok)G.grade.ok++;G.lk={hand:G.hand,sk:rc.s.cat+'|'+rc.s.spot,f:fam==='ALLIN_C'?'CALL':fam};
     G.last={ok,txt:ok?tx('Conforme à la range','Matches the range'):tx('La range joue : ','The range plays: '),act:ok?'':actName(best[1],rc.s.cat,rc.s.spot),freq:!ok&&best[2]<100?` (${best[2]}${tx(' %','%')})`:'',spot:rc.s.spot+' · '+rc.s.bb+' BB'};
     if(!ok){haptic('ko');const hi=cls(H.hole[0]);
       /* l'erreur part dans le menu Erreurs (révision espacée), et dans la liste de fin de Spin */
@@ -4607,7 +4686,7 @@ const SIM=(()=>{
     const li=Math.max(0,LV.findIndex(L=>L.b===m.buy));
     G={online:true,tid:m.id,li,L:LV[li],mult:g.mult,prize:g.prize,split:g.split,hand:g.hand,
       pl:[0,1,2].map(k=>{const p=g.pl[S(k)],st=m.seats[S(k)];return{name:k===0?tx('Toi','You'):p.name+(p.bot?' (IA)':''),hero:k===0,stack:p.stack,bot:p.bot,away:p.away||!st.on}}),
-      grade:prev?prev.grade:{ok:0,n:0},miss:prev?prev.miss:[],sid:prev?prev.sid:null,cevHand:prev?prev.cevHand:null,last:prev&&prev.hand===g.hand?prev.last:null,bannerSeen:prev?prev.bannerSeen:false,quitArm:prev?prev.quitArm:false,
+      grade:prev?prev.grade:{ok:0,n:0},miss:prev?prev.miss:[],sid:prev?prev.sid:null,cevHand:prev?prev.cevHand:null,lk:prev?prev.lk:null,hax:prev&&prev.hand===g.hand?prev.hax:[],hseen:prev&&prev.hand===g.hand?prev.hseen:0,last:prev&&prev.hand===g.hand?prev.last:null,bannerSeen:prev?prev.bannerSeen:false,quitArm:prev?prev.quitArm:false,
       seen:prev?prev.seen:(g.seq||0),eqHand:prev?prev.eqHand:null,eqs:prev?prev.eqs:null,myTurn:prev?prev.myTurn:false,log:[]};
     const nm=i=>{const k=R(i);return k===0?tx('Tu','You'):G.pl[k].name};
     G.log=(g.log||[]).map(e=>e.k==='hand'?tx(`Main ${e.n} · blindes ${e.s}/${e.b}`,`Hand ${e.n} · blinds ${e.s}/${e.b}`):
@@ -4616,6 +4695,8 @@ const SIM=(()=>{
       e.k==='win'?e.w.map((v,i)=>v>0?`${R(i)===0?tx('Tu gagnes','You win'):G.pl[R(i)].name+tx(' gagne',' wins')} ${bbF(v,e.bb)}`:'').filter(Boolean).join(' · '):'');
     const h=g.H;if(!h){H=null;return}
     const rot=a=>[0,1,2].map(k=>a[S(k)]);
+    /* actions de la main pour l'historique (Replay) : reconstruites depuis h.hist (préflop) et les événements du serveur */
+    try{const evs=(g.ev||[]).filter(e=>e.k==='act'&&e.n>G.hseen);evs.forEach(e=>{G.hseen=e.n;G.hax.push({i:R(e.i),st:e.st??h.street,t:e.t,to:e.to??0,ai:!!e.allin})})}catch(e){}
     H={hole:rot(h.hole),board:h.board,inv:rot(h.inv),bet:rot(h.bet),fold:rot(h.fold),street:h.street,cur:h.cur,minR:h.minR,order:h.order.map(R),pos:{},sb:R(h.sb),bb:R(h.bb),bbv:h.bbv,
       turn:h.turn<0?-1:R(h.turn),done:h.done,shown:h.shown,runout:h.runout,aiStreet:h.aiStreet,win:h.win?rot(h.win):null,live:h.live?h.live.map(R):null,
       lastLbl:h.lastLbl?{i:R(h.lastLbl.i),l:h.lastLbl.l}:null,hist:h.hist.map(x=>({i:R(x.i),t:x.t,to:x.to})),start:rot(h.start),pfAgg:h.pfAgg==null?null:R(h.pfAgg),lastAgg:h.lastAgg==null?null:R(h.lastAgg),
@@ -4675,12 +4756,18 @@ const SIM=(()=>{
     <input id="sm-name" maxlength="16" value="${esc(MP.name)}" placeholder="${tx('ex. Kevin','e.g. Kevin')}" autocomplete="nickname"><button class="next" id="sm-name-ok">OK</button><button class="ghost" id="sm-cancel">${tx('Annuler','Cancel')}</button></div>`}
   function bindMenu(box){
     box.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;render()});
-    box.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{ac();if(mpOn()){choose=+b.dataset.lv;view='choose';render()}else{sfx('spin');newSpin(+b.dataset.lv)}});
+    box.querySelectorAll('[data-nt]').forEach(b=>b.onclick=()=>{ac();try{localStorage.setItem(LS+'-ntab',b.dataset.nt)}catch(e){}render()});
+    box.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{ac();const li=+b.dataset.lv;
+      if(mode==='ai'&&nTab()>1&&window.MT){const n=Math.max(1,Math.min(nTab(),Math.floor((bank.v+1e-9)/LV[li].b)));if(n>1){sfx('spin');MT.open(li,n);return}}
+      if(mpOn()){choose=li;view='choose';render()}else{sfx('spin');newSpin(li)}});
     box.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{ac();mpCreate(+b.dataset.open)});
     box.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>{ac();const t=MP.lobby.find(x=>x.id===b.dataset.join);if(t)mpJoin(t)});
     const rn=$('sm-rename');if(rn)rn.onclick=e=>{e.preventDefault();askName(()=>{view='menu';render()})}}
-  function render(){render1();try{tickClock()}catch(e){}}
-  function render1(){const box=$('sim-body');if(!box)return;mpConnect();$('sim').classList.remove('sm-playing');
+  function render(){render1();try{tickClock()}catch(e){}if(TB)tellParent()}
+  /* une table du multi-tables prévient la fenêtre principale : à toi de jouer ? fini ? */
+  function tellParent(){try{parent.postMessage({spinTable:TB.k,view,need:!!(G&&H&&view==='play'&&!H.done&&H.turn===0),dl:H&&H.deadline||0,mult:G?G.mult:0,stack:G&&H?Math.round(P(0).stack/H.bbv*10)/10:0,won:!!(G&&G.won),place:G&&G.place||0,gain:G&&G.gain||0},'*')}catch(e){}}
+  function tableStart(){mode='ai';if(!resume())newSpin(TB.lv);else render()}
+  function render1(){const box=$('sim-body');if(!box)return;if(!TB)mpConnect();$('sim').classList.remove('sm-playing');
     /* écrans du multijoueur : choix de l'adversaire, pseudo, salle d'attente */
     if(view==='choose'&&choose!=null){box.innerHTML=chooseHtml(choose);const li=choose;
       $('sm-vs-ai').onclick=()=>{ac();choose=null;sfx('spin');newSpin(li)};$('sm-cancel').onclick=()=>{choose=null;view='menu';render()};
@@ -4700,8 +4787,8 @@ const SIM=(()=>{
       ${G.miss.length?`<div class="sm-miss"><p class="sm-mt">${tx('Tes erreurs préflop','Your preflop mistakes')}</p>${G.miss.map(m=>`<div class="sm-mr"><span class="sm-mc">${realCards(m.cards)}</span><span class="sm-mx"><b>${esc(m.spot)} · ${m.bb} BB</b><small>${tx('Tu as joué : ','You played: ')}${esc(m.did)}</small><small class="ok">${tx('La range : ','The range: ')}<span>${esc(m.best)}</span>${m.bf||''}</small></span></div>`).join('')}
         <button class="next" id="sm-fix">${tx(`Retravailler ces ${G.miss.length} main${G.miss.length>1?'s':''}`,`Rework ${G.miss.length>1?'these '+G.miss.length+' hands':'this hand'}`)}</button><p class="note2">${tx('Elles sont aussi dans le menu Erreurs, en orange, et reviendront en révision.','They are also in the Mistakes menu, in orange, and will come back for review.')}</p></div>`:''}
       <p class="note2">${tx(`Ce niveau : ${s.n} Spin${s.n>1?'s':''}, ${s.w} victoire${s.w>1?'s':''}, bilan ${s.net>=0?'+':'−'}${eur(Math.abs(s.net))}`,`This level: ${s.n} Spin${s.n!==1?'s':''}, ${s.w} win${s.w!==1?'s':''}, net ${s.net>=0?'+':'−'}${eur(Math.abs(s.net))}`)}</p>
-      <div class="row">${G.online?`<button class="next" id="sm-lobby">${tx('Retour au salon','Back to the lobby')}</button>`:`<button class="next" id="sm-again">${tx('Rejouer ce niveau','Play this level again')}</button>`}${!G.online&&G.won&&G.li<LV.length-1?`<button class="next" id="sm-up">${tx('Niveau suivant : ','Next level: ')}${eur(LV[G.li+1].b)}</button>`:''}<button class="ghost" id="sm-menu">${tx('Choisir un niveau','Choose a level')}</button></div></div>`;
-      if($('sm-again'))$('sm-again').onclick=()=>{ac();newSpin(G.li)};if($('sm-lobby'))$('sm-lobby').onclick=()=>{G=null;H=null;view='menu';mode='mp';render()};if($('sm-fix'))$('sm-fix').onclick=()=>{ac();ERR.start([...new Set(G.miss.map(m=>m.id))])};$('sm-menu').onclick=()=>{view='menu';render()};if($('sm-up'))$('sm-up').onclick=()=>{ac();newSpin(G.li+1)};return}
+      <div class="row">${G.online?`<button class="next" id="sm-lobby">${tx('Retour au salon','Back to the lobby')}</button>`:`<button class="next" id="sm-again">${tx('Rejouer ce niveau','Play this level again')}</button>`}${!G.online&&G.won&&G.li<LV.length-1?`<button class="next" id="sm-up">${tx('Niveau suivant : ','Next level: ')}${eur(LV[G.li+1].b)}</button>`:''}<button class="ghost" id="sm-menu">${TB?tx('Fermer la table','Close the table'):tx('Choisir un niveau','Choose a level')}</button></div></div>`;
+      if($('sm-again'))$('sm-again').onclick=()=>{ac();newSpin(G.li)};if($('sm-lobby'))$('sm-lobby').onclick=()=>{G=null;H=null;view='menu';mode='mp';render()};if($('sm-fix'))$('sm-fix').onclick=()=>{ac();ERR.start([...new Set(G.miss.map(m=>m.id))])};$('sm-menu').onclick=()=>{if(TB){try{parent.postMessage({spinTable:TB.k,close:true},'*')}catch(e){}return}view='menu';render()};if($('sm-up'))$('sm-up').onclick=()=>{ac();newSpin(G.li+1)};return}
     const [s,b]=BL[Math.min(BL.length-1,Math.floor((G.hand-1)/PER))],left=PER-((G.hand-1)%PER);
     const opp=[1,2].filter(i=>P(i).stack>0||H&&H.inv[i]>0);
     let h=`<div class="sm-play"><div class="sm-pl">`;h+=`<div class="sm-banner m${G.mult>=10?'big':G.mult}${G.hand===1&&!G.bannerSeen?' pop':''}"><span class="sm-x">×${G.mult}</span><span class="sm-prize">${eur(G.prize)}<small>${G.split?tx('à partager : 80 / 12 / 8 %','shared: 80 / 12 / 8%'):tx('pour le gagnant','for the winner')}</small></span></div>`;G.bannerSeen=G.hand>1;
@@ -4727,12 +4814,42 @@ const SIM=(()=>{
       clearTimeout(timer);P(0).stack=0;H=null;G.quitArm=false;endSpin()}}
   function menuTop(){return `<div class="card sm-bankc"><span>${tx('Ton solde','Your balance')}</span><b>${eur(bank.v)}</b></div>`}
   function menuHtml(){return `<div class="card sm-bankc"><span>${tx('Ton solde','Your balance')}</span><b>${eur(bank.v)}</b>${bank.v<LV[0].b?`<small>${tx('Plus assez pour un Spin. ','Not enough for a Spin. ')}${fbOk()?tx('Prends ton free bet dans ⚙ Personnalisation.','Take your free bet in ⚙ Settings.'):tx('Ton free bet revient le 1er '+nextM()+'.','Your free bet comes back on '+nextM()+' 1st.')}</small>`:`<small>${tx('Chaque Spin coûte son buy-in ; une victoire rapporte le prix affiché par le multiplicateur.','Each Spin costs its buy-in; a win pays the prize shown by the multiplier.')}</small>`}</div><div class="card sm-intro"><h3 class="gtitle">${tx('Simulation de Spin','Spin simulation')}</h3><p>${tx(`Un vrai Spin à 3 joueurs, 25 BB chacun, contre deux adversaires de l'appli. Les blindes montent toutes les ${PER} mains. Le gagnant prend tout, sauf les gros multiplicateurs (×100 et plus), partagés 80 / 12 / 8 %.`,`A real 3-player Spin, 25 BB each, against two app opponents. Blinds go up every ${PER} hands. Winner takes all, except big multipliers (×100 and more), shared 80 / 12 / 8%.`)}</p><p class="note2">${tx('Structure et blindes : celles d’un vrai Spin. Multiplicateurs : les probabilités officielles de chaque buy-in. Avant le flop, l\'appli compare tes choix aux ranges.','Structure and blinds: those of a real Spin. Multipliers: the official odds for each buy-in. Before the flop, the app compares your choices to the ranges.')}</p></div>
-    ${modeTabs()}<div class="sm-levels">${LV.map((L,i)=>{const s=stats[i]||{n:0,w:0,net:0};return `<button class="card sm-lv" data-lv="${i}" style="--k:${i}"${bank.v<L.b-1e-9?' disabled':''}><span class="sm-b">${eur(L.b)}</span><span class="sm-n">${esc(L.n)}<i>${'★'.repeat(i+1)}${'☆'.repeat(4-i)}</i></span><span class="sm-d">${esc(L.d)}</span><span class="sm-s">${s.n?`${s.n} Spin${(EN?s.n!==1:s.n>1)?'s':''} · ${s.w} ${tx('victoire','win')}${(EN?s.w!==1:s.w>1)?'s':''} · ${s.net>=0?'+':'−'}${eur(Math.abs(s.net))}`:tx('Pas encore joué','Not played yet')}</span></button>`}).join('')}</div>`}
-  return{render,_G:()=>G,_H:()=>H,_new:newSpin,_hero:heroDo,_mc:mc,_spd:v=>SPD=v,_spot:i=>spotOf(i),_bot:i=>bot(i),_hu:()=>{clearTimeout(timer);G.pl[2].stack=0;H=null;newHand()},_bank:()=>bank,_mp:()=>MP}})();
+    ${modeTabs()}${mode==='ai'&&!TB?`<div class="sm-ntab"><span>${tx('Tables en même temps','Tables at once')}</span>${[1,2,3,4].map(n=>`<button class="chip" data-nt="${n}" aria-pressed="${n===nTab()}">${n}</button>`).join('')}</div>`:''}<div class="sm-levels">${LV.map((L,i)=>{const s=stats[i]||{n:0,w:0,net:0};return `<button class="card sm-lv" data-lv="${i}" style="--k:${i}"${bank.v<L.b-1e-9?' disabled':''}><span class="sm-b">${eur(L.b)}</span><span class="sm-n">${esc(L.n)}<i>${'★'.repeat(i+1)}${'☆'.repeat(4-i)}</i></span><span class="sm-d">${esc(L.d)}</span><span class="sm-s">${s.n?`${s.n} Spin${(EN?s.n!==1:s.n>1)?'s':''} · ${s.w} ${tx('victoire','win')}${(EN?s.w!==1:s.w>1)?'s':''} · ${s.net>=0?'+':'−'}${eur(Math.abs(s.net))}`:tx('Pas encore joué','Not played yet')}</span></button>`}).join('')}</div>`}
+  return{render,_table:tableStart,_reload:()=>{reBank();reStats();if(view==='menu'||view==='end'){view='menu';render()}},_G:()=>G,_H:()=>H,_new:newSpin,_hero:heroDo,_mc:mc,_spd:v=>SPD=v,_spot:i=>spotOf(i),_bot:i=>bot(i),_hu:()=>{clearTimeout(timer);G.pl[2].stack=0;H=null;newHand()},_bank:()=>bank,_mp:()=>MP}})();
 
+/* ===== Multi-tables : 2 à 4 Spins en même temps contre l'IA =====
+   Chaque table est la même appli dans un cadre (index.html?simtable=N-niveau), qui joue son Spin toute seule.
+   Petit écran : une table à la fois, avec des onglets ; la table où c'est à toi de jouer passe devant (comme sur Winamax).
+   Grand écran : toutes les tables visibles en grille. */
+const MT=(()=>{let box=null,tabs=[],act=0,auto=true;const EN=()=>window.LANG==='en';
+  const grid=()=>innerWidth>=980&&innerHeight>=620;
+  function url(k,li){const u=location.href.split('#')[0].split('?')[0];return u+'?simtable='+k+'-'+li}
+  function open(li,n){close(true);box=document.createElement('div');box.id='sm-multi';
+    box.innerHTML=`<div class="mt-bar"><div class="mt-tabs"></div><label class="mt-auto"><input type="checkbox" ${auto?'checked':''}><span>${EN()?'Auto':'Auto'}</span></label><button class="mt-x" aria-label="${EN()?'Close the tables':'Fermer les tables'}">✕</button></div><div class="mt-area"></div>`;
+    document.body.appendChild(box);document.documentElement.classList.add('mt-on');
+    box.querySelector('.mt-x').onclick=()=>close();box.querySelector('.mt-auto input').onchange=e=>{auto=e.target.checked};
+    tabs=[];for(let k=1;k<=n;k++){const f=document.createElement('iframe');f.src=url(k,li);f.setAttribute('allow','autoplay');f.title='Table '+k;box.querySelector('.mt-area').appendChild(f);tabs.push({k,f,st:{}})}
+    act=0;paint()}
+  function close(quiet){if(!box)return;box.remove();box=null;tabs=[];document.documentElement.classList.remove('mt-on');if(!quiet)try{SIM._reload()}catch(e){}}
+  function paint(){if(!box)return;const g=grid();box.classList.toggle('mt-grid',g);box.dataset.n=tabs.length;
+    tabs.forEach((t,i)=>t.f.classList.toggle('on',g||i===act));
+    const now=Date.now();box.querySelector('.mt-tabs').innerHTML=tabs.map((t,i)=>{const s=t.st,sec=s.need&&s.dl?Math.max(0,Math.ceil((s.dl-now)/1000)):0;
+      const sub=s.view==='end'?(s.won?(EN()?'Won':'Gagné')+(s.gain?' +'+(+s.gain).toLocaleString(EN()?'en':'fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €':''):(EN()?'Out':'Éliminé')):s.need?(sec?sec+' s':(EN()?'Your turn':'À toi')):s.mult?('×'+s.mult+' · '+(+s.stack).toLocaleString(EN()?'en':'fr-FR')+' BB'):'…';
+      return `<button class="mt-tab${i===act&&!g?' on':''}${s.need?' need':''}${s.view==='end'?' end':''}" data-i="${i}"><b>${EN()?'Table':'Table'} ${t.k}</b><small>${sub}</small></button>`}).join('');
+    box.querySelectorAll('.mt-tab').forEach(b=>b.onclick=()=>{act=+b.dataset.i;paint()})}
+  addEventListener('message',e=>{const d=e.data;if(!box||!d||typeof d.spinTable!=='number')return;const i=tabs.findIndex(t=>t.k===d.spinTable);if(i<0)return;
+    if(d.close){tabs[i].f.remove();tabs.splice(i,1);if(!tabs.length)return close();if(act>=tabs.length)act=tabs.length-1;return paint()}
+    tabs[i].st=d;follow();paint()});
+  /* la table où c'est à toi de jouer passe devant (la plus pressée d'abord), si la table affichée n'attend rien de toi */
+  function follow(){if(!auto||grid()||!tabs.length||(tabs[act]&&tabs[act].st.need))return;
+    let best=-1;tabs.forEach((t,j)=>{if(t.st.need&&(best<0||(t.st.dl||9e15)<(tabs[best].st.dl||9e15)))best=j});if(best>=0)act=best}
+  setInterval(()=>{if(box&&tabs.some(t=>t.st.need)){follow();paint()}},1000);addEventListener('resize',()=>{if(box)paint()});
+  return{open,close,_tabs:()=>tabs,_act:()=>act}})();
+window.MT=MT;
+if(window.__TABLE)setTimeout(()=>{try{tab('sim');SIM._table()}catch(e){}},60);
 /* les mains arrivent d'IndexedDB juste après le démarrage : on redessine le Replay s'il est déjà ouvert */
 if(window.__hhRawReady)__hhRawReady().then(()=>{try{if(!$('rev').hidden)REV.render()}catch(e){}});
-function tab(which){if(PST_PAY.locked(which)){PST_PAY.show(which);return}{const fp=document.getElementById('fold-pad');if(fp)fp.style.height='0px'}const fan=$('fan');if(fan&&animOn()){fan.classList.remove('moved');void fan.offsetWidth;fan.classList.add('moved')}
+function tab(which){if(!window.__TABLE&&PST_PAY.locked(which)){PST_PAY.show(which);return}{const fp=document.getElementById('fold-pad');if(fp)fp.style.height='0px'}const fan=$('fan');if(fan&&animOn()){fan.classList.remove('moved');void fan.offsetWidth;fan.classList.add('moved')}
   for(const w of ['train','view','sim','err','shots','res','leak','rev']){$(w).hidden=which!==w;$('tab-'+w).setAttribute('aria-selected',which===w)}
   if(which!=='train')stopClock();else if(!answered)startClock();if(which==='err')ERR.render();if(which==='view')renderView();if(which==='res'||which==='leak')RES.render();if(which==='shots')SHOTS.render();if(which==='rev')REV.render();if(which==='sim')SIM.render();if(which==='prof')renderProf()}
 $('tab-train').onclick=()=>tab('train');$('tab-view').onclick=()=>tab('view');$('tab-sim').onclick=()=>tab('sim');/* noms du menu : chaque nom est réduit juste assez pour tenir dans sa carte, et centré */
@@ -4889,6 +5006,25 @@ updateSum();renderStats();ERR.sync();ERR.badge();newHand();dsGauge(st.streak||0,
 #pay[hidden]{display:none}
 .pay-ad[hidden],.pay-or[hidden]{display:none}
 #res .r-src{margin:0 0 10px}
+#sim .sm-ntab{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 2px}#sim .sm-ntab span{font-weight:700;margin-right:4px}#sim .sm-ntab .chip{min-width:44px}
+html.mt-on,html.mt-on body{overflow:hidden}
+#sm-multi{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:var(--bg,#0d2a1d)}
+#sm-multi .mt-bar{display:flex;align-items:center;gap:6px;padding:max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left));background:#08180f;border-bottom:1px solid #c9a24a55}
+#sm-multi .mt-tabs{flex:1;display:flex;gap:6px;overflow-x:auto;min-width:0}
+#sm-multi .mt-tab{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;padding:4px 12px;border-radius:10px;border:1px solid #c9a24a66;background:#0f2a1c;color:#f3e9cf;line-height:1.15}
+#sm-multi .mt-tab b{font-size:.8rem}#sm-multi .mt-tab small{font-size:.72rem;opacity:.85}
+#sm-multi .mt-tab.on{background:#c9a24a;color:#1d1a10;border-color:#c9a24a}
+#sm-multi .mt-tab.need{border-color:#e5484d;box-shadow:0 0 0 2px #e5484d inset;animation:mtNeed 1s ease-in-out infinite}
+#sm-multi .mt-tab.need.on{background:#e5484d;color:#fff}#sm-multi .mt-tab.end{opacity:.7}
+@keyframes mtNeed{50%{box-shadow:0 0 0 2px #e5484d inset,0 0 12px #e5484d}}
+#sm-multi .mt-auto{display:flex;align-items:center;gap:4px;font-size:.75rem;color:#f3e9cf}
+#sm-multi .mt-x{width:34px;height:34px;border-radius:50%;border:1px solid #c9a24a66;background:transparent;color:#f3e9cf}
+#sm-multi .mt-area{position:relative;flex:1;min-height:0}
+#sm-multi .mt-area iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden;background:#0d2a1d}
+#sm-multi .mt-area iframe.on{visibility:visible}
+#sm-multi.mt-grid .mt-area{display:grid;gap:4px;grid-template-columns:1fr 1fr}
+#sm-multi.mt-grid[data-n="3"] .mt-area,#sm-multi.mt-grid[data-n="4"] .mt-area{grid-template-rows:1fr 1fr}
+#sm-multi.mt-grid .mt-area iframe{position:static;visibility:visible}
 #dad{position:fixed;inset:0;z-index:200;background:#000;display:grid;place-items:center}
 #dad video{width:100%;height:100%;object-fit:contain;background:#000}
 #dad .dad-top{position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:8px}
