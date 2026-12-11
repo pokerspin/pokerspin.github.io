@@ -859,6 +859,33 @@ body:not(.noanim) #sim .sm-banner.pop{animation:smPop .9s cubic-bezier(.2,.9,.3,
 #sim .sm-slot.on{border:1px solid #e0782a;background:#e0782a22}#sim .sm-slot span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#0006;font-weight:800}#sim .sm-slot small{margin-left:auto;opacity:.7}
 #sim .sm-clock{text-align:center;margin:10px 0 0;font-size:.9rem}#sim .sm-clock b{color:#f2c14e;font-family:var(--font-mono)}
 
+/* boutons d'action façon salle en ligne */
+#sim .sm-ctl{display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(0,1.45fr);gap:8px;margin-top:10px;align-items:stretch}
+#sim .sm-ctl.np{grid-template-columns:1fr}
+#sim .sm-info{display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0}
+#sim .sm-info .sm-timer,#sim .sm-info .sm-odds{margin:0}#sim .sm-info .sm-odds{font-size:.8rem}
+#sim .sm-pad{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#sim .sm-pv{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;padding:4px 2px;border-radius:10px;border:1px solid #ffffff1f;background:linear-gradient(180deg,#2b3644,#19202a);color:#fff;line-height:1.1;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff14}
+#sim .sm-pv b{font:800 .98rem var(--font-mono)}#sim .sm-pv small{font:700 .68rem var(--font-body);opacity:.72;letter-spacing:.04em;text-transform:uppercase}
+#sim .sm-pv.sm-pall b{font-family:var(--font-body);font-size:1rem;letter-spacing:.02em}
+#sim .sm-pv.on{background:linear-gradient(180deg,#4a3d16,#2b240e);border-color:#f2c14e;box-shadow:0 0 0 1px #f2c14e}
+#sim .sm-sl{display:flex;flex-direction:column;align-items:center;gap:5px}
+#sim .sm-sl button{width:46px;height:40px;flex:none;border-radius:10px;border:1px solid #ffffff1f;background:linear-gradient(180deg,#2b3644,#19202a);color:#fff;font:700 1.5rem/1 var(--font-body);cursor:pointer}
+#sim .sm-tr{position:relative;flex:1;width:46px;min-height:70px;touch-action:none;cursor:pointer}
+#sim .sm-tr::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:14px;margin-left:-7px;border-radius:7px;background:#0b0f14;border:1px solid #ffffff22}
+#sim .sm-tr i{position:absolute;left:50%;bottom:0;width:14px;margin-left:-7px;border-radius:7px;background:linear-gradient(180deg,#f2c14e,#b5841f)}
+#sim .sm-th{position:absolute;left:50%;width:32px;height:32px;margin:0 0 -16px -16px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#6b7684,#262c34);border:2px solid #ffffff59;box-shadow:0 2px 6px #000b;pointer-events:none}
+#sim .sm-main{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:10px}
+#sim .sm-ab{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:58px;padding:6px 4px;border:0;border-radius:12px;background:linear-gradient(180deg,#ea3b35,#b3191b);color:#fff;cursor:pointer;line-height:1.15;box-shadow:inset 0 1px 0 #ffffff47,0 3px 0 #6e0d0d}
+#sim .sm-ab b{font:800 1.12rem var(--font-mono);white-space:nowrap}#sim .sm-ab small{font:700 .76rem var(--font-body);letter-spacing:.05em;margin-top:2px}
+#sim .sm-ab:active{transform:translateY(2px);box-shadow:inset 0 1px 0 #ffffff47,0 1px 0 #6e0d0d}
+@media (orientation:landscape) and (max-height:560px){
+  #sim .sm-pr .sm-ctl{grid-template-columns:minmax(0,1fr) 42px;gap:6px;margin-top:0}
+  #sim .sm-pr .sm-info{grid-column:1/-1;grid-row:1}
+  #sim .sm-pr .sm-pad{grid-column:1;grid-row:2}#sim .sm-pr .sm-sl{grid-column:2;grid-row:2}
+  #sim .sm-pr .sm-pv{min-height:40px}#sim .sm-pr .sm-sl button{width:42px;height:34px}#sim .sm-pr .sm-tr{width:42px;min-height:50px}
+  #sim .sm-pr .sm-main{margin-top:4px}#sim .sm-pr .sm-ab{min-height:50px}
+}
 #sim .sm-step{display:grid;grid-template-columns:48px 1fr 48px minmax(0,1.6fr);gap:8px;align-items:center;margin-top:8px}
 #sim .sm-step .ghost{padding:10px 0;font-size:1.15rem;line-height:1}
 #sim .sm-sv{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0006;border-radius:10px;padding:5px 4px;border:1px solid #f2c14e66}
@@ -4642,18 +4669,22 @@ const SIM=(()=>{
     const clk=H.deadline&&H.turn===0?`<div class="sm-timer"><p class="sm-clock">${tx('À toi de jouer','Your turn')} · <b data-dl="${H.deadline}" data-bk="${H.bankAt||0}"></b></p><div class="sm-tbar"><i></i></div></div>`:'';
     o.push(g.toCall>0?['fold',tx('Se coucher','Fold')]:null);
     o.push(g.toCall>0?['call',(g.toCall>=P(0).stack?tx('Suivre tapis ','Call all-in '):H.street===0&&H.cur===b&&H.pos[0]!=='BB'?'Limp ':tx('Suivre ','Call '))+bbs(Math.min(g.toCall,P(0).stack))]:['check','Check']);
-    if(g.canRaise){const sz=[];
-      if(H.street===0){if(H.cur<=b){sz.push([b*2,'2 BB']);sz.push([b*3,'3 BB'])}else{sz.push([H.cur*2.5,'×2,5']);sz.push([H.cur*3,'×3'])}}
-      else if(g.toCall===0){/* après le flop, personne n'a misé : 1 blinde, ¼, ⅓, ¾ du pot, pot, tapis */sz.push([b,'1 BB']);sz.push([pot/4,'¼ pot']);sz.push([pot/3,'⅓ pot']);sz.push([pot*.75,'¾ pot']);sz.push([pot,'pot'])}
-      else{sz.push([H.cur*2.5,'×2,5']);sz.push([H.cur*3,'×3'])}
-      /* après le flop sans mise : les 5 tailles restent toujours affichées, avec le montant (un petit pot peut ramener ¼ et ⅓ au minimum, 1 BB) */const keep=H.street>0&&g.toCall===0;const seen=new Set();sz.forEach(([to,l])=>{const t=Math.max(g.minTo,Math.min(g.max,Math.round(to)));if(t>=g.max||(!keep&&seen.has(t)))return;seen.add(t);o.push(['raise:'+t,(g.toCall>0||H.street===0?tx('Relance ','Raise '):tx('Mise ','Bet '))+l,keep&&l!=='1 BB'?bbs(t):''])});
-      o.push(['raise:'+g.max,tx('Tapis ','All-in ')+bbs(g.max)])}
-    /* montant au choix, en blindes : ▼ / ▲ de 1 BB, du minimum autorisé jusqu'au tapis */
-    let step='';if(g.canRaise){const key=G.hand+'|'+H.street+'|'+H.cur+'|'+H.bet[0];if(G.cKey!==key){G.cKey=key;G.cv=g.minTo}G.cv=Math.max(g.minTo,Math.min(g.max,G.cv));
-      const lbl=v=>(v>=g.max?tx('Tapis ','All-in '):(g.toCall>0||H.street===0?tx('Relance à ','Raise to '):tx('Mise ','Bet ')))+bbs(v);
-      step=`<div class="sm-step"><button class="ghost" data-st="-1" aria-label="${tx('Moins','Less')}">▼</button><span class="sm-sv"><b id="sm-sv">${bbs(G.cv)}</b><small>${tx('au choix','your amount')}</small></span><button class="ghost" data-st="1" aria-label="${tx('Plus','More')}">▲</button><button class="next" data-a="raise:custom" id="sm-cust">${lbl(G.cv)}</button></div>`;G.cLbl=lbl;G.cMin=g.minTo;G.cMax=g.max}
+    /* boutons façon salle en ligne : grille de tailles (POT, ALL-IN, ×2,25 … ×4 ou fractions du pot), curseur vertical + / −, et en bas FOLD · CALL · RAISE TO */
+    let pad='',sl='',rz='';
+    if(g.canRaise){const key=G.hand+'|'+H.street+'|'+H.cur+'|'+H.bet[0];if(G.cKey!==key){G.cKey=key;G.cv=g.minTo}G.cv=Math.max(g.minTo,Math.min(g.max,G.cv));
+      const cl=v=>Math.max(g.minTo,Math.min(g.max,Math.round(v)));const pr=[];
+      if(H.street===0||g.toCall>0){const base=H.street===0?Math.max(H.cur,b):H.cur;[2.25,2.5,2.75,3,3.5,4].forEach(m=>pr.push([cl(base*m),'×'+String(m).replace('.',EN?'.':',')]))}
+      else[[b,'1 BB'],[pot/4,'¼ pot'],[pot/3,'⅓ pot'],[pot/2,'½ pot'],[pot*2/3,'⅔ pot'],[pot*.75,'¾ pot']].forEach(([v,l])=>pr.push([cl(v),l]));
+      const cell=(t,l,c)=>`<button class="sm-pv${c||''}${t===G.cv?' on':''}" data-pv="${t}">${l==null?`<b>ALL-IN</b>`:`<b>${bbs(t)}</b><small>${l}</small>`}</button>`;
+      pad=`<div class="sm-pad">${cell(cl(H.cur+pot+g.toCall),'POT')}${cell(g.max,null,' sm-pall')}${[4,5,2,3,0,1].map(k=>cell(pr[k][0],pr[k][1])).join('')}</div>`;
+      const f=g.max>g.minTo?(G.cv-g.minTo)/(g.max-g.minTo)*100:100;
+      sl=`<div class="sm-sl"><button type="button" data-st="1" aria-label="${tx('Plus','More')}">+</button><div class="sm-tr" id="sm-tr"><i style="height:${f}%"></i><span class="sm-th" style="bottom:${f}%"></span></div><button type="button" data-st="-1" aria-label="${tx('Moins','Less')}">−</button></div>`;
+      const lbl=v=>`<b>${bbs(v)}${v>=g.max?'':' ⇑'}</b><small>${v>=g.max?'ALL-IN':g.toCall>0||H.street===0?'RAISE TO':'BET'}</small>`;
+      rz=`<button class="sm-ab sm-rz" data-a="raise:custom" id="sm-cust">${lbl(G.cv)}</button>`;G.cLbl=lbl;G.cMin=g.minTo;G.cMax=g.max}
+    const call=g.toCall>0?`<button class="sm-ab" data-a="call"><b>${bbs(Math.min(g.toCall,P(0).stack))}</b><small>${g.toCall>=P(0).stack?'CALL ALL-IN':'CALL'}</small></button>`:`<button class="sm-ab" data-a="check"><b>CHECK</b></button>`;
     const odds=H.street>0&&g.toCall>0?Math.round(100*Math.min(g.toCall,P(0).stack)/(pot+Math.min(g.toCall,P(0).stack))):0;
-    return clk+(odds?tx(`<p class="sm-odds">Pour suivre, il te faut au moins <b>${odds} %</b> d'équité (cotes du pot).</p>`,`<p class="sm-odds">To call, you need at least <b>${odds}%</b> equity (pot odds).</p>`):'')+`<div class="sm-act">${o.filter(Boolean).map(([k,l,sub])=>`<button class="${k==='fold'?'ghost':k.startsWith('raise:'+g.max)?'next sm-all':'next'}" data-a="${k}">${esc(l)}${sub?`<small>${esc(sub)}</small>`:''}</button>`).join('')}</div>${step}`}
+    const info=clk+(odds?tx(`<p class="sm-odds">Pour suivre, il te faut au moins <b>${odds} %</b> d'équité.</p>`,`<p class="sm-odds">To call, you need at least <b>${odds}%</b> equity.</p>`):'');
+    return `<div class="sm-ctl${pad?'':' np'}"><div class="sm-info">${info}</div>${sl}${pad}</div><div class="sm-main">${g.toCall>0?'<button class="sm-ab" data-a="fold"><b>FOLD</b></button>':''}${call}${rz}</div>`}
   /* ---------- multijoueur : salon et tables sur le serveur Cloudflare (le serveur distribue les cartes) ---------- */
   const MP_URL=(()=>{try{return localStorage.getItem('spin-mp-url')||''}catch(e){return''}})()||'wss://spin-multi.frkevin75.workers.dev/ws';
   const MP={ws:null,up:false,tries:0,lobby:[],online:0,t:null,paid:{},done:{},pid:'',name:'',err:''};
@@ -4807,9 +4838,16 @@ const SIM=(()=>{
     h+=`<div class="row" style="justify-content:flex-end"><button class="ghost sm-quit" id="sm-quit">${G.quitArm?tx('Confirmer : abandonner','Confirm: give up'):tx('Abandonner le Spin','Give up the Spin')}</button></div></div></div>`;
     box.innerHTML=h;$('sim').classList.add('sm-playing');if($('sm-nexth'))$('sm-nexth').onclick=()=>{ac();G.next&&G.next()};
     box.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{const k=x.dataset.a;heroDo(k==='raise:custom'?{t:'raise',to:G.cv}:k.startsWith('raise:')?{t:'raise',to:+k.slice(6)}:{t:k})});
-    box.querySelectorAll('[data-st]').forEach(x=>x.onclick=()=>{const b=H.bbv,d=+x.dataset.st;let v=G.cv;
-      /* pas de 1 BB, calé sur des blindes entières */v=d>0?(Math.floor(v/b+1e-9)+1)*b:(Math.ceil(v/b-1e-9)-1)*b;v=Math.max(G.cMin,Math.min(G.cMax,v));G.cv=v;sfx('tap');
-      const sv=$('sm-sv'),cb=$('sm-cust');if(sv)sv.textContent=bbs(v);if(cb)cb.textContent=G.cLbl(v)});
+    /* montant choisi : grille, + / − (pas de 0,5 BB) ou curseur ; le bouton RAISE TO suit */
+    const setCv=(v,snd)=>{v=Math.max(G.cMin,Math.min(G.cMax,v));if(snd&&v!==G.cv)sfx('tap');G.cv=v;const cb=$('sm-cust');if(cb)cb.innerHTML=G.cLbl(v);
+      const f=G.cMax>G.cMin?(v-G.cMin)/(G.cMax-G.cMin)*100:100,tr=$('sm-tr');if(tr){tr.querySelector('i').style.height=f+'%';tr.querySelector('.sm-th').style.bottom=f+'%'}
+      box.querySelectorAll('.sm-pv').forEach(x=>x.classList.toggle('on',+x.dataset.pv===v))};
+    box.querySelectorAll('[data-st]').forEach(x=>x.onclick=()=>{const u=H.bbv/2,d=+x.dataset.st,v=G.cv;
+      /* pas de 0,5 BB, calé sur des demi-blindes */setCv(d>0?(Math.floor(v/u+1e-9)+1)*u:(Math.ceil(v/u-1e-9)-1)*u,1)});
+    box.querySelectorAll('[data-pv]').forEach(x=>x.onclick=()=>setCv(+x.dataset.pv,1));
+    {const tr=$('sm-tr');if(tr){const mv=e=>{const r=tr.getBoundingClientRect(),f=Math.max(0,Math.min(1,(r.bottom-e.clientY)/r.height)),u=H.bbv/2;
+        setCv(f>=.999?G.cMax:Math.round((G.cMin+f*(G.cMax-G.cMin))/u)*u,1)};
+      tr.onpointerdown=e=>{tr.setPointerCapture(e.pointerId);mv(e);tr.onpointermove=mv};tr.onpointerup=tr.onpointercancel=()=>{tr.onpointermove=null}}}
     $('sm-quit').onclick=()=>{if(!G.quitArm){G.quitArm=true;render();setTimeout(()=>{if(G&&G.quitArm){G.quitArm=false;if(view==='play')render()}},3000);return}
       if(G.online){mpSend({t:'leave'});MP.done[G.tid]=1;MP.t=null;const s0=stats[G.li]=stats[G.li]||{n:0,w:0,net:0};s0.n++;s0.net-=G.L.b;saveStats();G=null;H=null;view='menu';mode='mp';render();return}
       clearTimeout(timer);P(0).stack=0;H=null;G.quitArm=false;endSpin()}}
