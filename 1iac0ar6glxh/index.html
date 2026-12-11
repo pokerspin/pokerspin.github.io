@@ -936,6 +936,20 @@ body:not(.noanim) #sim .sm-banner.pop{animation:smPop .9s cubic-bezier(.2,.9,.3,
 @media (orientation:landscape) and (max-height:560px){
   #sim .sm-pr .sm-ab{min-height:46px}#sim .sm-pr .sm-sl button{height:32px}
 }
+/* pré-action, pastille du chrono à gauche du jeton, cartes du tableau plus grandes en plein écran */
+#sim .sm-pre{background:linear-gradient(180deg,#2b3644,#19202a);box-shadow:inset 0 1px 0 #ffffff14;border:1px solid #ffffff1f}
+#sim .sm-pre b{display:flex;align-items:center;gap:10px;font-family:var(--font-body);font-size:1rem}
+#sim .sm-box{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:5px;border:2px solid #ffffffaa;font-style:normal;font-size:.9rem;color:#1b1406}
+#sim .sm-pre.on{border-color:#f2c14e}#sim .sm-pre.on .sm-box{background:#f2c14e;border-color:#f2c14e}
+#sim .sm-ctl.sm-idle{display:flex;align-items:center;justify-content:center}
+#sim .sm-rg b{top:50%;right:calc(100% + 2px);transform:translateY(-50%)}
+@media (orientation:portrait) and (max-width:700px),(orientation:landscape) and (max-height:560px){
+  #sim .sm-pl .center .pc{width:50px;height:71px}#sim .sm-pl .center .pc .r{font-size:1.2rem}#sim .sm-pl .center .pc .s{font-size:.95rem}
+  body.cardbig #sim .sm-pl .center .pc .r{font-size:1.6rem}
+}
+@media (orientation:landscape) and (max-height:560px){
+  #sim .sm-pl .center{justify-content:flex-start;padding-top:9%;gap:4px}
+}
 #sim .sm-step{display:grid;grid-template-columns:48px 1fr 48px minmax(0,1.6fr);gap:8px;align-items:center;margin-top:8px}
 #sim .sm-step .ghost{padding:10px 0;font-size:1.15rem;line-height:1}
 #sim .sm-sv{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0006;border-radius:10px;padding:5px 4px;border:1px solid #f2c14e66}
@@ -4714,7 +4728,7 @@ const SIM=(()=>{
     const made=H&&!out&&H.hole[i].length&&!H.fold[i]&&showC?`<div class="sm-made">${esc(handName(H.hole[i].concat(H.board)))}</div>`:'';
     const eqc=H&&H.liveEq&&H.liveEq[i]!=null?`<div class="sm-eq">${pct(H.liveEq[i])}</div>`:'';
     return `<div class="seat${hero?' hero':''}${H&&H.fold[i]||out?' folded':''}${side}${me?' sm-turn':''}${won}${ring||''}" style="left:${xy[0]}%;top:${xy[1]}%">${pill}<div class="av">${ring&&H.turn===0?`<span class="sm-rg" data-dl="${H.deadline}" data-bk="${H.bankAt||0}"><b></b></span>`:''}${out?'—':pos}${H&&H.order[0]===i&&!out?'<span class="dealer">D</span>':''}</div><div class="pod"><small>${esc(p.name)}${G.online&&p.away&&!hero?tx(' · absent',' · away'):''}</small><b>${out?tx('Éliminé','Out'):p.stack<=0?'<span class="rv-allin">All-in</span>':bbs(p.stack)}</b></div>${cards}${made}${eqc}${bet}</div>`}
-  function actions(){if(!H||H.done||H.runout||H.turn!==0)return `<p class="note2 sm-wait">${H&&H.done?tx('Main suivante…','Next hand…'):H&&H.runout?tx('Tapis : on dévoile le tableau…','All-in: running the board…'):tx('Les adversaires réfléchissent…','Opponents are thinking…')}</p>`;
+  function actions(){if(!H||H.done||H.runout||H.turn!==0){const w=`<p class="note2 sm-wait">${H&&H.done?tx('Main suivante…','Next hand…'):H&&H.runout?tx('Tapis : on dévoile le tableau…','All-in: running the board…'):tx('Les adversaires réfléchissent…','Opponents are thinking…')}</p>`;const inH=H&&!H.done&&!H.runout&&!H.fold[0]&&P(0).stack>0&&H.turn!==0;return inH?`<div class="sm-ctl np sm-idle">${w}</div><div class="sm-main"><button class="sm-ab sm-pre${G.pre===G.hand?' on':''}" data-pre="1"><b><i class="sm-box">${G.pre===G.hand?'✓':''}</i>CHECK / FOLD</b></button></div>`:w}
     const g=legal(0),pot=potNow(),b=H.bbv,o=[];
     const clk=H.deadline&&H.turn===0?`<div class="sm-timer"><p class="sm-clock">${tx('À toi de jouer','Your turn')} · <b data-dl="${H.deadline}" data-bk="${H.bankAt||0}"></b></p><div class="sm-tbar"><i></i></div></div>`:'';
     o.push(g.toCall>0?['fold',tx('Se coucher','Fold')]:null);
@@ -4847,7 +4861,9 @@ const SIM=(()=>{
     box.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{ac();mpCreate(+b.dataset.open)});
     box.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>{ac();const t=MP.lobby.find(x=>x.id===b.dataset.join);if(t)mpJoin(t)});
     const rn=$('sm-rename');if(rn)rn.onclick=e=>{e.preventDefault();askName(()=>{view='menu';render()})}}
-  function render(){render1();try{tickClock()}catch(e){}if(TB)tellParent()}
+  function render(){render1();try{tickClock()}catch(e){}if(TB)tellParent();
+    /* CHECK / FOLD coché d'avance : check si c'est gratuit, sinon fold */
+    if(G&&H&&G.pre===G.hand&&!H.done&&!H.runout&&H.turn===0&&view==='play'){G.pre=0;const g=legal(0),a=g.toCall>0?{t:'fold'}:{t:'check'};setTimeout(()=>{if(H&&H.turn===0&&!H.done)heroDo(a)},300)}}
   /* une table du multi-tables prévient la fenêtre principale : à toi de jouer ? fini ? */
   function tellParent(){try{parent.postMessage({spinTable:TB.k,view,need:!!(G&&H&&view==='play'&&!H.done&&H.turn===0),dl:H&&H.deadline||0,mult:G?G.mult:0,stack:G&&H?Math.round(P(0).stack/H.bbv*10)/10:0,won:!!(G&&G.won),place:G&&G.place||0,gain:G&&G.gain||0,
     hole:G&&H&&view==='play'&&H.hole&&H.hole[0]&&H.hole[0][0]!=='??'?H.hole[0]:null,fold:!!(H&&H.fold&&H.fold[0])},'*')}catch(e){}}
@@ -4898,7 +4914,8 @@ const SIM=(()=>{
       box.querySelectorAll('.sm-pv').forEach(x=>x.classList.toggle('on',+x.dataset.pv===v))};
     box.querySelectorAll('[data-st]').forEach(x=>x.onclick=()=>{const u=H.bbv/2,d=+x.dataset.st,v=G.cv;
       /* pas de 0,5 BB, calé sur des demi-blindes */setCv(d>0?(Math.floor(v/u+1e-9)+1)*u:(Math.ceil(v/u-1e-9)-1)*u,1)});
-    box.querySelectorAll('[data-pv]').forEach(x=>x.onclick=()=>setCv(+x.dataset.pv,1));
+    box.querySelectorAll('[data-pv]').forEach(x=>x.onclick=()=>{const v=+x.dataset.pv;if(x.classList.contains('on')&&v===G.cv){heroDo({t:'raise',to:v});return}setCv(v,1)});
+    box.querySelectorAll('[data-pre]').forEach(x=>x.onclick=()=>{G.pre=G.pre===G.hand?0:G.hand;sfx('tap');render()});
     {const tr=$('sm-tr');if(tr){const mv=e=>{const r=tr.getBoundingClientRect(),f=Math.max(0,Math.min(1,(r.bottom-18-e.clientY)/Math.max(1,r.height-36))),u=H.bbv/2;
         setCv(f>=.999?G.cMax:Math.round((G.cMin+f*(G.cMax-G.cMin))/u)*u,1)};
       tr.onpointerdown=e=>{tr.setPointerCapture(e.pointerId);mv(e);tr.onpointermove=mv};tr.onpointerup=tr.onpointercancel=()=>{tr.onpointermove=null}}}
