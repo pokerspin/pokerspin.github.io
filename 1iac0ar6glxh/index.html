@@ -78,6 +78,7 @@ header h1{padding-right:48px}
 .tg[aria-checked="true"]{background:var(--felt)}.tg[aria-checked="true"]::after{left:23px}
 .setrow.col{flex-direction:column;align-items:stretch;gap:8px}
 .preview{display:flex;gap:6px;justify-content:center;padding:10px;border-radius:10px;background:radial-gradient(ellipse at 50% 42%,var(--felt-c) 0%,var(--felt-e) 90%)}
+.pc .s .sv{display:block;width:.95em;height:.95em;fill:currentColor}
 .preview .pc{width:44px;height:62px;padding:4px 5px;border-radius:6px}.preview .pc .r{font-size:1.25rem}.preview .pc .s{font-size:1.05rem}
 body.cardbig .preview .pc .r{font-size:1.75rem}
 /* jeu 2 couleurs */
@@ -1025,6 +1026,22 @@ body:not(.noanim) #sim .sm-banner.pop{animation:smPop .9s cubic-bezier(.2,.9,.3,
   #sim .seat.hero.has-c .sm-avc.me{left:calc(50% + 46px);bottom:auto;top:-30px;transform:none}
   #sim .seat.hero.has-c .dealer{left:calc(50% - 10px);top:-30px;bottom:auto}
   #sim .seat.hero.has-c .sm-rg b{top:2px;right:calc(50% + 42px)}
+}
+/* paysage téléphone : chaque joueur est accroché par son nom (le badge, la main faite, l'équité ou la mise ne le décalent plus),
+   et le tableau se place entre les joueurs du haut et toi, en se réduisant si besoin */
+@media (orientation:landscape) and (max-height:560px){
+  #sim .sm-pl .seat:not(.hero){transform:translate(-50%,-54px)}
+  #sim .sm-pl .seat:not(.hero)>.pill{position:absolute;top:58px;right:calc(50% + 46px);left:auto;bottom:auto;transform:none;white-space:nowrap;z-index:4}
+  #sim .sm-pl .seat.L>.pill{right:auto;left:calc(50% + 46px)}
+  #sim .sm-pl .seat.hero{transform:translate(-50%,-22px)}
+  #sim .sm-pl .seat.hero>.pill{position:absolute;top:4px;right:calc(50% + 48px);left:auto;bottom:auto;transform:none;white-space:nowrap}
+  #sim .sm-pl .seat.hero.sm-myturn>.pill{display:none}
+  #sim .sm-pl .center{padding-top:calc(9cqh + 30px)}
+  #sim .sm-pl .center{--ch:max(40px,min(70px,calc(77cqh - 104px)))}
+  #sim .sm-pl .center .pc,body.cardbig #sim .sm-pl .center .pc{height:var(--ch);width:calc(var(--ch)*.72);aspect-ratio:auto;overflow:hidden}
+  #sim .sm-pl .center .pc .r,body.cardbig #sim .sm-pl .center .pc .r{font-size:calc(var(--ch)*.34)}#sim .sm-pl .center .pc .s,body.cardbig #sim .sm-pl .center .pc .s{font-size:calc(var(--ch)*.4)}
+  #sim .sm-pl .seat.hero.has-c .sm-avc.me{top:-8px}#sim .sm-pl .seat.hero.has-c .dealer{top:46px;left:calc(50% - 84px)}
+  #sim .sm-pl .center .sm-board{gap:4px}#sim .sm-pl .center .sm-board .pc{margin:0!important;flex:none}
 }
 #sim .sm-step{display:grid;grid-template-columns:48px 1fr 48px minmax(0,1.6fr);gap:8px;align-items:center;margin-top:8px}
 #sim .sm-step .ghost{padding:10px 0;font-size:1.15rem;line-height:1}
@@ -2363,7 +2380,12 @@ function dealCards(h){const r1=h[0],r2=h[1],suited=!(h.length===2||h[2]==='o');l
   LASTCARDS=[r1+s1,r2+s2];
   return[[r1,s1],[r2,s2]].map(([r,s])=>`<div class="pc ${SUITS[s][1]}"><span class="r">${r==='T'?'10':r}</span><span class="s">${SUITS[s][0]}</span></div>`).join('')}
 /* cartes exactes d'une capture, ex. « AsKh » */
-function realCards(c){const I={s:0,h:1,d:2,c:3};return(c.match(/../g)||[]).map(x=>{const r=x[0],k=I[x[1]];return`<div class="pc ${SUITS[k][1]}"><span class="r">${r==='T'?'10':r}</span><span class="s">${SUITS[k][0]}</span></div>`}).join('')}
+/* symboles dessinés (même taille pour ♠ ♥ ♦ ♣, quelle que soit la police du téléphone) */
+const SUITSVG=['<path d="M50 4C38 22 8 38 8 60c0 14 11 24 24 24 7 0 12-3 15-7-1 7-4 13-10 19h26c-6-6-9-12-10-19 3 4 8 7 15 7 13 0 24-10 24-24C92 38 62 22 50 4z"/>',
+  '<path d="M50 94C30 76 6 60 6 34 6 18 18 8 31 8c9 0 16 5 19 12 3-7 10-12 19-12 13 0 25 10 25 26 0 26-24 42-44 60z"/>',
+  '<path d="M50 3L88 50 50 97 12 50z"/>',
+  '<circle cx="50" cy="27" r="21"/><circle cx="27" cy="56" r="21"/><circle cx="73" cy="56" r="21"/><path d="M44 58h12c0 16 4 27 13 36H31c9-9 13-20 13-36z"/>'].map(p=>`<svg class="sv" viewBox="0 0 100 100" aria-hidden="true">${p}</svg>`);
+function realCards(c){const I={s:0,h:1,d:2,c:3};return(c.match(/../g)||[]).map(x=>{const r=x[0],k=I[x[1]];return`<div class="pc ${SUITS[k][1]}" title="${r==='T'?'10':r}${SUITS[k][0]}"><span class="r">${r==='T'?'10':r}</span><span class="s">${SUITSVG[k]}</span></div>`}).join('')}
 /* filters */
 /* le menu se redessine à l'ouverture pour montrer les pourcentages à jour */
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='filters'&&e.target.open)renderFilters()},true);
@@ -4816,7 +4838,7 @@ const SIM=(()=>{
       const cl=v=>Math.max(g.minTo,Math.min(g.max,Math.round(v)));const pr=[];
       if(H.street===0||g.toCall>0){const base=H.street===0?Math.max(H.cur,b):H.cur;[2.25,2.5,2.75,3,3.5,4].forEach(m=>pr.push([cl(base*m),'×'+String(m).replace('.',EN?'.':',')]))}
       else[[b,'1 BB'],[pot/4,'¼ pot'],[pot/3,'⅓ pot'],[pot/2,'½ pot'],[pot*2/3,'⅔ pot'],[pot*.75,'¾ pot']].forEach(([v,l])=>pr.push([cl(v),l]));
-      let one=0;const cell=(t,l,c)=>`<button class="sm-pv${c||''}${t===G.cv&&!one++?' on':''}" data-pv="${t}">${l==null?`<b>ALL-IN</b>`:`<b>${bbs(t)}</b><small>${l}</small>`}</button>`;
+      const cell=(t,l,c)=>`<button class="sm-pv${c||''}" data-pv="${t}">${l==null?`<b>ALL-IN</b>`:`<b>${bbs(t)}</b><small>${l}</small>`}</button>`;
       pad=`<div class="sm-pad">${cell(cl(H.cur+pot+g.toCall),'POT')}${cell(g.max,null,' sm-pall')}${[4,5,2,3,0,1].map(k=>cell(pr[k][0],pr[k][1])).join('')}</div>`;
       const f=g.max>g.minTo?(G.cv-g.minTo)/(g.max-g.minTo)*100:100;
       sl=`<div class="sm-sl"><button type="button" data-st="1" aria-label="${tx('Plus','More')}">+</button><div class="sm-tr" id="sm-tr" style="--f:${f/100}"><i></i><span class="sm-th"></span></div><button type="button" data-st="-1" aria-label="${tx('Moins','Less')}">−</button></div>`;
@@ -4988,10 +5010,11 @@ const SIM=(()=>{
     /* montant choisi : grille, + / − (pas de 0,5 BB) ou curseur ; le bouton RAISE TO suit */
     const setCv=(v,snd)=>{v=Math.max(G.cMin,Math.min(G.cMax,v));if(snd&&v!==G.cv)sfx('tap');G.cv=v;const cb=$('sm-cust');if(cb)cb.innerHTML=G.cLbl(v);
       const f=G.cMax>G.cMin?(v-G.cMin)/(G.cMax-G.cMin):1,tr=$('sm-tr');if(tr)tr.style.setProperty('--f',f);
-      let one=0;box.querySelectorAll('.sm-pv').forEach(x=>{const on=!one&&+x.dataset.pv===v;if(on)one=1;x.classList.toggle('on',on)})};
+      };
     box.querySelectorAll('[data-st]').forEach(x=>x.onclick=()=>{const u=H.bbv/2,d=+x.dataset.st,v=G.cv;
       /* pas de 0,5 BB, calé sur des demi-blindes */setCv(d>0?(Math.floor(v/u+1e-9)+1)*u:(Math.ceil(v/u-1e-9)-1)*u,1)});
-    box.querySelectorAll('[data-pv]').forEach(x=>x.onclick=()=>{const v=+x.dataset.pv;if(x.classList.contains('on')&&v===G.cv){heroDo({t:'raise',to:v});return}setCv(v,1)});
+    /* une touche sur une taille = la mise part tout de suite */
+    box.querySelectorAll('[data-pv]').forEach(x=>x.onclick=()=>{if(x.dataset.sent)return;x.dataset.sent=1;x.classList.add('on');heroDo({t:'raise',to:+x.dataset.pv})});
     box.querySelectorAll('[data-pre]').forEach(x=>x.onclick=()=>{G.pre=G.pre===G.hand?0:G.hand;sfx('tap');render()});
     {const tr=$('sm-tr');if(tr){const mv=e=>{const r=tr.getBoundingClientRect(),f=Math.max(0,Math.min(1,(r.bottom-18-e.clientY)/Math.max(1,r.height-36))),u=H.bbv/2;
         setCv(f>=.999?G.cMax:Math.round((G.cMin+f*(G.cMax-G.cMin))/u)*u,1)};
