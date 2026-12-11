@@ -970,6 +970,62 @@ body:not(.noanim) #sim .sm-banner.pop{animation:smPop .9s cubic-bezier(.2,.9,.3,
   #sim .sm-pr .sm-eqs{grid-column:2;grid-row:1;align-self:center;z-index:3;margin:0 0 0 8px;max-height:calc(100% - 50px);background:#0b1a12f2}
   #sim .sm-pr .sm-wait{margin:0;font-size:.8rem}
 }
+/* téléphone : les cartes sont posées sur le joueur (comme en salle), la position passe en petit dans le nom */
+#sim .sm-avc,#sim .sm-pp{display:none}
+#sim .sm-bk{display:block;width:30px;height:42px;border-radius:5px;border:2px solid #f4f1ea;background:repeating-linear-gradient(45deg,#7a1f24 0 4px,#9b2a30 4px 8px);box-shadow:0 2px 4px #0008}
+@media (orientation:portrait) and (max-width:700px),(orientation:landscape) and (max-height:560px){
+  #sim .seat.has-c .av{background:none;border-color:transparent;box-shadow:none}
+  #sim .seat.has-c .sm-pos{display:none}#sim .seat.has-c .sm-pp{display:inline;opacity:.8}
+  #sim .seat.has-c>.hand{display:none}
+  #sim .seat.has-c .sm-avc{display:flex;gap:3px;position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);z-index:1}
+  #sim .sm-avc .pc{width:34px;height:48px}#sim .sm-avc .pc .r{font-size:.85rem}#sim .sm-avc .pc .s{font-size:.8rem}
+  #sim .sm-avc.me .pc{width:46px;height:64px}#sim .sm-avc.me .pc .r{font-size:1.3rem}#sim .sm-avc.me .pc .s{font-size:1.05rem}
+  body.cardbig #sim .sm-avc .pc .r{font-size:1.15rem}body.cardbig #sim .sm-avc.me .pc .r{font-size:1.8rem}
+  #sim .seat.has-c .pod{position:relative;z-index:2}
+  #sim .seat.has-c .dealer{z-index:3;top:auto;bottom:6px;right:auto;left:calc(50% + 36px)}#sim .seat.hero.has-c .dealer{left:calc(50% + 52px)}
+  /* chrono : un rond qui se vide, à gauche de ton nom */
+  #sim .seat.has-c .sm-rg{inset:0}#sim .seat.has-c .sm-rg::before{display:none}
+  #sim .seat.has-c .sm-rg b{top:calc(100% + 2px);right:calc(50% + 40px);transform:none;width:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;
+    background:radial-gradient(circle,#111 60%,transparent 62%),conic-gradient(var(--rc) calc(var(--p)*1turn),#333 0);font-size:.9rem}
+  #sim .seat.has-c .sm-rg b small{display:none}
+}
+/* paysage téléphone : table plus grande (les mises passent par-dessus), ton siège posé sur le bas du tapis */
+@media (orientation:landscape) and (max-height:560px){
+  #sim .sm-pl>.sm-room{padding:34px calc(min(300px,34%) + 2px) 30px 14px!important}
+  #sim .sm-pl .seat.hero{left:62%!important;top:86%!important}
+  #sim .sm-pl .seat.L{left:11%!important;top:11%!important}#sim .sm-pl .seat.R{left:89%!important;top:11%!important}
+  #sim .sm-pl .center .sm-fx{font-size:.72rem}#sim .sm-pl .center .sm-fx b{font-size:.95rem}#sim .sm-pl .center .sm-pot{font-size:.8rem}
+  #sim .sm-pl .seat.hero .sm-made{margin-top:2px}
+  #sim .sm-pr .sm-ctl{background:linear-gradient(90deg,transparent,#0b1a12cc 14px);border-radius:12px 0 0 12px;padding:6px 0 6px 10px}
+  #sim .sm-pl>.sm-top{background:linear-gradient(90deg,transparent,#0b1a12cc 14px);padding:2px 0 4px 12px;border-radius:0 0 0 12px}
+}
+/* paysage téléphone : la table occupe presque tout l'écran (environ les 3/4), les mises se posent par-dessus à droite */
+@media (orientation:landscape) and (max-height:560px){
+  #sim .sm-play{grid-template-columns:minmax(0,1fr) min(270px,32%)}
+  #sim .sm-pl>.sm-room{padding:30px 26px 26px 10px!important}
+  #sim .sm-pl .felt,#sim .sm-pl .sm-room.sm-hu .felt{width:100%;height:100%;aspect-ratio:auto;max-width:none;flex:1 1 auto}
+  #sim .sm-pl .seat.L{left:14%!important;top:9%!important}#sim .sm-pl .seat.R{left:70%!important;top:9%!important}#sim .sm-pl .seat.hero{left:48%!important}
+  #sim .sm-pl .center{padding-left:2%;padding-right:8%}
+  #sim .sm-pl>.sm-top{font-size:.64rem;gap:0 8px;max-width:190px;justify-self:end;padding:2px 2px 4px 10px;line-height:1.3}
+  #sim .sm-pl>.sm-top .sm-bl{order:3;width:100%;text-align:right}
+  #sim .sm-pr .sm-ctl{height:min(184px,calc(100% - 64px))}
+}
+/* téléphone : symboles des cartes beaucoup plus gros, pour bien les lire */
+@media (orientation:portrait) and (max-width:700px),(orientation:landscape) and (max-height:560px){
+  #sim .sm-pl .center .pc .s,body.cardbig #sim .sm-pl .center .pc .s{font-size:1.7rem;line-height:1}
+  #sim .sm-avc.me .pc .s,body.cardbig #sim .sm-avc.me .pc .s{font-size:1.75rem;line-height:1}
+  #sim .sm-avc .pc .s,body.cardbig #sim .sm-avc .pc .s{font-size:1.25rem;line-height:1}
+  #sim .sm-pl .center .pc .r{font-size:1.35rem}#sim .sm-avc.me .pc .r{font-size:1.45rem}
+}
+#sm-multi .mt-c em{font-size:.85rem}
+/* téléphone : tes deux cartes à droite de ton nom (comme avant), plus de rond au-dessus */
+@media (orientation:portrait) and (max-width:700px),(orientation:landscape) and (max-height:560px){
+  #sim .seat.hero.has-c .av{height:0;width:54px;margin:0;border:0!important;box-shadow:none!important;background:none!important}
+  #sim .seat.hero.has-c .pod{margin-top:0}
+  #sim .seat.hero.has-c .sm-avc.me{left:calc(50% + 46px);bottom:auto;top:-30px;transform:none}
+  #sim .seat.hero.has-c .dealer{left:calc(50% - 10px);top:-30px;bottom:auto}
+  #sim .seat.hero.has-c .sm-rg b{top:2px;right:calc(50% + 42px)}
+}
 #sim .sm-step{display:grid;grid-template-columns:48px 1fr 48px minmax(0,1.6fr);gap:8px;align-items:center;margin-top:8px}
 #sim .sm-step .ghost{padding:10px 0;font-size:1.15rem;line-height:1}
 #sim .sm-sv{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0006;border-radius:10px;padding:5px 4px;border:1px solid #f2c14e66}
@@ -4742,12 +4798,13 @@ const SIM=(()=>{
     const out=p.stack<=0&&(!H||H.inv[i]===0);const side=hero?'':(xy[0]<30?' L':xy[0]>70?' R':' T');
     const pos=H&&H.pos[i]||'';const showC=hero||H&&(H.shown||H.runout)&&!H.fold[i]&&H.hole[i].length&&H.hole[i][0]!=='??';
     const cards=!H||out||!H.hole[i].length?'':showC?`<div class="hand ${hero?'sm-hh':'sm-sh'}">${realCards(H.hole[i].join(''))}</div>`:H.fold[i]?'':`<div class="hand sm-sh"><span class="rv-back"></span><span class="rv-back"></span></div>`;
+    const avc=!H||out||!H.hole[i].length||H.fold[i]?'':`<span class="sm-avc${hero?' me':''}">${showC?realCards(H.hole[i].join('')):'<i class="sm-bk"></i><i class="sm-bk"></i>'}</span>`;
     const bet=H&&H.bet[i]>0?`<div class="bet in"><span class="ch"></span>${bbs(H.bet[i])}</div>`:'';
     const ring=me&&hero&&H.deadline?' sm-myturn':'';const pill=me&&!hero?(G.online&&!p.bot?`<span class="pill sm-think" data-dl="${H.deadline}">${Math.max(0,Math.ceil((H.deadline-Date.now())/1000))} s</span>`:`<span class="pill sm-think">${tx('Réfléchit','Thinking')}<i>.</i><i>.</i><i>.</i></span>`):H&&H.lastLbl&&H.lastLbl.i===i?`<span class="pill ${/Couché/.test(H.lastLbl.l)?'fold':/Tapis/.test(H.lastLbl.l)?'allin':/Check/.test(H.lastLbl.l)?'chk':/Suit|Limp/.test(H.lastLbl.l)?'call':'open'}">${esc(LB(H.lastLbl.l))}</span>`:'';
     const won=H&&H.done&&H.win&&H.win[i]>H.inv[i]?' sm-won':'';
     const made=H&&!out&&H.hole[i].length&&!H.fold[i]&&showC?`<div class="sm-made">${esc(handName(H.hole[i].concat(H.board)))}</div>`:'';
     const eqc=H&&H.liveEq&&H.liveEq[i]!=null?`<div class="sm-eq">${pct(H.liveEq[i])}</div>`:'';
-    return `<div class="seat${hero?' hero':''}${H&&H.fold[i]||out?' folded':''}${side}${me?' sm-turn':''}${won}${ring||''}" style="left:${xy[0]}%;top:${xy[1]}%">${pill}<div class="av">${ring&&H.turn===0?`<span class="sm-rg" data-dl="${H.deadline}" data-bk="${H.bankAt||0}"><b></b></span>`:''}${out?'—':pos}${H&&H.order[0]===i&&!out?'<span class="dealer">D</span>':''}</div><div class="pod"><small>${esc(p.name)}${G.online&&p.away&&!hero?tx(' · absent',' · away'):''}</small><b>${out?tx('Éliminé','Out'):p.stack<=0?'<span class="rv-allin">All-in</span>':bbs(p.stack)}</b></div>${cards}${made}${eqc}${bet}</div>`}
+    return `<div class="seat${hero?' hero':''}${H&&H.fold[i]||out?' folded':''}${side}${me?' sm-turn':''}${won}${ring||''}${avc?' has-c':''}" style="left:${xy[0]}%;top:${xy[1]}%">${pill}<div class="av">${ring&&H.turn===0?`<span class="sm-rg" data-dl="${H.deadline}" data-bk="${H.bankAt||0}"><b></b></span>`:''}${avc}<span class="sm-pos">${out?'—':pos}</span>${H&&H.order[0]===i&&!out?'<span class="dealer">D</span>':''}</div><div class="pod"><small>${esc(p.name)}${pos&&!out?`<span class="sm-pp"> · ${pos}</span>`:''}${G.online&&p.away&&!hero?tx(' · absent',' · away'):''}</small><b>${out?tx('Éliminé','Out'):p.stack<=0?'<span class="rv-allin">All-in</span>':bbs(p.stack)}</b></div>${cards}${made}${eqc}${bet}</div>`}
   function actions(){if(!H||H.done||H.runout||H.turn!==0){const w=`<p class="note2 sm-wait">${H&&H.done?tx('Main suivante…','Next hand…'):H&&H.runout?tx('Tapis : on dévoile le tableau…','All-in: running the board…'):tx('Les adversaires réfléchissent…','Opponents are thinking…')}</p>`;const inH=H&&!H.done&&!H.runout&&!H.fold[0]&&P(0).stack>0&&H.turn!==0;return `<div class="sm-ctl np sm-idle">${w}</div><div class="sm-main sm-mainw">${inH?`<button class="sm-ab sm-pre${G.pre===G.hand?' on':''}" data-pre="1"><b><i class="sm-box">${G.pre===G.hand?'✓':''}</i>CHECK / FOLD</b></button>`:''}</div>`}
     const g=legal(0),pot=potNow(),b=H.bbv,o=[];
     const clk=H.deadline&&H.turn===0?`<div class="sm-timer"><p class="sm-clock">${tx('À toi de jouer','Your turn')} · <b data-dl="${H.deadline}" data-bk="${H.bankAt||0}"></b></p><div class="sm-tbar"><i></i></div></div>`:'';
@@ -5196,6 +5253,19 @@ body.deck2 #sm-multi .mt-c.d{color:#d11f2e}body.deck2 #sm-multi .mt-c.c{color:#1
 #sm-multi .mt-tab.mt-flash{animation:mtFlash .7s ease 2}
 @keyframes mtFlash{50%{transform:scale(1.12);box-shadow:0 0 0 3px #f5d77a,0 0 16px #f5d77a}}
 /* grand écran : la table où c'est à toi de jouer a un cadre rouge qui pulse */
+/* paysage téléphone : les tables en cours passent dans une colonne à gauche, comme en salle */
+@media (orientation:landscape) and (max-height:560px){
+  #sm-multi:not(.mt-grid){flex-direction:row}
+  #sm-multi:not(.mt-grid) .mt-bar{flex-direction:column;align-items:stretch;width:96px;flex:none;gap:6px;border-bottom:0;border-right:1px solid #c9a24a55;
+    padding:max(6px,env(safe-area-inset-top)) 6px max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+  #sm-multi:not(.mt-grid) .mt-tabs{flex-direction:column;overflow-x:hidden;overflow-y:auto;gap:6px}
+  #sm-multi:not(.mt-grid) .mt-tab{flex-direction:column;align-items:center;gap:3px;padding:5px 4px}
+  #sm-multi:not(.mt-grid) .mt-tl{flex-direction:row;align-items:baseline;gap:6px}
+  #sm-multi:not(.mt-grid) .mt-long{display:none}#sm-multi:not(.mt-grid) .mt-short{display:inline}
+  #sm-multi:not(.mt-grid) .mt-c{width:24px;height:33px}
+  #sm-multi:not(.mt-grid) .mt-auto{justify-content:center}
+  #sm-multi:not(.mt-grid) .mt-x{align-self:center}
+}
 #sm-multi.mt-grid .mt-area iframe.need{outline:3px solid #e5484d;outline-offset:-3px;animation:mtNeedF 1s ease-in-out infinite}
 @keyframes mtNeedF{50%{outline-color:#f5d77a}}
 #sm-multi.mt-grid .mt-area{display:grid;gap:4px;grid-template-columns:1fr 1fr}
