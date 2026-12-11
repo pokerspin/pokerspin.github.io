@@ -4765,7 +4765,8 @@ const SIM=(()=>{
     const rn=$('sm-rename');if(rn)rn.onclick=e=>{e.preventDefault();askName(()=>{view='menu';render()})}}
   function render(){render1();try{tickClock()}catch(e){}if(TB)tellParent()}
   /* une table du multi-tables prévient la fenêtre principale : à toi de jouer ? fini ? */
-  function tellParent(){try{parent.postMessage({spinTable:TB.k,view,need:!!(G&&H&&view==='play'&&!H.done&&H.turn===0),dl:H&&H.deadline||0,mult:G?G.mult:0,stack:G&&H?Math.round(P(0).stack/H.bbv*10)/10:0,won:!!(G&&G.won),place:G&&G.place||0,gain:G&&G.gain||0},'*')}catch(e){}}
+  function tellParent(){try{parent.postMessage({spinTable:TB.k,view,need:!!(G&&H&&view==='play'&&!H.done&&H.turn===0),dl:H&&H.deadline||0,mult:G?G.mult:0,stack:G&&H?Math.round(P(0).stack/H.bbv*10)/10:0,won:!!(G&&G.won),place:G&&G.place||0,gain:G&&G.gain||0,
+    hole:G&&H&&view==='play'&&H.hole&&H.hole[0]&&H.hole[0][0]!=='??'?H.hole[0]:null,fold:!!(H&&H.fold&&H.fold[0])},'*')}catch(e){}}
   function tableStart(){mode='ai';if(!resume())newSpin(TB.lv);else render()}
   function render1(){const box=$('sim-body');if(!box)return;if(!TB)mpConnect();$('sim').classList.remove('sm-playing');
     /* écrans du multijoueur : choix de l'adversaire, pseudo, salle d'attente */
@@ -4821,7 +4822,7 @@ const SIM=(()=>{
    Chaque table est la même appli dans un cadre (index.html?simtable=N-niveau), qui joue son Spin toute seule.
    Petit écran : une table à la fois, avec des onglets ; la table où c'est à toi de jouer passe devant (comme sur Winamax).
    Grand écran : toutes les tables visibles en grille. */
-const MT=(()=>{let box=null,tabs=[],act=0,auto=true;const EN=()=>window.LANG==='en';
+const MT=(()=>{let box=null,tabs=[],act=0,auto=true,swT=0;const EN=()=>window.LANG==='en';
   const grid=()=>innerWidth>=980&&innerHeight>=620;
   function url(k,li){const u=location.href.split('#')[0].split('?')[0];return u+'?simtable='+k+'-'+li}
   function open(li,n){close(true);box=document.createElement('div');box.id='sm-multi';
@@ -4832,17 +4833,32 @@ const MT=(()=>{let box=null,tabs=[],act=0,auto=true;const EN=()=>window.LANG==='
     act=0;paint()}
   function close(quiet){if(!box)return;box.remove();box=null;tabs=[];document.documentElement.classList.remove('mt-on');if(!quiet)try{SIM._reload()}catch(e){}}
   function paint(){if(!box)return;const g=grid();box.classList.toggle('mt-grid',g);box.dataset.n=tabs.length;
-    tabs.forEach((t,i)=>t.f.classList.toggle('on',g||i===act));
+    tabs.forEach((t,i)=>{t.f.classList.toggle('on',g||i===act);t.f.classList.toggle('need',!!(t.st&&t.st.need))});
     const now=Date.now();box.querySelector('.mt-tabs').innerHTML=tabs.map((t,i)=>{const s=t.st,sec=s.need&&s.dl?Math.max(0,Math.ceil((s.dl-now)/1000)):0;
       const sub=s.view==='end'?(s.won?(EN()?'Won':'Gagné')+(s.gain?' +'+(+s.gain).toLocaleString(EN()?'en':'fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €':''):(EN()?'Out':'Éliminé')):s.need?(sec?sec+' s':(EN()?'Your turn':'À toi')):s.mult?('×'+s.mult+' · '+(+s.stack).toLocaleString(EN()?'en':'fr-FR')+' BB'):'…';
-      return `<button class="mt-tab${i===act&&!g?' on':''}${s.need?' need':''}${s.view==='end'?' end':''}" data-i="${i}"><b>${EN()?'Table':'Table'} ${t.k}</b><small>${sub}</small></button>`}).join('');
-    box.querySelectorAll('.mt-tab').forEach(b=>b.onclick=()=>{act=+b.dataset.i;paint()})}
+      /* tes deux cartes de la main en cours, en miniature dans l'onglet */
+      const SY={s:'♠',h:'♥',d:'♦',c:'♣'},cd=c=>`<i class="mt-c ${c[1]}">${c[0]==='T'?'10':c[0]}<em>${SY[c[1]]||''}</em></i>`;
+      const cards=s.hole&&s.view==='play'?`<span class="mt-cards${s.fold?' fold':''}">${s.hole.map(cd).join('')}</span>`:'';
+      return `<button class="mt-tab${i===act&&!g?' on':''}${s.need?' need':''}${s.view==='end'?' end':''}" data-i="${i}"><span class="mt-tl"><b><span class="mt-long">${EN()?'Table ':'Table '}</span><span class="mt-short">T</span>${t.k}</b><small>${sub}</small></span>${cards}</button>`}).join('');
+    box.querySelectorAll('.mt-tab').forEach(b=>b.onclick=()=>goTo(+b.dataset.i,false))}
+  /* changement de table bien visible : la nouvelle table glisse depuis le côté, un grand badge « TABLE 2 » s'affiche,
+     l'onglet clignote, petit son de glisse et vibration */
+  function goTo(i,isAuto){if(!box||i===act||!tabs[i])return;const g=grid(),from=act;act=i;
+    if(!g){const nf=tabs[i].f,of=tabs[from]&&tabs[from].f,dir=i>from?1:-1;
+      tabs.forEach(t=>t.f.classList.remove('mt-in-r','mt-in-l','mt-out-r','mt-out-l'));void nf.offsetWidth;
+      nf.classList.add(dir>0?'mt-in-r':'mt-in-l');if(of){of.classList.add(dir>0?'mt-out-l':'mt-out-r')}
+      clearTimeout(swT);swT=setTimeout(()=>tabs.forEach(t=>t.f.classList.remove('mt-in-r','mt-in-l','mt-out-r','mt-out-l')),420)}
+    const st=tabs[i].st||{},b=document.createElement('div');b.className='mt-badge';
+    b.innerHTML=`<small>${isAuto?(EN()?'Switching to':'On passe à la'):(EN()?'Table':'Table')}</small><b>${EN()?'TABLE':'TABLE'} ${tabs[i].k}</b>${st.need?`<span>${EN()?'Your turn':'À toi de jouer'}</span>`:st.mult?`<span>×${st.mult}</span>`:''}`;
+    box.querySelector('.mt-area').appendChild(b);setTimeout(()=>b.remove(),1300);
+    try{sfx('whoosh');if(st.need)setTimeout(()=>sfx('tap'),120);haptic('tap')}catch(e){}
+    paint();const tb=box.querySelector('.mt-tab.on');if(tb){tb.classList.add('mt-flash');tb.scrollIntoView({inline:'nearest',block:'nearest'})}}
   addEventListener('message',e=>{const d=e.data;if(!box||!d||typeof d.spinTable!=='number')return;const i=tabs.findIndex(t=>t.k===d.spinTable);if(i<0)return;
     if(d.close){tabs[i].f.remove();tabs.splice(i,1);if(!tabs.length)return close();if(act>=tabs.length)act=tabs.length-1;return paint()}
     tabs[i].st=d;follow();paint()});
   /* la table où c'est à toi de jouer passe devant (la plus pressée d'abord), si la table affichée n'attend rien de toi */
   function follow(){if(!auto||grid()||!tabs.length||(tabs[act]&&tabs[act].st.need))return;
-    let best=-1;tabs.forEach((t,j)=>{if(t.st.need&&(best<0||(t.st.dl||9e15)<(tabs[best].st.dl||9e15)))best=j});if(best>=0)act=best}
+    let best=-1;tabs.forEach((t,j)=>{if(t.st.need&&(best<0||(t.st.dl||9e15)<(tabs[best].st.dl||9e15)))best=j});if(best>=0&&best!==act)goTo(best,true)}
   setInterval(()=>{if(box&&tabs.some(t=>t.st.need)){follow();paint()}},1000);addEventListener('resize',()=>{if(box)paint()});
   return{open,close,_tabs:()=>tabs,_act:()=>act}})();
 window.MT=MT;
@@ -5012,7 +5028,18 @@ html.mt-on,html.mt-on body{overflow:hidden}
 #sm-multi .mt-bar{display:flex;align-items:center;gap:6px;padding:max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left));background:#08180f;border-bottom:1px solid #c9a24a55}
 #sm-multi .mt-tabs{flex:1;display:flex;gap:6px;overflow-x:auto;min-width:0}
 #sm-multi .mt-tab{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;padding:4px 12px;border-radius:10px;border:1px solid #c9a24a66;background:#0f2a1c;color:#f3e9cf;line-height:1.15}
-#sm-multi .mt-tab b{font-size:.8rem}#sm-multi .mt-tab small{font-size:.72rem;opacity:.85}
+#sm-multi .mt-tab{flex-direction:row;align-items:center;gap:8px}#sm-multi .mt-tl{display:flex;flex-direction:column;align-items:flex-start}
+#sm-multi .mt-cards{display:flex;gap:2px}#sm-multi .mt-cards.fold{opacity:.35;filter:grayscale(1)}
+#sm-multi .mt-c{display:flex;flex-direction:column;align-items:center;justify-content:center;width:22px;height:30px;border-radius:4px;background:#fff;color:#1a1a1a;font:800 .78rem/1 var(--font-body,Inter,sans-serif);font-style:normal;box-shadow:0 1px 2px rgba(0,0,0,.5)}
+#sm-multi .mt-c em{font-style:normal;font-size:.72rem;line-height:1}#sm-multi .mt-c.h{color:#d11f2e}#sm-multi .mt-c.d{color:#1f5fd1}#sm-multi .mt-c.c{color:#14883e}
+body.deck2 #sm-multi .mt-c.d{color:#d11f2e}body.deck2 #sm-multi .mt-c.c{color:#1a1a1a}
+#sm-multi .mt-tab b{font-size:.8rem}#sm-multi .mt-short{display:none}
+/* téléphone : onglets compacts (T1, T2…) pour que 3 ou 4 tables tiennent avec les cartes */
+@media (max-width:560px){#sm-multi .mt-tabs{gap:4px}#sm-multi .mt-tab{padding:3px 6px;gap:5px;border-radius:8px}
+  #sm-multi .mt-long{display:none}#sm-multi .mt-short{display:inline}#sm-multi .mt-tab small{font-size:.66rem}
+  #sm-multi .mt-c{width:17px;height:24px;font-size:.66rem;border-radius:3px}#sm-multi .mt-c em{font-size:.6rem}
+  #sm-multi .mt-auto{font-size:.66rem}#sm-multi .mt-x{width:28px;height:28px}
+  #sm-multi[data-n="4"] .mt-tab{flex-direction:column;align-items:center;gap:2px;padding:3px 5px}#sm-multi[data-n="4"] .mt-tl{align-items:center}}#sm-multi .mt-tab small{font-size:.72rem;opacity:.85}
 #sm-multi .mt-tab.on{background:#c9a24a;color:#1d1a10;border-color:#c9a24a}
 #sm-multi .mt-tab.need{border-color:#e5484d;box-shadow:0 0 0 2px #e5484d inset;animation:mtNeed 1s ease-in-out infinite}
 #sm-multi .mt-tab.need.on{background:#e5484d;color:#fff}#sm-multi .mt-tab.end{opacity:.7}
@@ -5022,6 +5049,26 @@ html.mt-on,html.mt-on body{overflow:hidden}
 #sm-multi .mt-area{position:relative;flex:1;min-height:0}
 #sm-multi .mt-area iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden;background:#0d2a1d}
 #sm-multi .mt-area iframe.on{visibility:visible}
+/* animation de changement de table */
+#sm-multi .mt-area iframe.mt-in-r{animation:mtInR .36s cubic-bezier(.2,.8,.2,1) both;z-index:2}
+#sm-multi .mt-area iframe.mt-in-l{animation:mtInL .36s cubic-bezier(.2,.8,.2,1) both;z-index:2}
+#sm-multi .mt-area iframe.mt-out-l{visibility:visible;animation:mtOutL .36s ease-in both;z-index:1}
+#sm-multi .mt-area iframe.mt-out-r{visibility:visible;animation:mtOutR .36s ease-in both;z-index:1}
+@keyframes mtInR{from{transform:translateX(60%) scale(.92);opacity:0}to{transform:none;opacity:1}}
+@keyframes mtInL{from{transform:translateX(-60%) scale(.92);opacity:0}to{transform:none;opacity:1}}
+@keyframes mtOutL{to{transform:translateX(-45%) scale(.9);opacity:0}}
+@keyframes mtOutR{to{transform:translateX(45%) scale(.9);opacity:0}}
+#sm-multi .mt-badge{position:absolute;left:50%;top:38%;z-index:5;transform:translate(-50%,-50%);pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:14px 30px;border-radius:18px;background:rgba(8,24,15,.9);border:2px solid #c9a24a;box-shadow:0 0 0 6px rgba(201,162,74,.18),0 12px 40px rgba(0,0,0,.6);color:#f3e9cf;animation:mtBadge 1.3s ease both}
+#sm-multi .mt-badge small{font:700 .75rem var(--font-body,Inter,sans-serif);letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+#sm-multi .mt-badge b{font:900 2.2rem/1 var(--font-display,Cinzel,serif);letter-spacing:.06em;color:#f5d77a}
+#sm-multi .mt-badge span{margin-top:4px;padding:2px 12px;border-radius:99px;background:#e5484d;color:#fff;font:800 .85rem var(--font-body,Inter,sans-serif)}
+@keyframes mtBadge{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}24%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(.96)}}
+#sm-multi .mt-tab.mt-flash{animation:mtFlash .7s ease 2}
+@keyframes mtFlash{50%{transform:scale(1.12);box-shadow:0 0 0 3px #f5d77a,0 0 16px #f5d77a}}
+/* grand écran : la table où c'est à toi de jouer a un cadre rouge qui pulse */
+#sm-multi.mt-grid .mt-area iframe.need{outline:3px solid #e5484d;outline-offset:-3px;animation:mtNeedF 1s ease-in-out infinite}
+@keyframes mtNeedF{50%{outline-color:#f5d77a}}
 #sm-multi.mt-grid .mt-area{display:grid;gap:4px;grid-template-columns:1fr 1fr}
 #sm-multi.mt-grid[data-n="3"] .mt-area,#sm-multi.mt-grid[data-n="4"] .mt-area{grid-template-rows:1fr 1fr}
 #sm-multi.mt-grid .mt-area iframe{position:static;visibility:visible}
