@@ -3190,15 +3190,24 @@ const RES=(()=>{
     const bbNet=H.reduce((a,h)=>a+uR(h),0),bbEv=H.reduce((a,h)=>a+uE(h),0),bb100=H.reduce((a,h)=>a+(h[4]?h[9]/h[4]:0),0),dU=cUnit==='bb'?1:0;
     const S=tids.map(t=>db.sums[t]).filter(Boolean);const cost=S.reduce((a,s)=>a+s[0],0),won=S.reduce((a,s)=>a+s[1],0);
     const wins=S.filter(s=>s[2]===1).length;
+    /* taux horaire : temps réel joué (tournois qui se chevauchent comptés une fois), gain réel et gain EV par heure */
+    const byT={};H.forEach(h=>{if(!h[2])return;const o=byT[h[1]]||(byT[h[1]]={a:h[2],b:h[2],ev:0});o.a=Math.min(o.a,h[2]);o.b=Math.max(o.b,h[2]);o.ev+=h[9]});
+    let ms=0;{let cs=-1,ce=-1;Object.values(byT).map(o=>[o.a,o.b+25000]).sort((x,y)=>x[0]-y[0]).forEach(([a,b])=>{if(a>ce){if(ce>cs)ms+=ce-cs;cs=a;ce=b}else ce=Math.max(ce,b)});if(ce>cs)ms+=ce-cs}
+    const hrs=ms/36e5,ST=tids.filter(t=>db.sums[t]&&db.sums[t][0]>0&&byT[t]);
+    const avgM=ST.length?ST.reduce((a,t)=>a+db.sums[t][3]/db.sums[t][0],0)/ST.length:0;
+    const evEur=ST.reduce((a,t)=>{const x=db.sums[t];return a+x[0]*avgM*Math.max(0,Math.min(1500,500+byT[t].ev))/1500-x[0]},0);
+    const realEur=ST.reduce((a,t)=>a+db.sums[t][1]-db.sums[t][0],0);
     const KH={'Réel / tournoi':"Ce que tu as vraiment gagné ou perdu, en moyenne par tournoi.",
       'CEV / tournoi':"Ce que tu aurais gagné si la chance était neutre à chaque all-in : c'est la vraie mesure de ton jeu. BB/100 : BB gagnées pour 100 mains jouées.",
       'Chance / tournoi':"L'écart entre le réel et le CEV : positif, tu as eu de la chance aux all-in ; négatif, de la malchance.",
-      'Résultat':"Ton gain en euros d'après les résumés de tournoi. Un buy-in = le prix d'un tournoi : +2 buy-ins, c'est deux tournois remboursés en plus."};
+      'Résultat':"Ton gain en euros d'après les résumés de tournoi. Un buy-in = le prix d'un tournoi : +2 buy-ins, c'est deux tournois remboursés en plus.",
+      'Taux horaire':"Ce que tu gagnes par heure de jeu. Le temps est mesuré de la première à la dernière main de chaque tournoi ; en multi-tables, une heure passée sur plusieurs tables compte une seule fois. Réel : ton gain en euros ÷ heures jouées. EV : ce que tu aurais gagné par heure si la chance était neutre aux all-in et au tirage du multiplicateur (tes jetons CEV convertis en euros avec ton multiplicateur moyen)."};
     const k=(lab,val,sub,c='')=>`<div class="kpi"><span>${lab}${KH[lab]?` <button type="button" class="qh" data-kh="${lab}" aria-label="Que veut dire ${lab} ?">?</button>`:''}</span><b class="${c}">${val}</b>${sub?`<small>${sub}</small>`:''}</div>`;
     $('r-kpis').onclick=e=>{const b=e.target.closest('[data-kh]');if(!b)return;const p=$('r-khelp'),same=!p.hidden&&p.dataset.k===b.dataset.kh;p.hidden=same;p.dataset.k=b.dataset.kh;p.innerHTML=`<b>${b.dataset.kh}</b> : ${KH[b.dataset.kh]}`};
     $('r-kpis').innerHTML=
       k('Tournois',tids.length,S.length?`${wins} gagné${wins>1?'s':''} sur ${S.length} avec résumé`:'')+
       (S.length?k('Résultat',fmt(won-cost,2)+' €',`${fmt(biOf(S),1)} buy-ins · ROI ${fmt(cost?100*(won-cost)/cost:0,1)} %`,cls(won-cost)):'')+
+      (hrs>=.05&&ST.length?k('Taux horaire',fmt(realEur/hrs,2)+' €/h',`EV ${fmt(evEur/hrs,2)} €/h · ${fmt(hrs,1).replace(/^\+/,'')} h jouées · ${fmt(tids.length/hrs,1).replace(/^\+/,'')} spins/h`,cls(realEur)):'')+
       // moyennes par tournoi (comme le « CEV / tournoi » de PokerTracker 4) ; les totaux restent en petit
       k('Réel / tournoi',(fmt(bbNet/(tids.length||1),1)+' '+U()).trim(),`total ${(fmt(bbNet,dU)+' '+U()).trim()} sur ${tids.length} tournoi${tids.length>1?'s':''}`,cls(bbNet))+
       k('CEV / tournoi',(fmt(bbEv/(tids.length||1),1)+' '+U()).trim(),`total ${(fmt(bbEv,dU)+' '+U()).trim()} · ${fmt(H.length?100*bb100/H.length:0,1)} BB/100`,cls(bbEv))+
