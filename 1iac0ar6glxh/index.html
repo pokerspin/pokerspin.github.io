@@ -629,6 +629,13 @@ body:not(.noanim) .lk.opening,body:not(.noanim) .rv-range.opening,body:not(.noan
 #filters .wz-in-r{animation:wzR .28s ease-out}#filters .wz-in-l{animation:wzL .28s ease-out}
 @keyframes wzR{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
 @keyframes wzL{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+/* version gratuite : grille floutée avec cadenas */
+.gridbox{position:relative}
+.gridbox.vlock #v-grid,.gridbox.vlock #v-legend{filter:blur(6px);opacity:.35;pointer-events:none;user-select:none}
+.gridbox .v-lock{position:absolute;inset:48px 8px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:16px;border-radius:14px;background:rgba(6,26,16,.92);border:1px solid rgba(242,193,78,.35)}
+.gridbox .v-lock[hidden]{display:none}
+.gridbox .v-lock b{font-size:1.15rem;color:#f2c14e}.gridbox .v-lock span{font-size:.9rem;color:#e8efe9;max-width:280px}
+.gridbox .v-lock button{margin-top:4px;padding:10px 18px;border-radius:99px;border:0;background:linear-gradient(180deg,#f6d77d,#d7a536);color:#1b1406;font-weight:800;cursor:pointer}
 /* bouton rond ✓ pour valider une étape à plusieurs choix */
 #filters .fbody>div.acc>.acc-okw{display:none;justify-content:flex-end;margin-top:10px}
 #filters .fbody>div.acc.open.is-multi>.acc-okw{display:flex}
@@ -857,6 +864,7 @@ body:not(.noanim) #sim .sm-banner.pop{animation:smPop .9s cubic-bezier(.2,.9,.3,
 }
 
 /* heads-up : la mise du joueur d'en haut passe à côté de son nom, pour ne jamais toucher le pot ni le board */
+#sim .bet.sm-cb{display:inline-flex;align-items:flex-end;gap:4px;background:none;padding:0}#sim .bet.sm-cb .cstk{flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}#sim .bet.sm-cb span{line-height:1.1}
 #sim .sm-hu .seat.T .bet.in{position:absolute;left:100%;bottom:4px;margin:0 0 0 4px;transform:none;white-space:nowrap;font-size:.9em}
 #sim .sm-eqs{margin-top:12px;padding:10px 12px;border-radius:12px;background:#0007;border:1px solid #f2c14e55}
 #sim .sm-eqt{margin:0 0 8px;font:700 .8rem var(--font-body);color:#f2c14e;text-transform:uppercase;letter-spacing:.05em}
@@ -1656,13 +1664,24 @@ Object.assign(I18N.en.t,{"Regarder une pub":"Watch an ad","1 heure d'accès comp
 I18N.en.r.unshift([/^Récompense dans (\d+) s$/,'Reward in $1 s']);
 I18N.en.r.unshift([/^Accès gratuit : encore (\d+) min(\.?)$/,'Free access: $1 min left$2'],[/^Accès gratuit : encore (\d+) min\. Abonne-toi pour tout garder, sans pub\.$/,'Free access: $1 min left. Subscribe to keep everything, ad-free.']);
 I18N.en.r.unshift([/^(\d+) mains gratuites restantes aujourd'hui$/,'$1 free hands left today'],[/^Essai gratuit : (\d+) jours restants(\.?)$/,'Free trial: $1 days left$2'],[/^Essai gratuit : (.+)\. Abonne-toi quand tu veux pour garder l'accès complet après l'essai\.$/,(m,a)=>T_('Essai gratuit : '+a)+'. Subscribe anytime to keep full access after the trial.']);
+Object.assign(I18N.en.t,{"Ranges 20 et 25 BB pendant 5 minutes":"20 and 25 BB ranges for 5 minutes","🔒 Ranges 5 à 15 BB":"🔒 5 to 15 BB ranges","🔒 Ranges 20 et 25 BB":"🔒 20 and 25 BB ranges",
+  "Réservées à la version complète.":"Included in the full version.","Regarde une courte pub pour les voir pendant 5 minutes.":"Watch a short ad to see them for 5 minutes.","Version complète →":"Full version →","Regarder une pub →":"Watch an ad →",
+  "Tout débloquer →":"Unlock all →","Une pub = ranges 20 et 25 BB, 5 min":"One ad = 20 and 25 BB ranges, 5 min","La pub a été fermée avant la fin : pas de ranges débloquées cette fois.":"The ad was closed before the end: no ranges unlocked this time.",
+  "Tu n'auras pas tes 5 minutes de ranges.":"You won't get your 5 minutes of ranges.","Ranges 20 et 25 BB débloquées · 5 min":"20 and 25 BB ranges unlocked · 5 min",
+  "Les ranges de 5 à 15 BB, l'entraînement et tous les outils sont réservés à la version complète.":"5 to 15 BB ranges, training and all tools are part of the full version.",
+  "Regarde une courte pub pour voir les ranges 20 et 25 BB pendant 5 minutes. Pour tout débloquer, prends la version complète.":"Watch a short ad to see the 20 and 25 BB ranges for 5 minutes. To unlock everything, get the full version.",
+  "Version gratuite : une pub = 5 minutes pour voir les ranges 20 et 25 BB. Tout le reste avec la version complète.":"Free version: one ad = 5 minutes to see the 20 and 25 BB ranges. Everything else with the full version."});
+I18N.en.r.unshift([/^Ranges 20 et 25 BB : encore (\d+) min$/,'20 and 25 BB ranges: $1 min left'],[/^🔒 (\d+) BB$/,'🔒 $1 BB'],[/^Ranges 20 et 25 BB débloquées : encore (\d+) min\. Pour tout débloquer \(ranges 5 à 15 BB, entraînement, Simulation, CEV…\), prends la version complète\.$/,'20 and 25 BB ranges unlocked: $1 min left. To unlock everything (5 to 15 BB ranges, training, Simulation, CEV…), get the full version.']);
+Object.assign(I18N.en.t,{"Version complète":"Full version","Abonne-toi pour tout débloquer.":"Subscribe to unlock everything.","Abonne-toi pour débloquer toute l'appli.":"Subscribe to unlock the whole app."});
 window.PST_PAY=(()=>{
   /* Play Store, deux modèles (l'interrupteur ADS_ON est dans build.gradle) :
-     - pub éteinte (actuel) : 14 jours d'essai gratuit, puis abonnement ;
+     - pub éteinte : pas d'essai, abonnement pour tout ouvrir ;
      - pub allumée : gratuit avec pub, une pub regardée = 1 heure d'accès complet.
      Abonnement Google Play pst_annuel (« mensuel » 5 €/mois ou « annuel » 30 €/an) : tout ouvert, sans pub.
      Aperçu navigateur du mode pub : ?play&ads */
-  const AD_H=36e5,LSA='pst-ad';const AD=window.AndroidAds||null;
+  /* mode pub : une pub regardée = 5 minutes pour voir les ranges 20 et 25 BB ; tout le reste (5 à 15 BB, entraînement,
+     Simulation, CEV…) seulement avec la version complète */
+  const AD_H=5*6e4,LSA='pst-ad';const AD=window.AndroidAds||null;
   let ADS=false;try{ADS=!!(AD&&AD.on&&AD.on())||/[?&]ads\b/.test(location.search)||localStorage.getItem('pst-ads')==='1'}catch(e){}
   const TRIAL=14,DAY=864e5,LOCK=['view','sim','err','shots','res','leak','rev'],LSP='pst-pro',LST='pst-trial';
   const B=window.AndroidBilling||null;
@@ -1676,42 +1695,49 @@ window.PST_PAY=(()=>{
   /* horloge à cliquet : reculer la date du téléphone ne rend pas de jours d'essai */
   let seen=0;try{seen=+localStorage.getItem(LST+'-seen')||0}catch(e){}
   const nowT=()=>{const n=Date.now();if(n>seen){seen=n;try{localStorage.setItem(LST+'-seen',String(n))}catch(e){}}return Math.max(n,seen,t0)};
-  const trialLeft=()=>{if(!t0)return TRIAL;const r=t0+TRIAL*DAY-nowT();return r<=0?0:Math.ceil(r/DAY)};
+  /* plus d'essai gratuit de 14 jours (décembre 2026) */
+  const trialLeft=()=>0;
   let adUntil=0;try{adUntil=+localStorage.getItem(LSA)||0}catch(e){}
   /* minutes d'accès qui restent grâce aux pubs (l'horloge à cliquet empêche de tricher en reculant la date) */
   const adLeft=()=>{const r=adUntil-nowT();return r>0?r:0};
-  const free=()=>!on||pro.active||betaOk||(ADS?adLeft()>0:trialLeft()>0);
+  const full=()=>!on||pro.active||betaOk;
+  const free=()=>full()||(!ADS&&trialLeft()>0);
   const count=()=>{};
   const canDeal=free;
-  const locked=w=>!free()&&LOCK.includes(w);
+  const locked=w=>{if(free())return false;if(ADS&&w==='view')return adLeft()<=0;return LOCK.includes(w)};
+  /* ranges masquées : 5 à 15 BB toujours (version complète), 20 et 25 BB sans pub en cours */
+  const lockBB=bb=>ADS&&!free()&&(bb<=15||adLeft()<=0);
   const left=trialLeft;
   const $=id=>document.getElementById(id);
   const minTxt=ms=>{const m=Math.max(1,Math.ceil(ms/6e4));return `Accès gratuit : encore ${m} min`};
   const daysTxt=n=>n<=1?'Essai gratuit : dernier jour':'Essai gratuit : '+n+' jours restants';
-  function paint(){if(!on)return;if(!ADS)return paintTrial();const a=adLeft(),open=pro.active||betaOk||a>0;
-    LOCK.forEach(w=>{const b=$('tab-'+w);if(b)b.classList.toggle('locked',!open)});
-    const f=$('free-left');if(f){f.hidden=pro.active||betaOk;$('fl-n').textContent=a>0?minTxt(a):'Regarde une pub pour 1 h gratuite';$('fl-b').textContent=a>0?'Sans pub →':'Débloquer →'}
-    const s=$('pay-set');if(s){s.hidden=false;$('pay-set-d').textContent=pro.active?'Accès complet actif. Merci !':betaOk?'Accès bêta-testeur actif. Merci pour ton aide !':a>0?minTxt(a)+'.':'Version gratuite : une pub = 1 heure d\'accès complet.';
+  function paint(){if(!on)return;if(!ADS)return paintTrial();const a=adLeft(),open=pro.active||betaOk;
+    LOCK.forEach(w=>{const b=$('tab-'+w);if(b)b.classList.toggle('locked',w==='view'?!open&&a<=0:!open)});
+    if(!open&&a<=0&&wasA){wasA=false;try{if(window.renderView)renderView()}catch(e){}}if(a>0)wasA=true;
+    const f=$('free-left');if(f){f.hidden=pro.active||betaOk;$('fl-n').textContent=a>0?'Ranges 20 et 25 BB : encore '+Math.max(1,Math.ceil(a/6e4))+' min':'Une pub = ranges 20 et 25 BB, 5 min';$('fl-b').textContent='Tout débloquer →'}
+    const s=$('pay-set');if(s){s.hidden=false;$('pay-set-d').textContent=pro.active?'Accès complet actif. Merci !':betaOk?'Accès bêta-testeur actif. Merci pour ton aide !':'Version gratuite : une pub = 5 minutes pour voir les ranges 20 et 25 BB. Tout le reste avec la version complète.';
       $('pay-set-b').textContent=pro.active?'Gérer mon abonnement':'S\'abonner';$('pay-set-b').hidden=betaOk&&!pro.active}
     if(pro.py)$('pay-py').textContent=pro.py;if(pro.pm)$('pay-pm').textContent=pro.pm}
   function paintTrial(){const n=trialLeft(),open=pro.active||betaOk||n>0;
     LOCK.forEach(w=>{const b=$('tab-'+w);if(b)b.classList.toggle('locked',!open)});
-    const f=$('free-left');if(f){f.hidden=pro.active||betaOk;$('fl-n').textContent=n>0?daysTxt(n):'Essai gratuit terminé';$('fl-b').textContent='S\'abonner →'}
-    const s=$('pay-set');if(s){s.hidden=false;$('pay-set-d').textContent=pro.active?'Accès complet actif. Merci !':betaOk?'Accès bêta-testeur actif. Merci pour ton aide !':n>0?daysTxt(n)+'.':'Essai gratuit terminé.';
+    const f=$('free-left');if(f){f.hidden=pro.active||betaOk;$('fl-n').textContent='Version complète';$('fl-b').textContent='S\'abonner →'}
+    const s=$('pay-set');if(s){s.hidden=false;$('pay-set-d').textContent=pro.active?'Accès complet actif. Merci !':betaOk?'Accès bêta-testeur actif. Merci pour ton aide !':'Abonne-toi pour tout débloquer.';
       $('pay-set-b').textContent=pro.active?'Gérer mon abonnement':'S\'abonner';$('pay-set-b').hidden=betaOk&&!pro.active}
     if(pro.py)$('pay-py').textContent=pro.py;if(pro.pm)$('pay-pm').textContent=pro.pm}
   const WHY={view:'Les ranges complètes',err:'La révision de tes erreurs',shots:'La lecture des screenshots',res:'Le suivi CEV de tes tournois',leak:'Le Leak Finder',rev:'Le Replay de tes mains'};
   function show(why){const w=$('pay');if(!w)return;const a=adLeft();
     $('pay-ad').hidden=$('pay-or').hidden=!ADS;
     if(!ADS){const n=trialLeft();$('pay-why').textContent=n>0?daysTxt(n)+'. Abonne-toi quand tu veux pour garder l\'accès complet après l\'essai.':
-      'Ton essai gratuit de 14 jours est terminé. Abonne-toi pour retrouver toute l\'appli.';$('pay-msg').textContent='';w.hidden=false;return}
-    $('pay-why').textContent=a>0?minTxt(a)+'. Abonne-toi pour tout garder, sans pub.':'Regarde une courte pub pour débloquer toute l\'appli pendant 1 heure, ou abonne-toi pour ne plus jamais voir de pub.';
+      'Abonne-toi pour débloquer toute l\'appli.';$('pay-msg').textContent='';w.hidden=false;return}
+    $('pay-why').textContent=why==='bb'?'Les ranges de 5 à 15 BB, l\'entraînement et tous les outils sont réservés à la version complète.':a>0?'Ranges 20 et 25 BB débloquées : encore '+Math.max(1,Math.ceil(a/6e4))+' min. Pour tout débloquer (ranges 5 à 15 BB, entraînement, Simulation, CEV…), prends la version complète.':'Regarde une courte pub pour voir les ranges 20 et 25 BB pendant 5 minutes. Pour tout débloquer, prends la version complète.';
+    $('pay-ad').hidden=$('pay-or').hidden=why==='bb';
     $('pay-ad').disabled=false;$('pay-msg').textContent='';w.hidden=false}
   /* pub récompensée : la pub vue en entier donne 1 heure (cumulable) */
-  function grant(){adUntil=Math.max(adUntil,nowT())+AD_H;try{localStorage.setItem(LSA,String(adUntil))}catch(e){}paint();hide()}
+  let wasA=false;
+  function grant(){adUntil=Math.max(adUntil,nowT())+AD_H;try{localStorage.setItem(LSA,String(adUntil))}catch(e){}paint();hide();try{tab('view')}catch(e){}setTimeout(paint,adLeft()+800)}
   window.__adCb=j=>{try{const o=typeof j==='string'?JSON.parse(j):j;const m=$('pay-msg'),b=$('pay-ad');if(b)b.disabled=false;
     if(o.ok){grant();return}
-    if(m)m.textContent=o.error==='closed'?'La pub a été fermée avant la fin : pas d\'heure gratuite cette fois.':'Aucune pub disponible pour le moment. Réessaie dans un instant.'}catch(e){}};
+    if(m)m.textContent=o.error==='closed'?'La pub a été fermée avant la fin : pas de ranges débloquées cette fois.':'Aucune pub disponible pour le moment. Réessaie dans un instant.'}catch(e){}};
   function watchAd(){const m=$('pay-msg'),b=$('pay-ad');m.textContent='';b.disabled=true;
     if(AD&&AD.demo&&AD.demo()){m.textContent='';demoAd('demo-ad.mp4')}
     else if(AD&&AD.show){m.textContent='Chargement de la pub…';AD.show()}
@@ -1720,8 +1746,8 @@ window.PST_PAY=(()=>{
   /* pub de démonstration (aperçu) : vidéo plein écran, compte à rebours, fermeture avant la fin = pas d'heure */
   function demoAd(src){const o=document.createElement('div');o.id='dad';
     o.innerHTML=`<video playsinline preload="auto" src="${src}"></video><div class="dad-top"><span class="dad-tag">Pub</span><span class="dad-cd" id="dad-cd"></span><button class="dad-x" id="dad-x" aria-label="Fermer">✕</button></div>
-      <div class="dad-ask" id="dad-ask" hidden><p><b>Fermer la pub ?</b>Tu n'auras pas ton heure gratuite.</p><div><button id="dad-go">Continuer la pub</button><button id="dad-stop" class="ghost">Fermer</button></div></div>
-      <div class="dad-end" id="dad-end" hidden><p>✓ <b>1 heure débloquée</b></p><button id="dad-ok">Continuer</button></div>`;
+      <div class="dad-ask" id="dad-ask" hidden><p><b>Fermer la pub ?</b>Tu n'auras pas tes 5 minutes de ranges.</p><div><button id="dad-go">Continuer la pub</button><button id="dad-stop" class="ghost">Fermer</button></div></div>
+      <div class="dad-end" id="dad-end" hidden><p>✓ <b>Ranges 20 et 25 BB débloquées · 5 min</b></p><button id="dad-ok">Continuer</button></div>`;
     document.body.appendChild(o);const v=o.querySelector('video'),cd=o.querySelector('#dad-cd'),done=ok=>{o.remove();__adCb(ok?{ok:true}:{error:'closed'})};
     const tick=()=>{const r=Math.max(0,Math.ceil((v.duration||30)-v.currentTime));cd.textContent=r>0?`Récompense dans ${r} s`:'Récompense obtenue'};
     v.addEventListener('timeupdate',tick);v.addEventListener('loadedmetadata',tick);
@@ -1751,7 +1777,7 @@ window.PST_PAY=(()=>{
   document.readyState==='loading'?document.addEventListener('DOMContentLoaded',start):start();
   /* clé bêta-testeur valable (liste blanche) : accès complet sans abonnement */
   function setBeta(v){betaOk=!!v;paint();if(betaOk)hide()}
-  return{get on(){return on},get store(){return store||on},get active(){return pro.active},get betaOk(){return betaOk},canDeal,locked,count,show,hide,left,trialLeft,adLeft,beta:setBeta}})();
+  return{lockBB,get on(){return on},get store(){return store||on},get active(){return pro.active},get betaOk(){return betaOk},canDeal,locked,count,show,hide,left,trialLeft,adLeft,beta:setBeta}})();
 </script>
 
 
@@ -2522,16 +2548,24 @@ const SHEEP_MP3='data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2
 let _sheepP=null,_introP=null;
 function introBuf(c){if(!_introP){_introP=new Promise((ok,ko)=>{try{const bin=atob(INTRO_MP3.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const r=c.decodeAudioData(u.buffer,ok,ko);if(r&&r.then)r.then(ok,ko)}catch(e){ko(e)}})}return _introP}
 function sheepBuf(c){if(!_sheepP){_sheepP=new Promise((ok,ko)=>{try{const bin=atob(SHEEP_MP3.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const r=c.decodeAudioData(u.buffer,ok,ko);if(r&&r.then)r.then(ok,ko)}catch(e){ko(e)}});_sheepP.catch(()=>{_sheepP=null})}return _sheepP}
+/* sK : renfort des sons d'action (jusqu'à x2,5 quand le volume général est bas, sans saturer quand il est haut) */
+function sK(){const v=mgain?mgain.gain.value:.35;return Math.min(2.5,.9/Math.max(.1,v))}
+function clink(t,v=1){const k=sK()*v,f=3200+Math.random()*1800;tone(f,t,.06,'sine',.12*k);tone(f*1.5,t,.04,'sine',.06*k);nz(t,{f:5000,q:3,vol:.35*k,a:.002,dur:.03})}
 const SND={
   card(t){nz(t,{f:2600,q:.8,vol:.42,dur:.06,f2:1400});nz(t+.012,{f:5200,q:2,vol:.1,dur:.025})},
   chip(t){[0,.055].forEach((d,i)=>{tone(3400+i*700,t+d,.04,'sine',.1);nz(t+d,{f:6000,q:3,vol:.16,dur:.02})})},
   deal(t){SND.card(t);SND.card(t+.11)},
-  /* check : deux petits coups de doigt sur le tapis */
-  knock(t){[0,.13].forEach(d=>{tone(150,t+d,.09,'sine',.35,95);nz(t+d,{type:'lowpass',f:700,q:.8,vol:.22,dur:.05})})},
-  /* se coucher : les deux cartes glissent vers le centre */
-  muck(t){nz(t,{type:'lowpass',f:2400,f2:500,q:.6,vol:.22,a:.01,dur:.2});SND.card(t+.17);SND.card(t+.22)},
-  /* relance : une pile de jetons poussée au milieu */
-  bet(t){nz(t,{type:'lowpass',f:900,f2:2200,q:.7,vol:.09,a:.02,dur:.12});for(let i=0;i<5;i++)SND.chip(t+.06+i*.045+Math.random()*.015)},
+  /* sons des actions de la simulation (choisis par Kevin) : bien marqués, poussés au-dessus du volume général */
+  /* check : double tape sur le tapis */
+  knock(t){const k=sK();[0,.16].forEach(d=>{tone(140,t+d,.12,'sine',.7*k,70);nz(t+d,{type:'lowpass',f:500,q:1,vol:.5*k,a:.005,dur:.07})})},
+  /* fold : les cartes glissent */
+  muck(t){nz(t,{f:700,f2:3500,q:1.2,vol:.6*sK(),a:.005,dur:.3})},
+  /* suivre / miser : quelques jetons */
+  call(t){for(let i=0;i<3;i++)clink(t+i*.07+Math.random()*.028)},
+  /* relance : pile de jetons poussée */
+  bet(t){nz(t,{f:700,f2:3500,q:1.2,vol:.5*sK(),a:.005,dur:.2});for(let i=0;i<10;i++)clink(t+.12+i*.03+Math.random()*.012,1.1)},
+  /* tapis : avalanche de jetons + boum */
+  allin(t){const k=sK();for(let i=0;i<26;i++)clink(t+i*.018+Math.random()*.007,1.2);tone(90,t+.45,.9,'sine',.9*1.2*k,38);nz(t+.45,{type:'lowpass',f:180,q:1,vol:.6*1.2*k,a:.005,dur:.25})},
   click(t){tone(1500,t,.03,'triangle',.045);nz(t,{f:4500,vol:.05,dur:.012})},
   tap(t){tone(1700,t,.025,'triangle',.03)},
   open(t){nz(t,{type:'lowpass',f:500,f2:3200,q:.7,vol:.1,a:.03,dur:.16})},
@@ -2890,10 +2924,18 @@ function renderView(){
   if(fmt==='HU')$('v-spotw').hidden=true;
   else{const sps=[...new Set(here.filter(x=>x.cat===vs.cat).map(x=>x.spot))];$('v-spotw').hidden=sps.length<2;
     one($('v-spot'),sps.map(x=>[x,spotLabel(vs.cat,x)]),vs.spot,v=>vs.spot=v)}
-  const bbs=SPOTS.filter(s=>s.cat===vs.cat&&s.spot===vs.spot).map(s=>s.bb);if(!bbs.includes(vs.bb))vs.bb=bbs.includes(15)?15:bbs[0];
-  one($('v-bb'),bbs.map(b=>[b,b+' BB']),vs.bb,v=>vs.bb=v);
+  const bbL=b=>!!(window.PST_PAY&&PST_PAY.lockBB&&PST_PAY.lockBB(b));
+  const bbs=SPOTS.filter(s=>s.cat===vs.cat&&s.spot===vs.spot).map(s=>s.bb);if(!bbs.includes(vs.bb)||(!vs.bbPicked&&bbL(vs.bb)))vs.bb=bbs.find(b=>!bbL(b)&&b>=15)||(bbs.includes(15)&&!bbL(15)?15:bbs.find(b=>!bbL(b))||bbs[0]);
+  one($('v-bb'),bbs.map(b=>[b,(bbL(b)?'🔒 ':'')+b+' BB']),vs.bb,v=>{vs.bb=v;vs.bbPicked=1});
   const s=SPOTS.find(x=>x.cat===vs.cat&&x.spot===vs.spot&&x.bb===vs.bb);
-  $('v-title').textContent=fullLabel(s.cat,s.spot,s.bb);drawGrid($('v-grid'),$('v-legend'),s,vs.hero||null);
+  $('v-title').textContent=fullLabel(s.cat,s.spot,s.bb);
+  /* range bloquée : on ne dessine PAS les vraies couleurs (rien à deviner, même en capture ou en inspectant la page) */
+  if(bbL(s.bb)){const g=$('v-grid');g.innerHTML='';ORDER.forEach(h=>{const d=document.createElement('div');d.className='cell';d.textContent=h;g.appendChild(d)});$('v-legend').innerHTML=''}
+  else drawGrid($('v-grid'),$('v-legend'),s,vs.hero||null);
+  {const gb=$('v-grid').parentElement,lk=bbL(s.bb),low=s.bb<=15;gb.classList.toggle('vlock',lk);let o=gb.querySelector('.v-lock');
+   if(!o){o=document.createElement('div');o.className='v-lock';o.innerHTML='<b></b><span></span><button type="button"></button>';gb.appendChild(o)}
+   o.hidden=!lk;if(lk){o.querySelector('b').textContent=low?'🔒 Ranges 5 à 15 BB':'🔒 Ranges 20 et 25 BB';o.querySelector('span').textContent=low?'Réservées à la version complète.':'Regarde une courte pub pour les voir pendant 5 minutes.';
+     const bt=o.querySelector('button');bt.textContent=low?'Version complète →':'Regarder une pub →';bt.onclick=()=>{try{PST_PAY.show(low?'bb':'view')}catch(e){}}}}
 }
 /* ===== commande vocale de l'onglet Ranges : « big blind contre small blind, limp, 15 BB » ouvre le tableau ===== */
 function voiceParse(raw){
@@ -4543,6 +4585,15 @@ const REV=(()=>{let view={day:null,tid:null,id:null,step:0,unit:'bb'};
   return{render,_open}})();
 /* ===== Simulation : un vrai Spin à 3 joueurs, 25 BB, contre deux robots ; 5 niveaux du 0,25 € au 5 € =====
    Robots : plus le buy-in monte, plus ils suivent les ranges de l'appli avant le flop et jouent juste après (équité, cotes du pot, bluffs). */
+/* jetons de casino pour les mises (blanc 1, rouge 5, vert 25, noir 100, violet 500), valeur écrite sur le jeton du dessus */
+const CHIPD=[{v:500,c:['#9a5ad6','#6a2fa6','#3d1766'],tc:'#fff'},{v:100,c:['#5a5a5a','#262626','#090909'],tc:'#fff'},{v:25,c:['#43c37a','#1d8f4f','#0c5530'],tc:'#fff'},{v:5,c:['#f0685b','#c9302a','#7d1712'],tc:'#fff'},{v:1,c:['#ffffff','#e9e4d6','#a9a18c'],tc:'#3a3a3a'}];
+function chipDefs(){if(document.getElementById('chip-defs'))return;const d=document.createElementNS('http://www.w3.org/2000/svg','svg');d.id='chip-defs';d.setAttribute('width','0');d.setAttribute('height','0');d.style.position='absolute';
+  d.innerHTML='<defs>'+CHIPD.map(x=>`<radialGradient id="cht${x.v}" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="${x.c[0]}"/><stop offset=".55" stop-color="${x.c[1]}"/><stop offset="1" stop-color="${x.c[2]}"/></radialGradient><linearGradient id="chs${x.v}" x1="0" x2="1"><stop offset="0" stop-color="${x.c[2]}"/><stop offset=".35" stop-color="${x.c[1]}"/><stop offset="1" stop-color="${x.c[2]}"/></linearGradient>`).join('')+'</defs>';document.body.appendChild(d)}
+function chipStack(v){try{chipDefs()}catch(e){}v=Math.round(v);const cols=[];let r=v;CHIPD.forEach(d=>{const n=Math.floor(r/d.v);r-=n*d.v;if(n)cols.push({d,n:Math.min(n,8)})});if(!cols.length)return'';
+  const jit=[0,.8,-.6,.5,-.9,.4,-.3,.7];const mx=Math.max(...cols.map(c=>c.n)),W=cols.length*42+2,Hh=24+(mx-1)*6;
+  const one=(d,x,y,lab)=>`<g transform="translate(${x},${y})"><path d="M1 8v4.5a19 7 0 0 0 38 0V8" fill="url(#chs${d.v})"/><path d="M1 12.5a19 7 0 0 0 38 0" fill="none" stroke="rgba(0,0,0,.45)" stroke-width=".7"/><ellipse cx="20" cy="8" rx="19" ry="7" fill="url(#cht${d.v})"/><ellipse cx="20" cy="8" rx="13.5" ry="4.9" fill="none" stroke="rgba(255,255,255,.28)" stroke-width=".9"/><path d="M6 5.2a19 7 0 0 1 20-3.6" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.3" stroke-linecap="round"/>${lab?`<text x="20" y="11.4" text-anchor="middle" font-size="10" font-weight="800" fill="${d.tc}" font-family="Inter,system-ui,sans-serif">${lab}</text>`:''}</g>`;
+  let o=`<svg class="cstk" viewBox="0 0 ${W} ${Hh+4}" width="${W*.78}" height="${(Hh+4)*.78}" aria-hidden="true"><ellipse cx="${W/2}" cy="${Hh}" rx="${W/2-1}" ry="3.5" fill="rgba(0,0,0,.35)"/>`;
+  cols.forEach((c,i)=>{for(let k=0;k<c.n;k++)o+=one(c.d,1+i*42+jit[k],Hh-17-k*6,k===c.n-1?c.d.v:'')});return o+'</svg>'}
 const SIM=(()=>{
   /* langue de l'appli : tous les textes de la Simulation existent en français et en anglais */
   const EN=window.LANG==='en',tx=(f,e)=>EN?e:f,LOC=EN?'en-GB':'fr-FR';
@@ -4656,11 +4707,11 @@ const SIM=(()=>{
     if(H.street===0&&!H.act[i])H.act[i]=a.t;
     if(a.t==='fold'){H.fold[i]=true;lbl='Couché';sfx('muck')}
     else if(a.t==='check'){lbl='Check';sfx('knock')}
-    else if(a.t==='call'){const x=Math.min(toCall,p.stack);p.stack-=x;H.bet[i]+=x;H.inv[i]+=x;lbl=p.stack===0?'Tapis':(H.street===0&&H.cur===H.bbv&&i!==H.bb?'Limp':'Suit');sfx('chip')}
+    else if(a.t==='call'){const x=Math.min(toCall,p.stack);p.stack-=x;H.bet[i]+=x;H.inv[i]+=x;lbl=p.stack===0?'Tapis':(H.street===0&&H.cur===H.bbv&&i!==H.bb?'Limp':'Suit');sfx(p.stack===0?'allin':'call')}
     else{let to=Math.min(a.to,H.bet[i]+p.stack);const x=to-H.bet[i];p.stack-=x;H.bet[i]=to;H.inv[i]+=x;
       if(to-H.cur>=H.minR)H.minR=to-H.cur;const opened=to>H.cur;H.cur=Math.max(H.cur,to);
       lbl=p.stack===0?'Tapis':H.street===0?(H.hist.some(h=>h.t==='raise'||h.t==='limp')?'Relance':'Ouvre'):(toCall>0?'Relance':'Mise');
-      if(opened){H.need=new Set(H.order.filter(j=>j!==i&&canAct(j)));H.lastAgg=i}sfx('bet');if(p.stack===0)sfx('stack')}
+      if(opened){H.need=new Set(H.order.filter(j=>j!==i&&canAct(j)));H.lastAgg=i}sfx(p.stack===0?'allin':'bet')}
     H.need.delete(i);
     (H.ax=H.ax||[]).push({i,st:H.street,t:a.t==='raise'?(cur0===0?'bet':'raise'):a.t,to:H.bet[i],ai:p.stack===0&&(a.t==='call'||a.t==='raise')});
     if(H.street===0)H.hist.push({i,t:a.t==='raise'&&p.stack===0?'allin':a.t==='call'&&H.cur===H.bbv&&i!==H.bb?'limp':a.t,to:H.bet[i]});
@@ -4908,7 +4959,7 @@ const SIM=(()=>{
     const pos=H&&H.pos[i]||'';const showC=hero||H&&(H.shown||H.runout)&&!H.fold[i]&&H.hole[i].length&&H.hole[i][0]!=='??';
     const cards=!H||out||!H.hole[i].length?'':showC?`<div class="hand ${hero?'sm-hh':'sm-sh'}">${realCards(H.hole[i].join(''))}</div>`:H.fold[i]?'':`<div class="hand sm-sh"><span class="rv-back"></span><span class="rv-back"></span></div>`;
     const avc=!H||out||!H.hole[i].length||H.fold[i]?'':`<span class="sm-avc${hero?' me':''}">${showC?realCards(H.hole[i].join('')):'<i class="sm-bk"></i><i class="sm-bk"></i>'}</span>`;
-    const bet=H&&H.bet[i]>0?`<div class="bet in"><span class="ch"></span>${bbs(H.bet[i])}</div>`:'';
+    const bet=H&&H.bet[i]>0?`<div class="bet in sm-cb">${chipStack(H.bet[i])}<span>${bbs(H.bet[i])}</span></div>`:'';
     const ring=me&&hero&&H.deadline?' sm-myturn':'';const pill=me&&!hero?(G.online&&!p.bot?`<span class="pill sm-think" data-dl="${H.deadline}">${Math.max(0,Math.ceil((H.deadline-Date.now())/1000))} s</span>`:`<span class="pill sm-think">${tx('Réfléchit','Thinking')}<i>.</i><i>.</i><i>.</i></span>`):H&&H.lastLbl&&H.lastLbl.i===i?`<span class="pill ${/Couché/.test(H.lastLbl.l)?'fold':/Tapis/.test(H.lastLbl.l)?'allin':/Check/.test(H.lastLbl.l)?'chk':/Suit|Limp/.test(H.lastLbl.l)?'call':'open'}">${esc(LB(H.lastLbl.l))}</span>`:'';
     const won=H&&H.done&&H.win&&H.win[i]>H.inv[i]?' sm-won':'';
     const made=H&&!out&&H.hole[i].length&&!H.fold[i]&&showC?`<div class="sm-made">${esc(handName(H.hole[i].concat(H.board)))}</div>`:'';
@@ -4990,7 +5041,7 @@ const SIM=(()=>{
     if(H.done&&H.win)cevHand();
     /* sons des actions reçues */
     (g.ev||[]).forEach(e=>{if(e.n<=G.seen)return;G.seen=e.n;
-      if(e.k==='act'){sfx(e.t==='fold'?'muck':e.t==='check'?'knock':e.t==='call'?'chip':'bet');if(e.allin)sfx('stack')}
+      if(e.k==='act'){sfx(e.allin?'allin':e.t==='fold'?'muck':e.t==='check'?'knock':e.t==='call'?'call':'bet')}
       else if(e.k==='deal'||e.k==='board')sfx('deal');else if(e.k==='win'&&H.win&&H.win[0]>H.inv[0])sfx('ok')});
     if(H.turn===0&&!H.done&&!G.myTurn){try{haptic('tap')}catch(e){}sfx('tap')}G.myTurn=H.turn===0&&!H.done;
     if(!g.over)view='play'}
@@ -5296,7 +5347,7 @@ updateSum();renderStats();ERR.sync();ERR.badge();newHand();dsGauge(st.streak||0,
       <li>Lecture de tes screenshots Winamax</li>
       <li>Suivi CEV et Leak Finder sur tes historiques</li>
     </ul>
-    <button class="pay-ad" id="pay-ad" hidden><span class="pa-i">▶</span><span><b>Regarder une pub</b><small>1 heure d'accès complet, gratuit</small></span></button>
+    <button class="pay-ad" id="pay-ad" hidden><span class="pa-i">▶</span><span><b>Regarder une pub</b><small>Ranges 20 et 25 BB pendant 5 minutes</small></span></button>
     <p class="pay-or" id="pay-or">ou sans pub, avec l'abonnement</p>
     <div class="pay-plans">
       <button class="pay-plan best" id="pay-y"><i>Le plus avantageux</i><span class="pp-n">Annuel</span><b id="pay-py">30,00 €</b><span class="pp-s">par an · soit 2,50 €/mois</span></button>
