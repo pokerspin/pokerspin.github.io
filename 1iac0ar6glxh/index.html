@@ -1667,20 +1667,21 @@ I18N.en.r.unshift([/^(\d+) mains gratuites restantes aujourd'hui$/,'$1 free hand
 Object.assign(I18N.en.t,{"Ranges 20 et 25 BB pendant 5 minutes":"20 and 25 BB ranges for 5 minutes","🔒 Ranges 5 à 15 BB":"🔒 5 to 15 BB ranges","🔒 Ranges 20 et 25 BB":"🔒 20 and 25 BB ranges",
   "Réservées à la version complète.":"Included in the full version.","Regarde une courte pub pour les voir pendant 5 minutes.":"Watch a short ad to see them for 5 minutes.","Version complète →":"Full version →","Regarder une pub →":"Watch an ad →",
   "Tout débloquer →":"Unlock all →","Une pub = ranges 20 et 25 BB, 5 min":"One ad = 20 and 25 BB ranges, 5 min","La pub a été fermée avant la fin : pas de ranges débloquées cette fois.":"The ad was closed before the end: no ranges unlocked this time.",
-  "Tu n'auras pas tes 5 minutes de ranges.":"You won't get your 5 minutes of ranges.","Ranges 20 et 25 BB débloquées · 5 min":"20 and 25 BB ranges unlocked · 5 min",
+  "Tu n'auras pas tes 5 minutes de version d'essai.":"You won't get your 5 minutes of ranges.","Ranges 20 et 25 BB débloquées · 5 min":"20 and 25 BB ranges unlocked · 5 min",
   "Les ranges de 5 à 15 BB, l'entraînement et tous les outils sont réservés à la version complète.":"5 to 15 BB ranges, training and all tools are part of the full version.",
   "Regarde une courte pub pour voir les ranges 20 et 25 BB pendant 5 minutes. Pour tout débloquer, prends la version complète.":"Watch a short ad to see the 20 and 25 BB ranges for 5 minutes. To unlock everything, get the full version.",
   "Version gratuite : une pub = 5 minutes pour voir les ranges 20 et 25 BB. Tout le reste avec la version complète.":"Free version: one ad = 5 minutes to see the 20 and 25 BB ranges. Everything else with the full version."});
-I18N.en.r.unshift([/^Ranges 20 et 25 BB : encore (\d+) min$/,'20 and 25 BB ranges: $1 min left'],[/^🔒 (\d+) BB$/,'🔒 $1 BB'],[/^Ranges 20 et 25 BB débloquées : encore (\d+) min\. Pour tout débloquer \(ranges 5 à 15 BB, entraînement, Simulation, CEV…\), prends la version complète\.$/,'20 and 25 BB ranges unlocked: $1 min left. To unlock everything (5 to 15 BB ranges, training, Simulation, CEV…), get the full version.']);
-Object.assign(I18N.en.t,{"Version complète":"Full version","Abonne-toi pour tout débloquer.":"Subscribe to unlock everything.","Abonne-toi pour débloquer toute l'appli.":"Subscribe to unlock the whole app."});
+I18N.en.r.unshift([/^Version d'essai : encore (\d+) min$/,'Trial version: $1 min left'],[/^Version d'essai : encore (\d+) min\. Pour tout débloquer sans pub \(et les ranges 5 à 15 BB\), prends la version complète\.$/,'Trial version: $1 min left. To unlock everything without ads (and 5 to 15 BB ranges), get the full version.'],[/^Ranges 20 et 25 BB : encore (\d+) min$/,'20 and 25 BB ranges: $1 min left'],[/^🔒 (\d+) BB$/,'🔒 $1 BB'],[/^Ranges 20 et 25 BB débloquées : encore (\d+) min\. Pour tout débloquer \(ranges 5 à 15 BB, entraînement, Simulation, CEV…\), prends la version complète\.$/,'20 and 25 BB ranges unlocked: $1 min left. To unlock everything (5 to 15 BB ranges, training, Simulation, CEV…), get the full version.']);
+Object.assign(I18N.en.t,{"Version d'essai pendant 5 minutes":"Trial version for 5 minutes","Une pub = 5 min de version d'essai":"One ad = 5 min trial version","🔒 Version d'essai":"🔒 Trial version","Regarde une courte pub pour 5 minutes de version d'essai.":"Watch a short ad for a 5-minute trial.","Version d'essai débloquée · 5 min":"Trial version unlocked · 5 min","Tu n'auras pas tes 5 minutes de version d'essai.":"You won't get your 5-minute trial.","La pub a été fermée avant la fin : pas de version d'essai cette fois.":"The ad was closed before the end: no trial this time.","Les ranges de 5 à 15 BB sont réservées à la version complète.":"5 to 15 BB ranges are for the full version only.","Ta version d'essai de 5 minutes est terminée. Regarde une autre pub pour continuer, ou prends la version complète.":"Your 5-minute trial is over. Watch another ad to continue, or get the full version.","Regarde une courte pub pour profiter de la version d'essai pendant 5 minutes. Pour tout débloquer, prends la version complète.":"Watch a short ad to use the trial version for 5 minutes. To unlock everything, get the full version.","Version gratuite : une pub = 5 minutes de version d'essai (tout sauf les ranges 5 à 15 BB). Tout débloquer avec la version complète.":"Free version: one ad = 5-minute trial (everything except 5 to 15 BB ranges). Unlock everything with the full version.","🔒 Range réservée à la version complète":"🔒 Range for the full version only","Version complète":"Full version","Abonne-toi pour tout débloquer.":"Subscribe to unlock everything.","Abonne-toi pour débloquer toute l'appli.":"Subscribe to unlock the whole app."});
 window.PST_PAY=(()=>{
   /* Play Store, deux modèles (l'interrupteur ADS_ON est dans build.gradle) :
      - pub éteinte : pas d'essai, abonnement pour tout ouvrir ;
      - pub allumée : gratuit avec pub, une pub regardée = 1 heure d'accès complet.
      Abonnement Google Play pst_annuel (« mensuel » 5 €/mois ou « annuel » 30 €/an) : tout ouvert, sans pub.
      Aperçu navigateur du mode pub : ?play&ads */
-  /* mode pub : une pub regardée = 5 minutes pour voir les ranges 20 et 25 BB ; tout le reste (5 à 15 BB, entraînement,
-     Simulation, CEV…) seulement avec la version complète */
+  /* mode pub (déc. 2026) : une pub regardée = 5 minutes de « version d'essai » : toute l'appli est ouverte SAUF les ranges
+     de 5 à 15 BB (réservées à la version complète). Au bout des 5 minutes on coupe tout, même en pleine partie :
+     il faut regarder une autre pub. */
   const AD_H=5*6e4,LSA='pst-ad';const AD=window.AndroidAds||null;
   let ADS=false;try{ADS=!!(AD&&AD.on&&AD.on())||/[?&]ads\b/.test(location.search)||localStorage.getItem('pst-ads')==='1'}catch(e){}
   const TRIAL=14,DAY=864e5,LOCK=['view','sim','err','shots','res','leak','rev'],LSP='pst-pro',LST='pst-trial';
@@ -1701,21 +1702,21 @@ window.PST_PAY=(()=>{
   /* minutes d'accès qui restent grâce aux pubs (l'horloge à cliquet empêche de tricher en reculant la date) */
   const adLeft=()=>{const r=adUntil-nowT();return r>0?r:0};
   const full=()=>!on||pro.active||betaOk;
-  const free=()=>full()||(!ADS&&trialLeft()>0);
+  const free=()=>full()||(ADS?adLeft()>0:trialLeft()>0);
   const count=()=>{};
   const canDeal=free;
-  const locked=w=>{if(free())return false;if(ADS&&w==='view')return adLeft()<=0;return LOCK.includes(w)};
+  const locked=w=>{if(free())return false;return LOCK.includes(w)};
   /* ranges masquées : 5 à 15 BB toujours (version complète), 20 et 25 BB sans pub en cours */
-  const lockBB=bb=>ADS&&!free()&&(bb<=15||adLeft()<=0);
+  const lockBB=bb=>ADS&&!full()&&(bb<=15||adLeft()<=0);
   const left=trialLeft;
   const $=id=>document.getElementById(id);
   const minTxt=ms=>{const m=Math.max(1,Math.ceil(ms/6e4));return `Accès gratuit : encore ${m} min`};
   const daysTxt=n=>n<=1?'Essai gratuit : dernier jour':'Essai gratuit : '+n+' jours restants';
   function paint(){if(!on)return;if(!ADS)return paintTrial();const a=adLeft(),open=pro.active||betaOk;
-    LOCK.forEach(w=>{const b=$('tab-'+w);if(b)b.classList.toggle('locked',w==='view'?!open&&a<=0:!open)});
-    if(!open&&a<=0&&wasA){wasA=false;try{if(window.renderView)renderView()}catch(e){}}if(a>0)wasA=true;
-    const f=$('free-left');if(f){f.hidden=pro.active||betaOk;$('fl-n').textContent=a>0?'Ranges 20 et 25 BB : encore '+Math.max(1,Math.ceil(a/6e4))+' min':'Une pub = ranges 20 et 25 BB, 5 min';$('fl-b').textContent='Tout débloquer →'}
-    const s=$('pay-set');if(s){s.hidden=false;$('pay-set-d').textContent=pro.active?'Accès complet actif. Merci !':betaOk?'Accès bêta-testeur actif. Merci pour ton aide !':'Version gratuite : une pub = 5 minutes pour voir les ranges 20 et 25 BB. Tout le reste avec la version complète.';
+    LOCK.forEach(w=>{const b=$('tab-'+w);if(b)b.classList.toggle('locked',!open&&a<=0)});
+    if(!open&&a<=0&&wasA){wasA=false;cut()}if(a>0)wasA=true;
+    const f=$('free-left');if(f){f.hidden=pro.active||betaOk;$('fl-n').textContent=a>0?'Version d\'essai : encore '+Math.max(1,Math.ceil(a/6e4))+' min':'Une pub = 5 min de version d\'essai';$('fl-b').textContent='Tout débloquer →'}
+    const s=$('pay-set');if(s){s.hidden=false;$('pay-set-d').textContent=pro.active?'Accès complet actif. Merci !':betaOk?'Accès bêta-testeur actif. Merci pour ton aide !':'Version gratuite : une pub = 5 minutes de version d\'essai (tout sauf les ranges 5 à 15 BB). Tout débloquer avec la version complète.';
       $('pay-set-b').textContent=pro.active?'Gérer mon abonnement':'S\'abonner';$('pay-set-b').hidden=betaOk&&!pro.active}
     if(pro.py)$('pay-py').textContent=pro.py;if(pro.pm)$('pay-pm').textContent=pro.pm}
   function paintTrial(){const n=trialLeft(),open=pro.active||betaOk||n>0;
@@ -1729,15 +1730,20 @@ window.PST_PAY=(()=>{
     $('pay-ad').hidden=$('pay-or').hidden=!ADS;
     if(!ADS){const n=trialLeft();$('pay-why').textContent=n>0?daysTxt(n)+'. Abonne-toi quand tu veux pour garder l\'accès complet après l\'essai.':
       'Abonne-toi pour débloquer toute l\'appli.';$('pay-msg').textContent='';w.hidden=false;return}
-    $('pay-why').textContent=why==='bb'?'Les ranges de 5 à 15 BB, l\'entraînement et tous les outils sont réservés à la version complète.':a>0?'Ranges 20 et 25 BB débloquées : encore '+Math.max(1,Math.ceil(a/6e4))+' min. Pour tout débloquer (ranges 5 à 15 BB, entraînement, Simulation, CEV…), prends la version complète.':'Regarde une courte pub pour voir les ranges 20 et 25 BB pendant 5 minutes. Pour tout débloquer, prends la version complète.';
+    $('pay-why').textContent=why==='bb'?'Les ranges de 5 à 15 BB sont réservées à la version complète.':why==='cut'?'Ta version d\'essai de 5 minutes est terminée. Regarde une autre pub pour continuer, ou prends la version complète.':a>0?'Version d\'essai : encore '+Math.max(1,Math.ceil(a/6e4))+' min. Pour tout débloquer sans pub (et les ranges 5 à 15 BB), prends la version complète.':'Regarde une courte pub pour profiter de la version d\'essai pendant 5 minutes. Pour tout débloquer, prends la version complète.';
     $('pay-ad').hidden=$('pay-or').hidden=why==='bb';
     $('pay-ad').disabled=false;$('pay-msg').textContent='';w.hidden=false}
   /* pub récompensée : la pub vue en entier donne 1 heure (cumulable) */
   let wasA=false;
-  function grant(){adUntil=Math.max(adUntil,nowT())+AD_H;try{localStorage.setItem(LSA,String(adUntil))}catch(e){}paint();hide();try{tab('view')}catch(e){}setTimeout(paint,adLeft()+800)}
+  /* une pub = 5 minutes, pas cumulable : on repart de maintenant */
+  let cutT=0;function arm(){clearTimeout(cutT);const a=adLeft();if(a>0)cutT=setTimeout(paint,a+300)}
+  /* fin des 5 minutes : on coupe tout, même en pleine partie, et on redemande une pub */
+  function cut(){if(full())return;try{const cur=['view','sim','err','shots','res','leak','rev'].find(w=>{const x=$(w);return x&&!x.hidden});if(cur)tab('train')}catch(e){}
+    try{if(window.renderView)renderView()}catch(e){}show('cut')}
+  function grant(){adUntil=nowT()+AD_H;try{localStorage.setItem(LSA,String(adUntil))}catch(e){}wasA=true;paint();hide();arm()}
   window.__adCb=j=>{try{const o=typeof j==='string'?JSON.parse(j):j;const m=$('pay-msg'),b=$('pay-ad');if(b)b.disabled=false;
     if(o.ok){grant();return}
-    if(m)m.textContent=o.error==='closed'?'La pub a été fermée avant la fin : pas de ranges débloquées cette fois.':'Aucune pub disponible pour le moment. Réessaie dans un instant.'}catch(e){}};
+    if(m)m.textContent=o.error==='closed'?'La pub a été fermée avant la fin : pas de version d\'essai cette fois.':'Aucune pub disponible pour le moment. Réessaie dans un instant.'}catch(e){}};
   function watchAd(){const m=$('pay-msg'),b=$('pay-ad');m.textContent='';b.disabled=true;
     if(AD&&AD.demo&&AD.demo()){m.textContent='';demoAd('demo-ad.mp4')}
     else if(AD&&AD.show){m.textContent='Chargement de la pub…';AD.show()}
@@ -1746,8 +1752,8 @@ window.PST_PAY=(()=>{
   /* pub de démonstration (aperçu) : vidéo plein écran, compte à rebours, fermeture avant la fin = pas d'heure */
   function demoAd(src){const o=document.createElement('div');o.id='dad';
     o.innerHTML=`<video playsinline preload="auto" src="${src}"></video><div class="dad-top"><span class="dad-tag">Pub</span><span class="dad-cd" id="dad-cd"></span><button class="dad-x" id="dad-x" aria-label="Fermer">✕</button></div>
-      <div class="dad-ask" id="dad-ask" hidden><p><b>Fermer la pub ?</b>Tu n'auras pas tes 5 minutes de ranges.</p><div><button id="dad-go">Continuer la pub</button><button id="dad-stop" class="ghost">Fermer</button></div></div>
-      <div class="dad-end" id="dad-end" hidden><p>✓ <b>Ranges 20 et 25 BB débloquées · 5 min</b></p><button id="dad-ok">Continuer</button></div>`;
+      <div class="dad-ask" id="dad-ask" hidden><p><b>Fermer la pub ?</b>Tu n'auras pas tes 5 minutes de version d'essai.</p><div><button id="dad-go">Continuer la pub</button><button id="dad-stop" class="ghost">Fermer</button></div></div>
+      <div class="dad-end" id="dad-end" hidden><p>✓ <b>Version d'essai débloquée · 5 min</b></p><button id="dad-ok">Continuer</button></div>`;
     document.body.appendChild(o);const v=o.querySelector('video'),cd=o.querySelector('#dad-cd'),done=ok=>{o.remove();__adCb(ok?{ok:true}:{error:'closed'})};
     const tick=()=>{const r=Math.max(0,Math.ceil((v.duration||30)-v.currentTime));cd.textContent=r>0?`Récompense dans ${r} s`:'Récompense obtenue'};
     v.addEventListener('timeupdate',tick);v.addEventListener('loadedmetadata',tick);
@@ -1771,7 +1777,7 @@ window.PST_PAY=(()=>{
     try{if(ADS&&AD&&AD.hasPrivacy&&AD.hasPrivacy()&&$('pay-set')){const b=document.createElement('button');b.className='pay-link';b.id='ad-privacy';b.textContent='Choix de confidentialité (pubs)';b.onclick=()=>AD.privacy();$('pay-set').appendChild(b)}}catch(e){}
     $('free-left').onclick=()=>show('free');
     $('pay-set-b').onclick=()=>{if(pro.active){if(B&&B.manage)B.manage()}else show('free')};
-    paint();if(B)B.query(false);
+    paint();arm();if(B)B.query(false);
     setTimeout(()=>{if(!free())show('end')},600);setInterval(paint,30000);
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){paint();if(B)B.query(false)}})}
   document.readyState==='loading'?document.addEventListener('DOMContentLoaded',start):start();
@@ -2427,6 +2433,7 @@ function showFbGrid(s){const base=cur.s,all=SPOTS.filter(x=>x.cat===base.cat&&x.
   const box=$('g-bbs');box.hidden=all.length<2;if(all.length<2)return;
   box.innerHTML='';all.forEach(x=>{const b=document.createElement('button');b.className='chip';b.textContent=x.bb+' BB';b.setAttribute('aria-pressed',x.bb===s.bb);if(x.bb===base.bb)b.title='Profondeur de la main';b.onclick=()=>{sfx('click');showFbGrid(x)};box.appendChild(b)})}
 function drawGrid(el,legEl,s,hero){
+  if(window.PST_PAY&&PST_PAY.lockBB&&PST_PAY.lockBB(s.bb)){el.innerHTML='';ORDER.forEach(h=>{const d=document.createElement('div');d.className='cell';d.textContent=h;el.appendChild(d)});legEl.innerHTML='<span>🔒 Range réservée à la version complète</span>';return}
   el.innerHTML='';const fc=famCol(s);
   const bg=c=>{if(c.length===1)return fc(c[0][0]);let acc=0;return`linear-gradient(135deg,${c.map(([a,p])=>{const t=`${fc(a)} ${acc}% ${acc+p}%`;acc+=p;return t}).join(',')})`};
   s.cells.forEach((c,i)=>{const d=document.createElement('div');d.className='cell'+(c.some(([a])=>a!=='.')?' on':'')+(ORDER[i]===hero?' hero':'');d.style.background=bg(c);d.textContent=ORDER[i];el.appendChild(d)});
@@ -2934,7 +2941,7 @@ function renderView(){
   else drawGrid($('v-grid'),$('v-legend'),s,vs.hero||null);
   {const gb=$('v-grid').parentElement,lk=bbL(s.bb),low=s.bb<=15;gb.classList.toggle('vlock',lk);let o=gb.querySelector('.v-lock');
    if(!o){o=document.createElement('div');o.className='v-lock';o.innerHTML='<b></b><span></span><button type="button"></button>';gb.appendChild(o)}
-   o.hidden=!lk;if(lk){o.querySelector('b').textContent=low?'🔒 Ranges 5 à 15 BB':'🔒 Ranges 20 et 25 BB';o.querySelector('span').textContent=low?'Réservées à la version complète.':'Regarde une courte pub pour les voir pendant 5 minutes.';
+   o.hidden=!lk;if(lk){o.querySelector('b').textContent=low?'🔒 Ranges 5 à 15 BB':'🔒 Version d\'essai';o.querySelector('span').textContent=low?'Réservées à la version complète.':'Regarde une courte pub pour 5 minutes de version d\'essai.';
      const bt=o.querySelector('button');bt.textContent=low?'Version complète →':'Regarder une pub →';bt.onclick=()=>{try{PST_PAY.show(low?'bb':'view')}catch(e){}}}}
 }
 /* ===== commande vocale de l'onglet Ranges : « big blind contre small blind, limp, 15 BB » ouvre le tableau ===== */
@@ -5347,7 +5354,7 @@ updateSum();renderStats();ERR.sync();ERR.badge();newHand();dsGauge(st.streak||0,
       <li>Lecture de tes screenshots Winamax</li>
       <li>Suivi CEV et Leak Finder sur tes historiques</li>
     </ul>
-    <button class="pay-ad" id="pay-ad" hidden><span class="pa-i">▶</span><span><b>Regarder une pub</b><small>Ranges 20 et 25 BB pendant 5 minutes</small></span></button>
+    <button class="pay-ad" id="pay-ad" hidden><span class="pa-i">▶</span><span><b>Regarder une pub</b><small>Version d'essai pendant 5 minutes</small></span></button>
     <p class="pay-or" id="pay-or">ou sans pub, avec l'abonnement</p>
     <div class="pay-plans">
       <button class="pay-plan best" id="pay-y"><i>Le plus avantageux</i><span class="pp-n">Annuel</span><b id="pay-py">30,00 €</b><span class="pp-s">par an · soit 2,50 €/mois</span></button>
