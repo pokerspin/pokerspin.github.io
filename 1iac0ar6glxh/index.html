@@ -371,7 +371,7 @@ h1.logo small{margin-top:4px}
   @keyframes dealIn{0%{transform:translateY(-120px) rotateY(90deg) rotate(-12deg) scale(.55);opacity:0}55%{opacity:1}100%{transform:none;opacity:1}}
   body:not(.noanim) .seat{animation:seatIn .35s ease-out both}
   @keyframes seatIn{from{opacity:0;scale:.8}to{opacity:1;scale:1}}
-  body:not(.noanim) .bet{animation:chipIn .4s .25s cubic-bezier(.2,.9,.3,1.3) both}
+  body:not(.noanim) .bet:not(.sm-cb),body:not(.noanim) .bet.sm-cb.fresh{animation:chipIn .4s .1s cubic-bezier(.2,.9,.3,1.3) both}
   @keyframes chipIn{from{opacity:0;scale:.3}to{opacity:1;scale:1}}
   body:not(.noanim) .pill{animation:pillIn .3s .2s both}
   @keyframes pillIn{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
@@ -864,6 +864,8 @@ body:not(.noanim) #sim .sm-banner.pop{animation:smPop .9s cubic-bezier(.2,.9,.3,
 }
 
 /* heads-up : la mise du joueur d'en haut passe à côté de son nom, pour ne jamais toucher le pot ni le board */
+#sim .seat.L .bet.sm-cb{transform:translate(46px,12px)}#sim .seat.R .bet.sm-cb{transform:translate(-46px,12px)}#sim .seat.T .bet.sm-cb{transform:translateY(10px)}
+#sim .seat.hero .bet.sm-cb{position:absolute;bottom:100%;right:calc(50% + 14px);margin:0 0 10px;transform:none}
 #sim .bet.sm-cb{display:inline-flex;align-items:flex-end;gap:4px;background:none;padding:0}#sim .bet.sm-cb .cstk{flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}#sim .bet.sm-cb span{line-height:1.1}
 #sim .sm-hu .seat.T .bet.in{position:absolute;left:100%;bottom:4px;margin:0 0 0 4px;transform:none;white-space:nowrap;font-size:.9em}
 #sim .sm-eqs{margin-top:12px;padding:10px 12px;border-radius:12px;background:#0007;border:1px solid #f2c14e55}
@@ -4961,12 +4963,15 @@ const SIM=(()=>{
     const o={};live.forEach((i,k)=>o[i]=Math.round(1000*w[k]/n)/10);return o}
   const pct=v=>v.toLocaleString(LOC,{maximumFractionDigits:1})+(EN?'%':' %');
   /* ---------- affichage ---------- */
+  /* dernière mise affichée par siège : la pile ne s'anime que quand le montant change (sinon elle clignotait à chaque rafraîchissement) */
+  const LBET={};
   function seatHtml(i,xy){const p=P(i),hero=!!p.hero,me=H&&H.turn===i&&!H.done&&!H.runout;
     const out=p.stack<=0&&(!H||H.inv[i]===0);const side=hero?'':(xy[0]<30?' L':xy[0]>70?' R':' T');
     const pos=H&&H.pos[i]||'';const showC=hero||H&&(H.shown||H.runout)&&!H.fold[i]&&H.hole[i].length&&H.hole[i][0]!=='??';
     const cards=!H||out||!H.hole[i].length?'':showC?`<div class="hand ${hero?'sm-hh':'sm-sh'}">${realCards(H.hole[i].join(''))}</div>`:H.fold[i]?'':`<div class="hand sm-sh"><span class="rv-back"></span><span class="rv-back"></span></div>`;
     const avc=!H||out||!H.hole[i].length||H.fold[i]?'':`<span class="sm-avc${hero?' me':''}">${showC?realCards(H.hole[i].join('')):'<i class="sm-bk"></i><i class="sm-bk"></i>'}</span>`;
-    const bet=H&&H.bet[i]>0?`<div class="bet in sm-cb">${chipStack(H.bet[i])}<span>${bbs(H.bet[i])}</span></div>`:'';
+    const fresh=H&&H.bet[i]>0&&LBET[i]!==H.bet[i];if(H)LBET[i]=H.bet[i];
+    const bet=H&&H.bet[i]>0?`<div class="bet in sm-cb${fresh?' fresh':''}">${chipStack(H.bet[i])}<span>${bbs(H.bet[i])}</span></div>`:'';
     const ring=me&&hero&&H.deadline?' sm-myturn':'';const pill=me&&!hero?(G.online&&!p.bot?`<span class="pill sm-think" data-dl="${H.deadline}">${Math.max(0,Math.ceil((H.deadline-Date.now())/1000))} s</span>`:`<span class="pill sm-think">${tx('Réfléchit','Thinking')}<i>.</i><i>.</i><i>.</i></span>`):H&&H.lastLbl&&H.lastLbl.i===i?`<span class="pill ${/Couché/.test(H.lastLbl.l)?'fold':/Tapis/.test(H.lastLbl.l)?'allin':/Check/.test(H.lastLbl.l)?'chk':/Suit|Limp/.test(H.lastLbl.l)?'call':'open'}">${esc(LB(H.lastLbl.l))}</span>`:'';
     const won=H&&H.done&&H.win&&H.win[i]>H.inv[i]?' sm-won':'';
     const made=H&&!out&&H.hole[i].length&&!H.fold[i]&&showC?`<div class="sm-made">${esc(handName(H.hole[i].concat(H.board)))}</div>`:'';
@@ -5176,13 +5181,13 @@ const SIM=(()=>{
    Chaque table est la même appli dans un cadre (index.html?simtable=N-niveau), qui joue son Spin toute seule.
    Petit écran : une table à la fois, avec des onglets ; la table où c'est à toi de jouer passe devant (comme sur Winamax).
    Grand écran : toutes les tables visibles en grille. */
-const MT=(()=>{let box=null,tabs=[],act=0,auto=true,swT=0;const EN=()=>window.LANG==='en';
+const MT=(()=>{let box=null,tabs=[],act=0,auto=false,swT=0;try{auto=localStorage.getItem('pst-mt-auto')==='1'}catch(e){}const EN=()=>window.LANG==='en';
   const grid=()=>innerWidth>=980&&innerHeight>=620;
   function url(k,li){const u=location.href.split('#')[0].split('?')[0];return u+'?simtable='+k+'-'+li}
   function open(li,n){close(true);box=document.createElement('div');box.id='sm-multi';
     box.innerHTML=`<div class="mt-bar"><div class="mt-tabs"></div><label class="mt-auto"><input type="checkbox" ${auto?'checked':''}><span>${EN()?'Auto':'Auto'}</span></label><button class="mt-x" aria-label="${EN()?'Close the tables':'Fermer les tables'}">✕</button></div><div class="mt-area"></div>`;
     document.body.appendChild(box);document.documentElement.classList.add('mt-on');
-    box.querySelector('.mt-x').onclick=()=>close();box.querySelector('.mt-auto input').onchange=e=>{auto=e.target.checked};
+    box.querySelector('.mt-x').onclick=()=>close();box.querySelector('.mt-auto input').onchange=e=>{auto=e.target.checked;try{localStorage.setItem('pst-mt-auto',auto?'1':'0')}catch(e){}};
     tabs=[];for(let k=1;k<=n;k++){const f=document.createElement('iframe');f.src=url(k,li);f.setAttribute('allow','autoplay');f.title='Table '+k;box.querySelector('.mt-area').appendChild(f);tabs.push({k,f,st:{}})}
     act=0;paint()}
   function close(quiet){if(!box)return;box.remove();box=null;tabs=[];document.documentElement.classList.remove('mt-on');if(!quiet)try{SIM._reload()}catch(e){}}
@@ -5194,7 +5199,8 @@ const MT=(()=>{let box=null,tabs=[],act=0,auto=true,swT=0;const EN=()=>window.LA
       const SY={s:'♠',h:'♥',d:'♦',c:'♣'},cd=c=>`<i class="mt-c ${c[1]}">${c[0]==='T'?'10':c[0]}<em>${SY[c[1]]||''}</em></i>`;
       const cards=s.hole&&s.view==='play'?`<span class="mt-cards${s.fold?' fold':''}">${s.hole.map(cd).join('')}</span>`:'';
       return `<button class="mt-tab${i===act&&!g?' on':''}${s.need?' need':''}${s.view==='end'?' end':''}" data-i="${i}"><span class="mt-tl"><b><span class="mt-long">${EN()?'Table ':'Table '}</span><span class="mt-short">T</span>${t.k}</b><small>${sub}</small></span>${cards}</button>`}).join('');
-    box.querySelectorAll('.mt-tab').forEach(b=>b.onclick=()=>goTo(+b.dataset.i,false))}
+    box.querySelectorAll('.mt-tab').forEach(b=>b.onclick=()=>{manT=Date.now();goTo(+b.dataset.i,false)})}
+  let manT=0;
   /* changement de table bien visible : la nouvelle table glisse depuis le côté, un grand badge « TABLE 2 » s'affiche,
      l'onglet clignote, petit son de glisse et vibration */
   function goTo(i,isAuto){if(!box||i===act||!tabs[i])return;const g=grid(),from=act;act=i;
@@ -5211,7 +5217,7 @@ const MT=(()=>{let box=null,tabs=[],act=0,auto=true,swT=0;const EN=()=>window.LA
     if(d.close){tabs[i].f.remove();tabs.splice(i,1);if(!tabs.length)return close();if(act>=tabs.length)act=tabs.length-1;return paint()}
     tabs[i].st=d;follow();paint()});
   /* la table où c'est à toi de jouer passe devant (la plus pressée d'abord), si la table affichée n'attend rien de toi */
-  function follow(){if(!auto||grid()||!tabs.length||(tabs[act]&&tabs[act].st.need))return;
+  function follow(){if(!auto||Date.now()-manT<8000||grid()||!tabs.length||(tabs[act]&&tabs[act].st.need))return;
     let best=-1;tabs.forEach((t,j)=>{if(t.st.need&&(best<0||(t.st.dl||9e15)<(tabs[best].st.dl||9e15)))best=j});if(best>=0&&best!==act)goTo(best,true)}
   setInterval(()=>{if(box&&tabs.some(t=>t.st.need)){follow();paint()}},1000);addEventListener('resize',()=>{if(box)paint()});
   return{open,close,_tabs:()=>tabs,_act:()=>act}})();
@@ -5380,7 +5386,7 @@ updateSum();renderStats();ERR.sync();ERR.badge();newHand();dsGauge(st.streak||0,
 #pay[hidden]{display:none}
 .pay-ad[hidden],.pay-or[hidden]{display:none}
 #res .r-src{margin:0 0 10px}
-#sim .sm-ntab{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 2px}#sim .sm-ntab span{font-weight:700;margin-right:4px}#sim .sm-ntab .chip{min-width:44px}
+#sim .sm-ntab{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin:8px 0 2px}#sim .sm-ntab span{font-weight:700;margin-right:4px;flex:1 1 auto;min-width:0;line-height:1.2}#sim .sm-ntab .chip{flex:none;min-width:42px;width:42px;height:42px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 html.mt-on,html.mt-on body{overflow:hidden}
 #sm-multi{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:var(--bg,#0d2a1d)}
 #sm-multi .mt-bar{display:flex;align-items:center;gap:6px;padding:max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left));background:#08180f;border-bottom:1px solid #c9a24a55}
