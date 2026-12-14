@@ -3964,7 +3964,8 @@ function learnGlyphs(bands,value){
         seats.forEach((p,i)=>{if(!p)return;const dd=Math.hypot(p.cx-bx,p.cy-by);if(dd<bd){bd=dd;bi=i}});
         if(bi>=0&&bets[bi]===null)bets[bi]={value:v,z}}
       /* 4. bouton dealer : « D » foncé dans un disque clair */
-      const sy=seats.filter(Boolean).map(p=>p.cy),sy0=Math.min(...sy)-.15*h,sy1=Math.max(...sy);
+      /* toute la table, du haut de l'écran (hors barre d'état) jusqu'à toi : le bouton peut être près d'un adversaire dont le tapis n'a pas été lu */
+      const sy0=.07*h,sy1=me.cy;
       /* deux passes : tout le foncé, puis le gris foncé seul (le « D » collé à une bulle noire, ex. « +14s » ou le chrono, s'en détache) */
       const dOk=c=>c.h>=7&&c.h<=28&&c.w>=.55*c.h&&c.w<=1.15*c.h&&c.y>sy0&&c.y+c.h<sy1;
       const DK={comps:[...compsOf(dm,w,h,dOk).comps,...compsOf(dm.map(v=>v===1?1:0),w,h,dOk).comps]};
@@ -3982,7 +3983,14 @@ function learnGlyphs(bands,value){
         for(let y=c.y-my;y<c.y+c.h+my;y++)for(let x=c.x-mx;x<c.x+c.w+mx;x++){if(x<0||y<0||x>=w||y>=h)continue;if(x>=c.x&&x<c.x+c.w&&y>=c.y&&y<c.y+c.h)continue;
           t++;const i=y*w+x,R=d[i*4],Gg=d[i*4+1],B=d[i*4+2];if(Math.min(R,Gg,B)>150&&Math.max(R,Gg,B)-Math.min(R,Gg,B)<35)li++}
         const f=t?li/t:0;if(f>.5&&f>dbest){dbest=f;dl=c}}
-      let dealer=null;if(dl){const x=dl.x+dl.w/2,y=dl.y+dl.h/2;let bd=1e9;seats.forEach((p,i)=>{if(!p)return;const dd=Math.hypot(p.cx-x,p.cy-y);if(dd<bd){bd=dd;dealer='HLR'[i]}})}
+      let dealer=null;if(dl){const x=dl.x+dl.w/2,y=dl.y+dl.h/2;
+        /* toi, tu es toujours en bas : bouton près de toi = BTN ; sinon il est chez le joueur de gauche ou de droite.
+           Un adversaire dont le tapis n'a pas été lu est quand même trouvé : à gauche ou à droite de toi. */
+        const dMe=Math.hypot(me.cx-x,me.cy-y),opps=[1,2].filter(i=>seats[i]);
+        const dOpp=opps.length?Math.min(...opps.map(i=>Math.hypot(seats[i].cx-x,seats[i].cy-y))):Infinity;
+        if(dMe<dOpp&&(opps.length||dMe<4*ch))dealer='H';
+        else if(opps.length===2)dealer=Math.hypot(seats[1].cx-x,seats[1].cy-y)<Math.hypot(seats[2].cx-x,seats[2].cy-y)?'L':'R';
+        else dealer=x<me.cx?'L':'R'}
       return img._auto={cz,suits:pair.map(c=>c.k),zero,seats,bets,dealer,s}
     }catch(e){return null}}
   /* bouton dealer : disque gris clair près du joueur qui est au bouton */
@@ -4040,13 +4048,32 @@ function learnGlyphs(bands,value){
       bets=['bMe','bL','bR'].map(k=>readBet(img,k));
       // un siège est occupé s'il affiche un tapis, ALL-IN ou une mise
       present=stacks.map((st,i)=>i===0||st.value!==null||st.allin||st.bands.length>0||bets[i].value!==null);d=dealerSeat(img)}
-    const pl=present[1]&&present[2]?'3':'2';
-    const pos=d==='H'?'BTN':pl==='2'?(d?'BB':null):d==='R'?'SB':d==='L'?'BB':null;
+    const{pl,pos}=seatPos(present,d,bets[0].value);
     // tapis en début de main = tapis restant + mise devant le joueur (ALL-IN : la mise)
     const vals=stacks.map((st,i)=>!present[i]?null:st.value!==null?Math.round((st.value+(bets[i].value||0))*10)/10:st.allin&&bets[i].value?bets[i].value:null);
     const it={...item,reads,stacks,bets,present,pl,pos,dealer:d,vals,sit:null};
     it.sit=on(it,autoSit);it.thumb=item.name?thumb(img):'';return it;
   }
+  /* nombre de joueurs et ta position. Toi, tu es toujours en bas ; deux indices :
+     1. le bouton dealer : devant toi = BTN ; à 3, à ta gauche (le prochain à parler après toi) = tu es BB, à ta droite = tu es SB ;
+     2. ta blinde déjà posée devant toi, quand elle est lue : 0,5 = SB (ou BTN en heads-up, où le bouton paie la petite blinde), 1 = BB.
+     Une mise non lue ne change rien (on garde le bouton et les sièges vus).
+     Les deux ensemble disent aussi si on est à 3 ou en heads-up, même quand un tapis adverse n'a pas été lu.
+     S'ils se contredisent, la position reste vide : l'appli la demande au lieu de deviner. */
+  function seatPos(present,d,myBet){
+    let pl=present[1]&&present[2]?'3':'2';
+    const b=myBet==null?0:Math.abs(myBet-.5)<.06?.5:Math.abs(myBet-1)<.06?1:null;   // null : autre mise (déjà joué ?), on n'en tient pas compte
+    if(d==='H'&&b===.5)return{pl:'2',pos:'BTN'};          // bouton + petite blinde : heads-up
+    if(d==='H'&&b===1)return{pl,pos:null};                // impossible : on demande
+    if(d==='H')return{pl,pos:'BTN'};
+    if(d&&b===.5)return{pl:'3',pos:'SB'};                 // petite blinde sans le bouton : à 3
+    if(d==='R'&&b===1&&pl==='3')return{pl,pos:null};      // à 3, bouton à droite = tu es SB, pas BB : on demande
+    if(d&&b===1)return{pl,pos:'BB'};
+    if(d)return{pl,pos:pl==='2'?'BB':d==='R'?'SB':'BB'};
+    /* bouton dealer pas trouvé : la blinde seule */
+    if(b===1)return{pl,pos:'BB'};
+    if(b===.5)return{pl,pos:pl==='2'?'BTN':'SB'};
+    return{pl,pos:null}}
   /* calcule pour une capture précise (les fonctions de lecture travaillent sur « cur ») */
   function on(it,fn){const p=cur;cur=it;try{return fn()}finally{cur=p}}
   function thumb(img){try{const[W,H]=srcSize(img);const c=document.createElement('canvas');c.width=240;c.height=Math.round(240*H/W);
