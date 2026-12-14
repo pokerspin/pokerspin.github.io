@@ -146,6 +146,13 @@ details.filters summary span{color:var(--muted);font-weight:400}
 .felt .pc{width:54px;height:76px}.felt .pc .r{font-size:1.6rem}.felt .pc .s{font-size:1.35rem}
 .sound{border:1px solid var(--line);background:var(--surface);color:var(--fg);font:500 .8rem var(--font-body);padding:6px 11px;border-radius:999px;cursor:pointer}
 .center .stack{display:none}
+/* S'entraîner : SPIN TRAINER au milieu au-dessus du pot, « Pré-flop », et tes cartes posées juste devant toi (siège du bas) */
+#felt::after{display:none}
+#felt .q-wm{font:700 .8rem var(--font-display);letter-spacing:.35em;color:rgba(255,255,255,.09);white-space:nowrap;margin-bottom:2px}
+#felt .q-street{font:800 .7rem var(--font-body);letter-spacing:.18em;text-transform:uppercase;color:#f2c14ecc}
+#felt .center{justify-content:flex-start;padding-top:24%}
+#felt #q-hand{position:absolute;left:50%;bottom:calc(9% + 34px);transform:translateX(-50%);z-index:2}
+@media (orientation:landscape) and (max-height:560px){#felt .center{padding-top:26%;gap:3px}#felt #q-hand{bottom:calc(6% + 30px);transform:translateX(-50%) scale(.86);transform-origin:50% 100%}}
 @media (max-width:520px){.felt{aspect-ratio:.86/1;border-width:10px}.felt::before{inset:-10px}.room{padding:50px 46px 62px}.seat .pod{min-width:64px;padding:2px 6px 3px}.seat .pod b{font-size:.76rem}.bet{font-size:.66rem}.center{padding-inline:30px;gap:6px}.center .eyebrow{display:none}.seat .nm{font-size:.66rem;padding:1px 6px}.pill{font-size:.64rem}.seat .av{width:44px;height:44px;font-size:.85rem}.seat.hero .av{width:48px;height:48px}.felt .pc{width:46px;height:66px}.felt .pc .r{font-size:1.35rem}.seat{min-width:70px}}
 .table{background:var(--felt);color:var(--felt-ink);border-radius:18px;padding:20px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;position:relative;overflow:hidden}
 .table::after{content:"";position:absolute;inset:8px;border:1px solid rgba(255,255,255,.12);border-radius:12px;pointer-events:none}
@@ -1897,6 +1904,7 @@ window.PST_PAY=(()=>{
         <div class="center">
           <div class="eyebrow" id="q-cat"></div>
           <div class="tsec" id="q-sec" hidden></div>
+          <div class="q-wm" aria-hidden="true">SPIN TRAINER</div><div class="q-street">Pré-flop</div>
           <div class="potline" id="q-pot"></div>
           <div class="hand" id="q-hand"></div>
           <div class="rngb" id="q-rng" hidden></div>
@@ -2286,13 +2294,20 @@ function FAMG(code,cat,spot){const sk=cat+'|'+spot,first=cat==='OPEN'||sk==='HU|
   if(vso)return code==='H'?'CALL':code==='I'?'ALLIN':'RAISE';
   if(vsl)return code==='K'?'ALLIN':'LNO'.includes(code)?'RAISE':code==='M'?'CHECK':(spot.startsWith('SB')?'CALL':'CHECK');
   return code==='P'?'CALL':'FOLD'}
-const DEBL={FOLD:'Se coucher',CHECK:'Checker (gratuit)',LIMP:'Compléter la blinde (limp)',CALL:'Suivre',RAISE:'Relancer',ALLIN:'Tapis'};
-function debName(fam,cat,spot){if(fam==='CALL'&&cat==='COS')return'Payer le tapis';if(fam==='CALL'&&/SB vs .*Limp/.test(spot))return'Compléter la blinde';return DEBL[fam]}
+const DEBL={FOLD:'Se coucher',CHECK:'Checker (gratuit)',LIMP:'Compléter la blinde (limp)',CALL:'Suivre',RAISE:'Relancer',RAISE13:'Relancer d\'un tiers de ton tapis',ALLIN:'Tapis'};
+/* familles affichées en Débutant : comme FAMG, mais la relance d'un tiers du tapis (codes N et R) reste à part */
+const FAMD=(code,cat,spot)=>code==='N'||code==='R'?'RAISE13':FAMG(code,cat,spot);
+function debName(fam,cat,spot){if(fam==='CALL'&&(cat==='COS'||spot==='Call Open Shove'))return'Payer le tapis';if(fam==='CALL'&&/SB vs .*Limp/.test(spot))return'Compléter la blinde';return DEBL[fam]}
 const RECL={A:'Tapis',C:'Ouvrir, suivre une relance, payer un tapis',D:'Ouvrir, se coucher sur relance',E:'Limp, puis tapis sur relance',F:'Limp, suivre une relance, payer un tapis',
-  G:'Limp, suivre une relance, se coucher sur tapis',H:'Limp, se coucher sur relance',I:'3-bet tapis',J:'3-bet petit (pour la valeur)',K:'Iso tapis',L:'Iso petit, payer le tapis',
+  G:'Limp, suivre une relance, se coucher sur tapis',H:'Limp, se coucher sur relance',I:'3-bet tapis',J:'3-bet petit (pour la valeur)',K:'Iso tapis',L:'Iso petit (pour la valeur), payer le tapis',
   M:'Check',N:"Iso d'un tiers du tapis",O:'Iso petit, se coucher sur relance',P:'Payer le tapis',Q:'Ouvrir, suivre une relance, se coucher sur tapis',R:"3-bet d'un tiers du tapis",'.':'Se coucher'};
+/* Débutant : une action = un nom, comme en Régulier et en Récréatif (la range est la même), avec des mots simples */
+const DEBC={A:'Tapis',C:'Relancer, et payer si on relance ou fait tapis',D:'Relancer, et se coucher si on relance',Q:'Relancer, payer une relance, se coucher sur tapis',
+  E:'Compléter la blinde, puis tapis si on relance',F:'Compléter la blinde, et payer si on relance ou fait tapis',G:'Compléter la blinde, payer une relance, se coucher sur tapis',H:'Compléter la blinde, et se coucher si on relance',
+  I:'Tapis',J:'Relancer petit (main forte)',R:"Relancer d'un tiers de ton tapis",K:'Tapis',L:'Relancer petit (main forte), payer le tapis',N:"Relancer d'un tiers de ton tapis",
+  O:'Relancer petit, se coucher si on relance',M:'Checker (gratuit)',P:'Payer le tapis','.':'Se coucher'};
 function actName(code,cat,spot){const v=vocLevel();
-  if(v==='deb')return debName(FAMG(code,cat,spot),cat,spot);
+  if(v==='deb'){if(code==='.'&&/^BB vs .*Limp/i.test(spot||''))return DEBC.M;if(code==='H'&&(cat==='DEF'||(cat==='HU'&&spot==='BB vs Open')))return'Suivre';return DEBC[code]||debName(FAMD(code,cat,spot),cat,spot)}
   if(v==='rec'){if(code==='.'&&/^BB vs .*Limp/i.test(spot||''))return'Check';if(code==='H'&&(cat==='DEF'||(cat==='HU'&&spot==='BB vs Open')))return"Suivre l'ouverture";return RECL[code]}
   return capAct(actName0(code,cat,spot))}
 function actName0(code,cat,spot){
@@ -2431,8 +2446,8 @@ const $=id=>document.getElementById(id);
 /* rendering helpers */
 function cellBg(c){if(c.length===1)return COL[c[0][0]];let acc=0;const stops=c.map(([a,p])=>{const s=`${COL[a]} ${acc}% ${acc+p}%`;acc+=p;return s});return`linear-gradient(135deg,${stops.join(',')})`}
 /* Débutant : chaque action prend la couleur de sa réponse (celle du bouton), pour que grille et boutons correspondent */
-function famCol(s){if(vocLevel()!=='deb')return a=>COL[a];const order=optionsFor(s),m={};
-  return a=>{if(a==='.')return COL['.'];const f=FAMG(a,s.cat,s.spot);if(f==='FOLD')return COL['.'];return m[f]||(m[f]=COL[order.find(x=>FAMG(x,s.cat,s.spot)===f)]||COL[a])}}
+function famCol(s){return a=>COL[a];const order=optionsFor(s),m={};
+  return a=>{if(a==='.')return COL['.'];const f=FAMD(a,s.cat,s.spot);if(f==='FOLD')return COL['.'];return m[f]||(m[f]=COL[order.find(x=>FAMD(x,s.cat,s.spot)===f)]||COL[a])}}
 /* tableau de range après la réponse : les autres profondeurs du même spot se choisissent à côté du titre,
    dans l'ordre qui s'éloigne de la main jouée (5 → 10, 15, 20, 25 ; 25 → 20, 15, 10, 5) */
 function showFbGrid(s){const base=cur.s,all=SPOTS.filter(x=>x.cat===base.cat&&x.spot===base.spot).sort((a,b)=>a.bb-b.bb);
@@ -2762,8 +2777,8 @@ function newHand(){
   $('q-cat').textContent=catLabel(s.cat);$('q-spot').textContent=heroLabel(s);$('q-bb').textContent='Tapis '+s.bb+' BB'+(shot?' · capture '+String(shot.eff).replace('.',',')+' BB':'');$('q-desc').textContent=vocLevel()==='deb'?'':describe(s);$('q-hand').innerHTML=shot?realCards(shot.cards):dealCards(cur.hand);
   drawSeats(s,shot&&shot.stk);sfx('deal');
   let order=optionsFor(s);
-  if(vocLevel()==='deb'){const FO=['FOLD','CHECK','LIMP','CALL','RAISE','ALLIN'];const fams=[...new Set(order.map(a=>FAMG(a,s.cat,s.spot)))].sort((x,y)=>FO.indexOf(x)-FO.indexOf(y));
-    $('answers').innerHTML=fams.map((fm,k)=>`<button class="ans" data-a="f:${fm}"><span class="sw" style="background:${fm==='FOLD'?'var(--cell-empty)':COL[order.find(a=>FAMG(a,s.cat,s.spot)===fm)]}"></span>${debName(fm,s.cat,s.spot)}<kbd>${k+1}</kbd></button>`).join('');
+  if(false){const FO=['FOLD','CHECK','LIMP','CALL','RAISE','RAISE13','ALLIN'];const fams=[...new Set(order.map(a=>FAMD(a,s.cat,s.spot)))].sort((x,y)=>FO.indexOf(x)-FO.indexOf(y));
+    $('answers').innerHTML=fams.map((fm,k)=>`<button class="ans" data-a="f:${fm}"><span class="sw" style="background:${fm==='FOLD'?'var(--cell-empty)':COL[order.find(a=>FAMD(a,s.cat,s.spot)===fm)]}"></span>${debName(fm,s.cat,s.spot)}<kbd>${k+1}</kbd></button>`).join('');
     order=null}
   if(order)$('answers').innerHTML=order.map((a,k)=>`<button class="ans" data-a="${a}"><span class="sw" style="background:${a==='.'?'var(--cell-empty)':COL[a]}"></span>${actName(a,s.cat,s.spot)}<kbd>${k+1}</kbd></button>`).join('');
   [...$('answers').children].forEach(b=>b.onclick=()=>answer(b.dataset.a));
@@ -2817,7 +2832,7 @@ function save_trainer(){save()}
 function answer(a){
   if(answered)return;if(!PST_PAY.canDeal()){PST_PAY.show('limit');return}PST_PAY.count();answered=true;if(cur.lad&&st.ladder)st.ladder.played=true;stopClock();showClock(false);const c=cur.s.cells[cur.hi];const freq=Object.fromEntries(c);
   /* RNG : seule l'action dont la tranche contient le nombre tiré est juste. Sinon : juste si la range joue l'action */
-  const fam=a&&a.startsWith('f:')?a.slice(2):null,FG=x=>FAMG(x,cur.s.cat,cur.s.spot);
+  const fam=a&&a.startsWith('f:')?a.slice(2):null,FG=x=>FAMD(x,cur.s.cat,cur.s.spot);
   let target=null,bands=[];if(cur.rng!=null){let acc=0;c.forEach(([x,p])=>{bands.push([x,acc,acc+p-1]);if(target===null&&cur.rng<acc+p)target=x;acc+=p})}
   const ok=fam?(cur.rng!=null?FG(target)===fam:c.some(([x])=>FG(x)===fam)):cur.rng!=null?a===target:(freq[a]||0)>0;
   ac();sfx(ok?'ok':'ko');haptic(ok?'ok':'ko');const prevStreak=st.streak;
@@ -3060,7 +3075,8 @@ const RES=(()=>{
     return{get:(k,st='kv')=>tx(st,'readonly',o=>o.get(k)),set:(k,v,st='kv')=>tx(st,'readwrite',o=>o.put(v,k)),del:(k,st='kv')=>tx(st,'readwrite',o=>o.delete(k)),
       count:(k,st='kv')=>tx(st,'readonly',o=>o.count(k)),clear:st=>tx(st,'readwrite',o=>o.clear()),
       putMany:obj=>tx('txt','readwrite',o=>{for(const k in obj)o.put(obj[k],k)})}})();
-  /* coups repérés dans le texte d'une main (c-bet, probe, donk) : calculés une fois, gardés dans db.fl */
+  /* coups repérés dans le texte d'une main (c-bet, probe, donk, delay c-bet) : calculés une fois, gardés dans db.fl ;
+     les anciens (3 valeurs, sans delay c-bet) sont recalculés au chargement */
   const flagsOf=t=>{try{return window.__hhFlags?__hhFlags(t).join(','):null}catch(e){return null}};
   /* texte d'une main, pour la rejouer : d'abord en mémoire, sinon dans IndexedDB */
   window.__hhText=id=>/^sim-/.test(id)?(window.__simTxt?window.__simTxt(id).then(t=>{try{if(t&&SIMD)SIMD.raw[id]=t}catch(e){}return t}):Promise.resolve(null)):db.raw[id]?Promise.resolve(db.raw[id]):hasIDB?IDB.get(id,'txt').then(t=>{if(t)db.raw[id]=t;return t||null}).catch(()=>null):Promise.resolve(null);
@@ -3082,11 +3098,11 @@ const RES=(()=>{
   const migrateOld=()=>IDB.count('raw').then(n=>{if(!n)return;
     const est=navigator.storage&&navigator.storage.estimate?navigator.storage.estimate().then(e=>e.usage||0).catch(()=>0):Promise.resolve(0);
     return est.then(u=>{if(u>40e6){db.lostTxt=true;return IDB.del('raw')}
-      return IDB.get('raw').then(r=>{if(r&&typeof r==='object'){for(const k in r){pend[k]=r[k];if(db.fl[k]==null){const f=flagsOf(r[k]);if(f!=null)db.fl[k]=f}}}return IDB.del('raw')})})});
+      return IDB.get('raw').then(r=>{if(r&&typeof r==='object'){for(const k in r){pend[k]=r[k];if(db.fl[k]==null||db.fl[k].split(',').length<4){const f=flagsOf(r[k]);if(f!=null)db.fl[k]=f}}}return IDB.del('raw')})})});
   let coreReady=Promise.resolve();
   if(hasIDB&&!window.__TABLE)coreReady=IDB.get('core').then(c=>{if(c&&c.hands&&(!lsCore||c.hands.length>=db.hands.length)){const cache=db.raw;db=c;db.raw=cache;fix()}})
     .then(migrateOld).catch(()=>{})
-    .then(()=>{for(const k in pend)if(db.fl[k]==null){const f=flagsOf(pend[k]);if(f!=null)db.fl[k]=f}
+    .then(()=>{for(const k in pend)if(db.fl[k]==null||db.fl[k].split(',').length<4){const f=flagsOf(pend[k]);if(f!=null)db.fl[k]=f}
       loaded=true;if(lsCore||dirty||Object.keys(pend).length||db.lostTxt)return lastWrite=write()})
     .catch(()=>{loaded=true})
     .then(()=>{try{render()}catch(e){}if(db.lostTxt){delete db.lostTxt;$('r-status').textContent='Mémoire réorganisée pour alléger l’appli : tes résultats sont gardés. Pour rejouer tes anciennes mains dans Replay, réimporte une fois tes fichiers.'}});
@@ -4401,6 +4417,19 @@ const REV=(()=>{let view={day:null,tid:null,id:null,step:0,unit:'bb'};
   .rv-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
   .rv-pl{display:flex;align-items:center;gap:8px;margin:6px 0}
   .rv-f{margin:0 0 12px}
+  .rv-cats{flex-direction:column;align-items:stretch}.rv-cats .chip{font-size:.95rem;padding:11px 16px;text-align:left}
+  .rv-cat{display:flex;gap:8px;align-items:stretch}.rv-cat .chip{flex:1;display:flex;align-items:center;gap:6px}.rv-cat .chip small{font-size:.75rem;opacity:.8;font-weight:700}.rv-cat .chip{flex-wrap:wrap}.rv-rm:disabled{opacity:.35}
+  .rv-rm{flex:none;padding:0 12px;font-weight:800;font-size:.85rem!important;white-space:nowrap;border-radius:12px;border:1.5px solid #e6bd5c99;background:rgba(230,189,92,.1);color:#f2c14e;font-size:1rem;cursor:pointer}
+  .rv-wz-head{display:flex;align-items:center;gap:10px;min-height:40px;padding:2px 0 6px}
+  .rv-wz-back{flex:none;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;border:1.5px solid #e6bd5c99;background:rgba(230,189,92,.1);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+  .rv-wz-back svg{width:22px;height:22px;fill:none;stroke:#f2c14e;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .rv-wz-trail{flex:1;min-width:0;font-size:.8rem;line-height:1.4;color:#fff3c4cc;display:flex;flex-wrap:wrap;column-gap:5px}.rv-wz-trail span{white-space:nowrap}
+  .rv-wz-n{flex:none;font-size:.75rem;color:var(--muted,#9fb5a8);letter-spacing:.04em}
+  .rv-wz-okw{display:flex;justify-content:flex-end;margin-top:12px}
+  .rv-wz-ok{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;border:2px solid #e6bd5c;background:rgba(230,189,92,.12);cursor:pointer}
+  .rv-wz-ok svg{width:22px;height:22px;fill:none;stroke:#f2c14e;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+  .rv-wz-ok:active{background:#e6bd5c}.rv-wz-ok:active svg{stroke:#1b1406}
+  .rv-wz-step.wz-in-r{animation:wzR .28s ease-out}.rv-wz-step.wz-in-l{animation:wzL .28s ease-out}
   .rv-f .rv-fsum{font:600 .8rem var(--font-body);text-transform:none;letter-spacing:0;color:var(--muted);max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .rv-f .rv-fl{margin:4px 0 0}
   .rv-gow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
@@ -4420,18 +4449,20 @@ const REV=(()=>{let view={day:null,tid:null,id:null,step:0,unit:'bb'};
   const markedIds=()=>{const T=TG();return Object.keys(T.hands).filter(id=>{const e=T.hands[id];return e&&(e.c||e.n)&&D().hands.some(h=>h[0]===id)})};
   /* Filtres : spots (un par un, rangés par catégorie), situation préflop, coups particuliers, profondeur */
   /* libellés selon le vocabulaire choisi : Débutant, Récréatif, Régulier */
-  const FV={deb:{sit:["Personne n'a joué avant toi","Quelqu'un a ouvert","Quelqu'un a limpé","Quelqu'un a fait tapis"],
-      sp:["BVB","Tu mises au flop après avoir ouvert","Tu checkes au flop après avoir ouvert","Flop checké, tu mises au turn","Flop checké, tu checkes au turn","Tu mises au flop avant le relanceur"]},
-    rec:{sit:['Ouverture','Face à un open','Face à un limp','Face à un tapis'],sp:['BVB','C-bet','C-bet raté','Probe bet','Probe raté','Donk bet']},
-    reg:{sit:['Open','Défense vs open','Défense vs limp','Call vs open shove'],sp:['BVB','C-bet','C-bet raté','Probe bet','Probe raté','Donk bet']}};
+  const FV={deb:{sit:["Personne n'a joué avant toi","Tu fais tapis en premier","Quelqu'un a ouvert","Quelqu'un a limpé","Quelqu'un a fait tapis"],
+      sp:["BVB","Tu mises au flop après avoir ouvert","Tu checkes au flop après avoir ouvert","Flop checké, tu mises au turn après avoir ouvert","Flop checké, tu mises au turn","Flop checké, tu checkes au turn","Tu mises au flop avant le relanceur"]},
+    rec:{sit:['Ouverture','Tapis d\'entrée','Face à un open','Face à un limp','Face à un tapis'],sp:['BVB','C-bet','C-bet raté','Delay c-bet','Probe bet','Probe raté','Donk bet']},
+    reg:{sit:['Open','Open shove','Défense vs open','Défense vs limp','Call vs open shove'],sp:['BVB','C-bet','C-bet raté','Delay c-bet','Probe bet','Probe raté','Donk bet']}};
   const fv=()=>FV[vocLevel()]||FV.reg;
-  const FSIT_=()=>[['','Toutes'],...['open','vo','vl','vs'].map((k,i)=>[k,fv().sit[i]])];
-  const FSP_=()=>[['','Tous'],...['bvb','cb','cbx','pb','pbx','db'].map((k,i)=>[k,fv().sp[i]])];
+  const FSIT_=()=>[['','Toutes'],...['open','os','vo','vl','vs'].map((k,i)=>[k,fv().sit[i]])];
+  const FSP_=()=>[['','Tous'],...['bvb','cb','cbx','dc','pb','pbx','db'].map((k,i)=>[k,fv().sp[i]])];
   const DEPTHS=[5,7,10,12,15,20,25];
-  const F=(()=>{try{const o=JSON.parse(localStorage.getItem('pst-rev-f')||'{}');return{spots:Array.isArray(o.spots)?o.spots:[],sit:o.sit||'',sp:o.sp||'',bbs:Array.isArray(o.bbs)?o.bbs:[],gd:o.gd||''}}catch(e){return{spots:[],sit:'',sp:'',bbs:[],gd:''}}})();
+  const F=(()=>{try{const o=JSON.parse(localStorage.getItem('pst-rev-f')||'{}');const L=v=>Array.isArray(v)?v:v?[v]:[];const f={sit:L(o.sit),pos:o.pos&&typeof o.pos==='object'&&!Array.isArray(o.pos)?o.pos:{},sp:L(o.sp),bbs:Array.isArray(o.bbs)?o.bbs:[],gd:o.gd||''};
+    /* anciens réglages « spots » : rangés dans leur situation */
+    (Array.isArray(o.spots)?o.spots:[]).forEach(k=>{const c=k.split('|')[0],m={OPEN:'open',DEF:'vo',DEFLIMP:'vl',COS:'vs'}[c]||{'HU|BTN (SB)':'open','HU|BB vs Open':'vo','HU|BB vs Limp':'vl','HU|Call Open Shove':'vs'}[k];if(!m)return;if(!f.sit.includes(m))f.sit.push(m);(f.pos[m]=f.pos[m]||[]).push(k)});return f}catch(e){return{sit:[],pos:{},sp:[],bbs:[],gd:''}}})();
   const saveF=()=>{try{localStorage.setItem('pst-rev-f',JSON.stringify(F))}catch(e){}};
   const sitOf=h=>{const k=String(h[12]||''),c=k.split('|')[0];
-    if(c==='OPEN'||k==='HU|BTN (SB)')return'open';if(c==='DEF'||k==='HU|BB vs Open')return'vo';if(c==='DEFLIMP'||k==='HU|BB vs Limp')return'vl';if(c==='COS'||k==='HU|Call Open Shove')return'vs';return''};
+    if(c==='OPEN'||k==='HU|BTN (SB)')return String(h[13]||'')==='ALLIN'?'os':'open';if(c==='DEF'||k==='HU|BB vs Open')return'vo';if(c==='DEFLIMP'||k==='HU|BB vs Limp')return'vl';if(c==='COS'||k==='HU|Call Open Shove')return'vs';return''};
   /* profondeur : celle de la range la plus proche du tapis effectif (comme le tableau de range) */
   const bbOf=h=>{const sk=h[12];const av=sk?SPOTS.filter(x=>x.cat+'|'+x.spot===sk).map(x=>x.bb):[];const L=av.length?av:DEPTHS;return L.reduce((a,b)=>Math.abs(b-h[7])<Math.abs(a-h[7])?b:a)};
   /* coups particuliers : blinde contre blinde (le BTN s'est couché), c-bet et c-bet raté (lus dans l'historique) */
@@ -4458,6 +4489,17 @@ const REV=(()=>{let view={day:null,tid:null,id:null,step:0,unit:'bb'};
             if(l.startsWith(me+' ')){const t=l.slice(me.length+1);r=/^bets/.test(t)?'pb':/^checks/.test(t)?'pbx':'';break}
             if(/ bets /.test(l))break}}}}
     return r};
+  /* delay c-bet : tu as fait la dernière relance préflop (sans tapis), le flop est checké par tous, et tu mises au turn quand tu as la parole (avant toute mise) */
+  const dcR=raw=>{let r='';
+    if(raw){const me=(raw.match(/^Dealt to (.+?) \[/m)||[])[1];const pf=raw.indexOf('*** PRE-FLOP'),fl=raw.indexOf('*** FLOP'),tu=raw.indexOf('*** TURN');
+      if(me&&pf>=0&&fl>pf&&tu>fl){const lines=a=>a.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+        const pre=lines(raw.slice(pf,fl)),rz=pre.filter(l=>/ raises /.test(l)),last=rz[rz.length-1];
+        const flop=lines(raw.slice(fl,tu)).slice(1);
+        if(last&&last.startsWith(me+' raises')&&!/all-in/.test(last)&&!flop.some(l=>/ (bets|raises) /.test(l))&&!flop.some(l=>l.startsWith(me+' folds'))){
+          for(const l of lines(raw.slice(tu)).slice(1)){if(/^\*\*\*/.test(l))break;
+            if(l.startsWith(me+' ')){if(/^bets/.test(l.slice(me.length+1)))r='dc';break}
+            if(/ bets /.test(l))break}}}}
+    return r};
   /* donk bet : tu as payé préflop et tu mises au flop avant que le dernier relanceur préflop ait parlé */
   const dbR=raw=>{let r='';
     if(raw){const me=(raw.match(/^Dealt to (.+?) \[/m)||[])[1];const pf=raw.indexOf('*** PRE-FLOP'),fl=raw.indexOf('*** FLOP');
@@ -4470,52 +4512,70 @@ const REV=(()=>{let view={day:null,tid:null,id:null,step:0,unit:'bb'};
             if(l.startsWith(me+' ')){if(/^bets/.test(l.slice(me.length+1)))r='db';else if(!/^checks/.test(l.slice(me.length+1)))break;continue}
             if(/ bets /.test(l))break}}}}
     return r};
-  window.__hhFlags=raw=>[cbR(raw),pbR(raw),dbR(raw)];
+  window.__hhFlags=raw=>[cbR(raw),pbR(raw),dbR(raw),dcR(raw)];
   /* coups repérés gardés avec la main (db.fl) ; à défaut, lus dans le texte s'il est en mémoire */
-  const flOf=h=>{const F=D().fl||{},f=F[h[0]];if(f!=null)return f.split(',');const raw=(D().raw||{})[h[0]];if(!raw)return['','',''];const a=__hhFlags(raw);if(D().fl)D().fl[h[0]]=a.join(',');return a};
-  const cbOf=h=>flOf(h)[0],pbOf=h=>flOf(h)[1],dbOf=h=>flOf(h)[2];
-  const spOf=h=>{const o=[];if(BVB.includes(h[12]))o.push('bvb');const c=cbOf(h);if(c)o.push(c);const p=pbOf(h);if(p)o.push(p);if(dbOf(h))o.push('db');return o};
+  const flOf=h=>{const F=D().fl||{},f=F[h[0]],raw=(D().raw||{})[h[0]];if(f!=null&&(f.split(',').length>=4||!raw))return f.split(',');if(!raw)return['','','',''];const a=__hhFlags(raw);if(D().fl)D().fl[h[0]]=a.join(',');return a};
+  const cbOf=h=>flOf(h)[0],pbOf=h=>flOf(h)[1],dbOf=h=>flOf(h)[2],dcOf=h=>flOf(h)[3]||'';
+  const spOf=h=>{const o=[];if(BVB.includes(h[12]))o.push('bvb');const c=cbOf(h);if(c)o.push(c);const p=pbOf(h);if(p)o.push(p);if(dbOf(h))o.push('db');if(dcOf(h))o.push('dc');return o};
   /* décision préflop : « bad » = écart avec la range, « ok » = conforme (mains hors range exclues) */
   const gdOf=h=>{try{const g=RES.grade(h);return g?(g.ok?'ok':'bad'):''}catch(e){return ''}};
-  const ROWS={gd:{m:(h,v)=>gdOf(h)===v},spots:{m:(h,v)=>h[12]===v},sit:{m:(h,v)=>sitOf(h)===v},sp:{m:(h,v)=>spOf(h).includes(v)},bbs:{m:(h,v)=>bbOf(h)===v}};
-  const rowOk=(h,k)=>{const v=F[k];if(Array.isArray(v))return !v.length||v.some(x=>ROWS[k].m(h,x));return !v||ROWS[k].m(h,v)};
+  /* une seule question « Situation » : la situation (Open, Open shove, Défense vs open…), puis, si on veut, les positions de cette situation (3-way et heads-up) */
+  const FAMC={open:'OPEN',os:'OPEN',vo:'DEF',vl:'DEFLIMP',vs:'COS'},FAMHU={open:'HU|BTN (SB)',os:'HU|BTN (SB)',vo:'HU|BB vs Open',vl:'HU|BB vs Limp',vs:'HU|Call Open Shove'};
+  const famKeys=f=>[...new Set(SPOTS.filter(x=>x.cat===FAMC[f]).map(x=>x.cat+'|'+x.spot)),FAMHU[f]];
+  const sitOk=h=>{if(!F.sit.length)return true;const f=sitOf(h);if(!F.sit.includes(f))return false;const p=F.pos[f]||[];return !p.length||p.includes(h[12])};
+  const ROWS={gd:{m:(h,v)=>gdOf(h)===v},sit:{m:(h,v)=>sitOf(h)===v},sp:{m:(h,v)=>spOf(h).includes(v)},bbs:{m:(h,v)=>bbOf(h)===v}};
+  const rowOk=(h,k)=>{if(k==='sit')return sitOk(h);const v=F[k];if(Array.isArray(v))return !v.length||v.some(x=>ROWS[k].m(h,x));return !v||ROWS[k].m(h,v)};
   const passEx=(h,ex)=>Object.keys(ROWS).every(k=>k===ex||rowOk(h,k));
   const pass=h=>passEx(h,null);
   const HS=()=>D().hands.filter(pass);
-  const fOn=()=>F.spots.length||F.sit||F.sp||F.bbs.length||F.gd;
+  const fOn=()=>F.sit.length||F.sp.length||F.bbs.length||F.gd;
   /* un choix est grisé quand aucune de tes mains ne lui correspond avec les autres filtres */
   const availOf=k=>{const hs=D().hands.filter(h=>passEx(h,k)),set=new Set();
-    hs.forEach(h=>{if(k==='gd')set.add(gdOf(h));else if(k==='spots')set.add(h[12]);else if(k==='sit')set.add(sitOf(h));else if(k==='sp')spOf(h).forEach(x=>set.add(x));else set.add(bbOf(h))});return set};
+    hs.forEach(h=>{if(k==='gd')set.add(gdOf(h));else if(k==='sit'){set.add(sitOf(h));set.add(sitOf(h)+'@'+h[12])}else if(k==='sp')spOf(h).forEach(x=>set.add(x));else set.add(bbOf(h))});return set};
   const spLab=k=>{const[c,sp]=k.split('|');return spotLabel(c,sp)};
+  const posLab=k=>{const[c,sp]=k.split('|');return c==='HU'?(sp==='BTN (SB)'?'BTN':'BB')+' · heads-up':sp};
   function fBar(){const FSIT=FSIT_(),FSP=FSP_();
     const GD={bad:'Erreurs',ok:'Sans erreur'};
-    const lab=fOn()?[F.gd?GD[F.gd]:'',F.spots.map(spLab).join(', '),F.sit?FSIT.find(x=>x[0]===F.sit)[1]:'',F.sp?FSP.find(x=>x[0]===F.sp)[1]:'',F.bbs.length?F.bbs.slice().sort((a,b)=>a-b).join(', ')+' BB':''].filter(Boolean).join(' · '):'Aucun';
-    const aGd=availOf('gd'),aSp=availOf('spots'),aSit=availOf('sit'),aX=availOf('sp'),aBB=availOf('bbs');
+    const famN=v=>(FSIT.find(x=>x[0]===v)||[,v])[1],sitTxt=F.sit.map(v=>{const p=F.pos[v]||[];return famN(v)+(p.length?' ('+p.map(posLab).join(', ')+')':'')}).join(', ');
+    const lab=fOn()?[F.gd?GD[F.gd]:'',sitTxt,F.sp.map(v=>(FSP.find(x=>x[0]===v)||[,v])[1]).join(', '),F.bbs.length?F.bbs.slice().sort((a,b)=>a-b).join(', ')+' BB':''].filter(Boolean).join(' · '):'Aucun';
+    const aGd=availOf('gd'),aSit=availOf('sit'),aX=availOf('sp'),aBB=availOf('bbs');
     const ch=(attr,k,l,on,ok)=>`<button class="chip" ${attr}="${esc(String(k))}" aria-pressed="${on}"${ok||on?'':' disabled'}>${esc(l)}</button>`;
-    const groups=Object.keys(CATS).map(c=>{const ks=[...new Set(SPOTS.filter(x=>x.cat===c).map(x=>x.cat+'|'+x.spot))];
-      const allOn=ks.every(k=>F.spots.includes(k));
-      return `<div class="rv-fg"><span>${esc(catLabel(c))}</span><button class="rv-all" data-fga="${c}">${allOn?'Aucun':'Tous'}</button></div><div class="rv-fr">${ks.map(k=>ch('data-fk',k,spLab(k),F.spots.includes(k),aSp.has(k))).join('')}</div>`}).join('');
+    const fc=view.fcat&&FAMC[view.fcat]?view.fcat:null;
+    const sitHtml=fc?(()=>{const ks=famKeys(fc),p=F.pos[fc]||[];
+        return `<div class="rv-fr">${ch('data-fpall',fc,'Toutes',!p.length,true)}${ks.map(k=>ch('data-fk',k,posLab(k),p.includes(k),aSit.has(fc+'@'+k))).join('')}</div>`})()
+      :`<div class="rv-fr rv-cats">${ch('data-fs','','Toutes les situations',!F.sit.length,true)}${FSIT.slice(1).map(([k,l])=>{const on=F.sit.includes(k),p=F.pos[k]||[];
+        const dis=aSit.has(k)||on?'':' disabled';
+        return `<div class="rv-cat"><button class="chip" data-ftog="${k}" aria-pressed="${on}"${dis}>${esc(l)}${on?` <small>· ${p.length?p.map(posLab).join(', '):'toutes positions'}</small>`:''}</button><button class="rv-rm" data-fcat="${k}" aria-label="Positions"${dis}>Positions ›</button></div>`}).join('')}</div>`;
+    /* une étape à la fois, comme le menu S'entraîner : un seul choix → on passe tout de suite à la suivante ; plusieurs choix → ✓ en bas à droite */
+    const STEPS=[
+      ['Décision préflop',`<div class="rv-fr">${[['','Toutes'],['bad','Erreurs'],['ok','Sans erreur']].map(([k,l])=>ch('data-fd',k,l,F.gd===k,!k||aGd.has(k))).join('')}</div>`,0,F.gd?GD[F.gd]:'Toutes décisions'],
+      [fc?'Situation · '+famN(fc)+' · positions':'Situation',sitHtml,1,F.sit.length?sitTxt:'Toutes situations'],
+      ['Coups particuliers',`<div class="rv-fr">${FSP.map(([k,l])=>ch('data-fx',k,l,k?F.sp.includes(k):!F.sp.length,!k||aX.has(k))).join('')}</div>`,1,F.sp.length?F.sp.map(v=>(FSP.find(x=>x[0]===v)||[,v])[1]).join(', '):'Tous les coups'],
+      ['Profondeur',`<div class="rv-fr">${ch('data-fb','','Toutes',!F.bbs.length,true)}${DEPTHS.map(v=>ch('data-fb',v,v+' BB',F.bbs.includes(v),aBB.has(v))).join('')}</div>`,1,F.bbs.length?F.bbs.slice().sort((a,b)=>a-b).join(', ')+' BB':'Toutes profondeurs']];
+    const st=Math.max(0,Math.min(STEPS.length-1,view.fstep|0)),S=STEPS[st];
+    const tick='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+    const head=st?`<div class="rv-wz-head"><button type="button" class="rv-wz-back" id="rev-fback" aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><div class="rv-wz-trail">${STEPS.slice(0,st).map((x,k)=>'<span>'+esc(x[3])+(k<st-1?' ·':'')+'</span>').join(' ')}</div><span class="rv-wz-n">${st+1} / ${STEPS.length}</span></div>`:'';
     return `<details class="filters rv-f"${view.fopen?' open':''}><summary>Filtres <span class="sr"><span class="rv-fsum">${esc(lab)}</span><b class="obtn" aria-hidden="true"></b></span></summary><div class="fbody">
-      <div class="rv-fl">Décision préflop</div><div class="rv-fr">${[['','Toutes'],['bad','Erreurs'],['ok','Sans erreur']].map(([k,l])=>ch('data-fd',k,l,F.gd===k,!k||aGd.has(k))).join('')}</div>
-      <div class="rv-fl">Situation</div><div class="rv-fr">${FSIT.map(([k,l])=>ch('data-fs',k,l,F.sit===k,!k||aSit.has(k))).join('')}</div>
-      <div class="rv-fl">Coups particuliers</div><div class="rv-fr">${FSP.map(([k,l])=>ch('data-fx',k,l,F.sp===k,!k||aX.has(k))).join('')}</div>
-      <div class="rv-fl">Profondeur</div><div class="rv-fr">${ch('data-fb','','Toutes',!F.bbs.length,true)}${DEPTHS.map(v=>ch('data-fb',v,v+' BB',F.bbs.includes(v),aBB.has(v))).join('')}</div>
-      <div class="rv-fl">Spots${F.spots.length?'':' (tous)'}</div>${groups}
+      ${head}<div class="rv-wz-step${view.fdir?(view.fdir>0?' wz-in-r':' wz-in-l'):''}"><div class="rv-fl">${esc(S[0])}</div>${S[1]}<div class="rv-wz-okw"><button type="button" class="rv-wz-ok" id="rev-fok" aria-label="Valider">${tick}</button></div></div>
       <div class="rv-gow">${fOn()?'<button class="chip" id="rev-freset">Effacer les filtres</button>':'<span></span>'}<button class="f-go" id="rev-fgo">${(n=>n?(n>1?'Voir les '+n+' mains ▶':'Voir la main ▶'):'Aucune main')(D().hands.filter(pass).length)}</button></div></div></details>`}
-  function bindF(){const b=$('rev-body'),d=b.querySelector('.rv-f');if(!d)return;
-    d.ontoggle=()=>{view.fopen=d.open};
+  function bindF(){const b=$('rev-body'),d=b.querySelector('.rv-f');if(!d)return;view.fdir=0;
+    d.ontoggle=()=>{const o=d.open;if(o&&!view.fopen){view.fstep=0;view.fdir=0;view.fcat=null;view.fopen=true;render();return}view.fopen=o};
+    const step=n=>{view.fdir=n>(view.fstep|0)?1:-1;view.fstep=n};
     /* bouton doré en bas à droite : on referme les filtres et on descend sur la liste des mains */
     const go2=$('rev-fgo');if(go2)go2.onclick=()=>{sfx('click');view.fopen=false;foldClose(d);setTimeout(()=>{const r=b.querySelector('.rev-row');(r||d).scrollIntoView({behavior:animOn()?'smooth':'auto',block:'center'})},animOn()?360:30)};
-    const go=()=>{view.flatN=100;if(!fOn())view.year=view.month=view.day=view.tid=null;saveF();render()};
+    const go=adv=>{view.flatN=100;if(!fOn())view.year=view.month=view.day=view.tid=null;if(adv)step(Math.min(3,(view.fstep|0)+1));else view.fdir=0;saveF();render()};
+    const fb=$('rev-fback');if(fb)fb.onclick=()=>{try{sfx('tap')}catch(e){}if(view.fcat){view.fcat=null;view.fdir=-1;render();return}step(Math.max(0,(view.fstep|0)-1));render()};
+    b.querySelectorAll('[data-fcat]').forEach(x=>x.onclick=()=>{try{sfx('tap')}catch(e){}const f=x.dataset.fcat;if(!F.sit.includes(f))F.sit.push(f);view.fcat=f;view.fdir=1;go()});
+    b.querySelectorAll('[data-ftog]').forEach(x=>x.onclick=()=>{const f=x.dataset.ftog;if(F.sit.includes(f)){F.sit=F.sit.filter(v=>v!==f);delete F.pos[f]}else F.sit.push(f);go()});
+    b.querySelectorAll('[data-fpall]').forEach(x=>x.onclick=()=>{F.pos[x.dataset.fpall]=[];go()});
+    const fo=$('rev-fok');if(fo)fo.onclick=()=>{try{sfx('tap')}catch(e){}if(view.fcat){view.fcat=null;view.fdir=-1;render();return}if((view.fstep|0)>=3){const g=$('rev-fgo');if(g)g.click();return}step((view.fstep|0)+1);render()};
     const tg=(arr,v)=>{const i=arr.indexOf(v);i>=0?arr.splice(i,1):arr.push(v)};
-    b.querySelectorAll('[data-fk]').forEach(x=>x.onclick=()=>{tg(F.spots,x.dataset.fk);go()});
-    b.querySelectorAll('[data-fga]').forEach(x=>x.onclick=()=>{const c=x.dataset.fga,ks=[...new Set(SPOTS.filter(y=>y.cat===c).map(y=>y.cat+'|'+y.spot))];
-      F.spots=ks.every(k=>F.spots.includes(k))?F.spots.filter(k=>!ks.includes(k)):[...new Set([...F.spots,...ks])];go()});
-    b.querySelectorAll('[data-fs]').forEach(x=>x.onclick=()=>{F.sit=x.dataset.fs;go()});
-    b.querySelectorAll('[data-fd]').forEach(x=>x.onclick=()=>{F.gd=x.dataset.fd;go()});
-    b.querySelectorAll('[data-fx]').forEach(x=>x.onclick=()=>{F.sp=x.dataset.fx;go()});
+    b.querySelectorAll('[data-fk]').forEach(x=>x.onclick=()=>{const f=view.fcat;if(!f)return;tg(F.pos[f]=F.pos[f]||[],x.dataset.fk);go()});
+    b.querySelectorAll('[data-fs]').forEach(x=>x.onclick=()=>{F.sit=[];F.pos={};go()});
+    b.querySelectorAll('[data-fd]').forEach(x=>x.onclick=()=>{F.gd=x.dataset.fd;go(1)});
+    b.querySelectorAll('[data-fx]').forEach(x=>x.onclick=()=>{const v=x.dataset.fx;if(!v)F.sp=[];else tg(F.sp,v);go()});
     b.querySelectorAll('[data-fb]').forEach(x=>x.onclick=()=>{const v=+x.dataset.fb;if(!x.dataset.fb)F.bbs=[];else tg(F.bbs,v);go()});
-    const r=$('rev-freset');if(r)r.onclick=()=>{F.spots=[];F.sit='';F.sp='';F.bbs=[];F.gd='';view.year=view.month=view.day=view.tid=null;saveF();render()}}
+    const r=$('rev-freset');if(r)r.onclick=()=>{view.fcat=null;F.pos={};F.sit=[];F.sp=[];F.bbs=[];F.gd='';view.fstep=0;view.fdir=-1;view.year=view.month=view.day=view.tid=null;saveF();render()}}
   const noneF='<p class="note2">Aucune main ne correspond à ces filtres.</p>';
   function render(){const p=window.VOCF;window.VOCF='reg';try{srcBar();render0()}finally{window.VOCF=p}}
   function srcBar(){const el=$('rev-src');if(!el)return;const EN=window.LANG==='en';el.innerHTML='';
@@ -5827,7 +5887,7 @@ if(window.I18N&&I18N.en){Object.assign(I18N.en.t,{"Voir la main ▶":"Show the h
 if(window.I18N&&I18N.en){Object.assign(I18N.en.t,{"Coaching":"Personal","personnalisé":"coaching"})}
 if(window.I18N&&I18N.en){Object.assign(I18N.en.t,{"Décision préflop":"Preflop decision","Erreurs":"Mistakes","Sans erreur":"No mistake"})}
 if(window.I18N&&I18N.en){Object.assign(I18N.en.t,{"Donk bet":"Donk bet","Tu mises au flop avant le relanceur":"You bet the flop before the raiser"})}
-if(window.I18N&&I18N.en){Object.assign(I18N.en.t,{"Probe bet":"Probe bet","Probe raté":"Missed probe","Flop checké, tu mises au turn":"Flop checked, you bet the turn","Flop checké, tu checkes au turn":"Flop checked, you check the turn"})}
+if(window.I18N&&I18N.en){Object.assign(I18N.en.t,{"Toutes les situations":"All situations","Relancer, et payer si on relance ou fait tapis":"Raise, and call a re-raise or a shove","Relancer, et se coucher si on relance":"Raise, and fold to a re-raise","Relancer, payer une relance, se coucher sur tapis":"Raise, call a re-raise, fold to a shove","Compléter la blinde, puis tapis si on relance":"Complete the blind, then shove if raised","Compléter la blinde, et payer si on relance ou fait tapis":"Complete the blind, and call a raise or a shove","Compléter la blinde, payer une relance, se coucher sur tapis":"Complete the blind, call a raise, fold to a shove","Compléter la blinde, et se coucher si on relance":"Complete the blind, and fold to a raise","Relancer petit (main forte)":"Raise small (strong hand)","Relancer petit (main forte), payer le tapis":"Raise small (strong hand), call the shove","Relancer petit, se coucher si on relance":"Raise small, fold to a re-raise","Relancer d'un tiers de ton tapis":"Raise a third of your stack","Positions ›":"Positions ›","toutes positions":"all positions","Toutes décisions":"All decisions","Toutes situations":"All situations","Tous les coups":"All spots","Toutes profondeurs":"All depths","Iso petit (pour la valeur), payer le tapis":"Small iso (for value), call the shove","Open shove":"Open shove","Tapis d'entrée":"Open shove","Tu fais tapis en premier":"You shove first","Delay c-bet":"Delayed c-bet","Flop checké, tu mises au turn après avoir ouvert":"Flop checked, you bet the turn after opening","Probe bet":"Probe bet","Probe raté":"Missed probe","Flop checké, tu mises au turn":"Flop checked, you bet the turn","Flop checké, tu checkes au turn":"Flop checked, you check the turn"})}
 if(window.I18N&&I18N.en){Object.assign(I18N.en.t,{"Coups particuliers":"Special spots","Blinde contre blinde":"Blind vs blind","C-bet":"C-bet","C-bet raté":"Missed c-bet","Le BTN s'est couché (SB contre BB)":"BTN folded (SB vs BB)","Tu mises au flop après avoir ouvert":"You bet the flop after opening","Tu checkes au flop après avoir ouvert":"You check the flop after opening","Spots (tous)":"Spots (all)"})}
 if(window.I18N&&I18N.en){Object.assign(I18N.en.t,{"bonne décision préflop":"good preflop decision","écart avec la range":"off the range"})}
 if(window.I18N&&I18N.en){Object.assign(I18N.en.t,{"Voir la range de cette main ▾":"Show this hand's range ▾","Fermer la range ▴":"Hide the range ▴"})}
