@@ -873,6 +873,7 @@ body:not(.noanim) #sim .sm-banner.pop{animation:smPop .9s cubic-bezier(.2,.9,.3,
 /* heads-up : la mise du joueur d'en haut passe à côté de son nom, pour ne jamais toucher le pot ni le board */
 #sim .seat.L .bet.sm-cb{transform:translate(46px,12px)}#sim .seat.R .bet.sm-cb{transform:translate(-46px,12px)}#sim .seat.T .bet.sm-cb{transform:translateY(10px)}
 #sim .seat.hero .bet.sm-cb{position:absolute;bottom:100%;right:calc(50% + 14px);margin:0 0 10px;transform:none}
+#sim .center .pc.old,#sim .pill.old{animation:none!important}
 #sim .bet.sm-cb{display:inline-flex;align-items:flex-end;gap:4px;background:none;padding:0}#sim .bet.sm-cb .cstk{flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}#sim .bet.sm-cb span{line-height:1.1}
 #sim .sm-hu .seat.T .bet.in{position:absolute;left:100%;bottom:4px;margin:0 0 0 4px;transform:none;white-space:nowrap;font-size:.9em}
 #sim .sm-hu .seat.T .bet.sm-cb{transform:none;bottom:-6px}
@@ -2947,7 +2948,7 @@ function renderView(){
   const here=inFmt(fmt).filter(x=>vPos(x.cat,x.spot)===pos);
   if(fmt==='HU'){/* en heads-up, chaque situation est un spot */
     const sps=[...new Set(here.map(x=>x.spot))];one($('v-cat'),sps.map(x=>[x,spotLabel('HU',x).replace(/^BB\s+/,'')]),vs.spot,v=>{vs.cat='HU';vs.spot=v});$('v-spotw').hidden=true}
-  else{const cats=[...new Set(here.map(x=>x.cat))].flatMap(c=>c==='COS'&&pos!=='BB'?[c,'REG']:[c]);if(pos!=='BB'&&!cats.includes('REG'))cats.push('REG');
+  else{/* « Vs Reg » retiré pour l'instant (BTN et SB en 3-way) */const cats=[...new Set(here.map(x=>x.cat))];if(vs.cat==='REG'){vs.cat=cats[0];vs.spot=here.find(x=>x.cat===vs.cat).spot}
     one($('v-cat'),cats.map(c=>[c,c==='REG'?'Vs Reg':short(c)]),vs.cat,c=>{if(c==='REG'){vs.cat='REG';vs.pos=pos}else pick(fmt,pos,c)})}
   const isReg=vs.cat==='REG';document.querySelectorAll('#view .v-gto').forEach(x=>x.hidden=isReg);$('prof').hidden=!isReg;
   if(isReg){renderProf();return}
@@ -3438,7 +3439,7 @@ const RES=(()=>{
   function renderLeakTop(G,list){const box=$('l-top');box.hidden=!G.length;if(box.hidden)return;
     const ok=G.filter(x=>x[1].ok).length,p=Math.round(100*ok/G.length);const col=p>=85?'var(--good)':p>=70?'var(--warn)':'var(--bad)';
     const top=list.map((x,i)=>({...x,i})).filter(x=>x.gap>=8).slice(0,3);
-    box.innerHTML=`<div class="lt-score"><div class="lt-ring" style="--p:${p};--c:${col}"><b>${p} %</b></div><div><b>de tes décisions suivent la range</b><small>${ok} sur ${G.length} décisions · ${list.length} spot${list.length>1?'s':''} analysé${list.length>1?'s':''}</small></div></div>`+
+    box.innerHTML=`<div class="lt-score"><div class="lt-ring" style="--p:${p};--c:${col}"><b>${p} %</b></div><div><b>de tes décisions suivent la range</b><small>${ok} sur ${G.length} décisions · ${(n=>n+' spot'+(n>1?'s':'')+' analysé'+(n>1?'s':''))(new Set(G.map(x=>x[1].sk)).size)}</small></div></div>`+
       (top.length?`<div class="lt-h">Tes ${top.length>1?top.length+' plus grosses fuites':'principale fuite'}</div><div class="lt-leaks">${top.map(x=>{const lab=famLabel(x.worst.f,x.sk);const up=x.worst.y>x.worst.r;
         return `<div class="lt-leak ${x.gap<15?'mid':''}"><span class="n">${up?'+':'−'}${Math.round(x.gap)}</span><div class="t"><b>${SHORT(x.sk)}</b><span><b>${deDe(up?'Trop':'Pas assez',lab)}</b> · ${x.b.n} mains</span></div><button class="next" data-top="${x.i}">Rejouer</button></div>`}).join('')}</div>`
       :'<div class="lt-ok">Aucune grosse fuite : tes fréquences sont proches des ranges.</div>');
@@ -4607,7 +4608,7 @@ const REV=(()=>{let view={day:null,tid:null,id:null,step:0,unit:'bb'};
       const items=lvl==='y'?agg(k=>k.slice(0,4)):lvl==='m'?agg(k=>k.slice(0,7)).filter(x=>x.k.startsWith(view.year)):gs.filter(x=>x.k.startsWith(view.month));
       const itemLabel=x=>lvl==='y'?x.k:lvl==='m'?MLn(x.k):DL(x.k);
       const up=lvl==='y'?'':`<button class="chip" id="rev-up" style="margin-bottom:10px">← ${lvl==='m'?'Années':'Mois'}</button>`;
-      body.innerHTML=markBar+fBar()+up+(items.map(x=>row(x.k,itemLabel(x)+' · '+x.n+' mains',money(x.net))).join('')||noneF);
+      body.innerHTML=markBar+fBar()+up+(items.map(x=>row(x.k,itemLabel(x)+' · '+x.n+' main'+(x.n>1?'s':''),money(x.net))).join('')||noneF);
       bindMark();bindF();
       body.querySelectorAll('.rev-row').forEach(x=>x.onclick=()=>{if(lvl==='y'){view.year=x.dataset.k;view.month=null}else if(lvl==='m'){view.month=x.dataset.k}else{view.day=x.dataset.k}render()});
       const ru=$('rev-up');if(ru)ru.onclick=()=>{if(lvl==='m')view.year=null;else view.month=null;render()};
@@ -4620,7 +4621,7 @@ const REV=(()=>{let view={day:null,tid:null,id:null,step:0,unit:'bb'};
       body.querySelectorAll('[data-mrm]').forEach(b=>b.onclick=()=>{const a=MK(),i=a.indexOf(+b.dataset.mrm);if(i>=0)a.splice(i,1);saveTags();render()});return}
     if(!view.tid){const g={};HS().filter(h=>dk(h)===view.day).forEach(h=>{const k=String(h[1]||'?');(g[k]=g[k]||{tid:k,date:h[2],n:0,net:0});g[k].n++;g[k].net+=h[8]||0;if(h[2]<g[k].date)g[k].date=h[2]});
       const gs=Object.values(g).sort((a,c)=>c.date-a.date);
-      body.innerHTML='<button class="chip" id="rev-back">← Jours</button>'+fBar()+(gs.map(x=>row(x.tid,hm(x.date)+' · '+x.n+' mains',money(x.net))).join('')||noneF);
+      body.innerHTML='<button class="chip" id="rev-back">← Jours</button>'+fBar()+(gs.map(x=>row(x.tid,hm(x.date)+' · '+x.n+' main'+(x.n>1?'s':''),money(x.net))).join('')||noneF);
       $('rev-back').onclick=()=>{view.day=null;render()};bindF();
       body.querySelectorAll('.rev-row').forEach(x=>x.onclick=()=>{view.tid=x.dataset.k;render()});return}
     if(!view.id){const hs=HS().filter(h=>String(h[1]||'?')===view.tid).sort((a,c)=>a[2]-c[2]);
@@ -5033,7 +5034,7 @@ const SIM=(()=>{
   const pct=v=>v.toLocaleString(LOC,{maximumFractionDigits:1})+(EN?'%':' %');
   /* ---------- affichage ---------- */
   /* dernière mise affichée par siège : la pile ne s'anime que quand le montant change (sinon elle clignotait à chaque rafraîchissement) */
-  const LBET={};
+  const LBET={},LPILL={};let LBOARD={h:-1,n:0};
   function seatHtml(i,xy){const p=P(i),hero=!!p.hero,me=H&&H.turn===i&&!H.done&&!H.runout;
     const out=p.stack<=0&&(!H||H.inv[i]===0);const side=hero?'':(xy[0]<30?' L':xy[0]>70?' R':' T');
     const pos=H&&H.pos[i]||'';const showC=hero||H&&(H.shown||H.runout)&&!H.fold[i]&&H.hole[i].length&&H.hole[i][0]!=='??';
@@ -5041,7 +5042,9 @@ const SIM=(()=>{
     const avc=!H||out||!H.hole[i].length||H.fold[i]?'':`<span class="sm-avc${hero?' me':''}">${showC?realCards(H.hole[i].join('')):'<i class="sm-bk"></i><i class="sm-bk"></i>'}</span>`;
     const fresh=H&&H.bet[i]>0&&LBET[i]!==H.bet[i];if(H)LBET[i]=H.bet[i];
     const bet=H&&H.bet[i]>0?`<div class="bet in sm-cb${fresh?' fresh':''}">${chipStack(H.bet[i])}<span>${bbs(H.bet[i])}</span></div>`:'';
-    const ring=me&&hero&&H.deadline?' sm-myturn':'';const pill=me&&!hero?(G.online&&!p.bot?`<span class="pill sm-think" data-dl="${H.deadline}">${Math.max(0,Math.ceil((H.deadline-Date.now())/1000))} s</span>`:`<span class="pill sm-think">${tx('Réfléchit','Thinking')}<i>.</i><i>.</i><i>.</i></span>`):H&&H.lastLbl&&H.lastLbl.i===i?`<span class="pill ${/Couché/.test(H.lastLbl.l)?'fold':/Tapis/.test(H.lastLbl.l)?'allin':/Check/.test(H.lastLbl.l)?'chk':/Suit|Limp/.test(H.lastLbl.l)?'call':'open'}">${esc(LB(H.lastLbl.l))}</span>`:'';
+    const ring=me&&hero&&H.deadline?' sm-myturn':'';let pill=me&&!hero?(G.online&&!p.bot?`<span class="pill sm-think" data-dl="${H.deadline}">${Math.max(0,Math.ceil((H.deadline-Date.now())/1000))} s</span>`:`<span class="pill sm-think">${tx('Réfléchit','Thinking')}<i>.</i><i>.</i><i>.</i></span>`):H&&H.lastLbl&&H.lastLbl.i===i?`<span class="pill ${/Couché/.test(H.lastLbl.l)?'fold':/Tapis/.test(H.lastLbl.l)?'allin':/Check/.test(H.lastLbl.l)?'chk':/Suit|Limp/.test(H.lastLbl.l)?'call':'open'}">${esc(LB(H.lastLbl.l))}</span>`:'';
+    /* même étiquette qu'au dessin précédent : pas d'animation (sinon elle clignotait à chaque action) */
+    {const pk=pill.replace(/\d+ s/,'');if(pill&&LPILL[i]===pk)pill=pill.replace('class="pill ','class="pill old ');LPILL[i]=pk}
     const won=H&&H.done&&H.win&&H.win[i]>H.inv[i]?' sm-won':'';
     const made=H&&!out&&H.hole[i].length&&!H.fold[i]&&showC?`<div class="sm-made">${esc(handName(H.hole[i].concat(H.board)))}</div>`:'';
     const eqc=H&&H.liveEq&&H.liveEq[i]!=null?`<div class="sm-eq">${pct(H.liveEq[i])}</div>`:'';
@@ -5183,7 +5186,7 @@ const SIM=(()=>{
     /* CHECK / FOLD coché d'avance : check si c'est gratuit, sinon fold */
     if(G&&H&&G.pre===G.hand&&!H.done&&!H.runout&&H.turn===0&&view==='play'){G.pre=0;const g=legal(0),a=g.toCall>0?{t:'fold'}:{t:'check'};setTimeout(()=>{if(H&&H.turn===0&&!H.done)heroDo(a)},300)}}
   /* une table du multi-tables prévient la fenêtre principale : à toi de jouer ? fini ? */
-  function tellParent(){try{parent.postMessage({spinTable:TB.k,view,need:!!(G&&H&&view==='play'&&!H.done&&H.turn===0),dl:H&&H.deadline||0,mult:G?G.mult:0,stack:G&&H?Math.round(P(0).stack/H.bbv*10)/10:0,won:!!(G&&G.won),place:G&&G.place||0,gain:G&&G.gain||0,
+  function tellParent(){try{parent.postMessage({spinTable:TB.k,view,need:!!(G&&H&&view==='play'&&!H.done&&H.turn===0),dl:H&&H.deadline||0,bk:H&&H.bankAt||0,mult:G?G.mult:0,stack:G&&H?Math.round(P(0).stack/H.bbv*10)/10:0,won:!!(G&&G.won),place:G&&G.place||0,gain:G&&G.gain||0,
     hole:G&&H&&view==='play'&&H.hole&&H.hole[0]&&H.hole[0][0]!=='??'?H.hole[0]:null,fold:!!(H&&H.fold&&H.fold[0])},'*')}catch(e){}}
   function tableStart(){mode='ai';if(!resume())newSpin(TB.lv);else render()}
   function render1(){const box=$('sim-body');if(!box)return;if(!TB)mpConnect();$('sim').classList.remove('sm-playing');
@@ -5212,7 +5215,7 @@ const SIM=(()=>{
     const opp=[1,2].filter(i=>P(i).stack>0||H&&H.inv[i]>0);
     let h=`<div class="sm-play"><div class="sm-pl">`;h+=`<div class="sm-banner m${G.mult>=10?'big':G.mult}${G.hand===1&&!G.bannerSeen?' pop':''}"><span class="sm-x">×${G.mult}</span><span class="sm-prize">${eur(G.prize)}<small>${G.split?tx('à partager : 80 / 12 / 8 %','shared: 80 / 12 / 8%'):tx('pour le gagnant','for the winner')}</small></span></div>`;G.bannerSeen=G.hand>1;
     h+=`<div class="sm-top"><span class="sm-tag">${G.online?tx('Multijoueur','Multiplayer'):esc(G.L.n)} · ${eur(G.L.b)}</span><span class="sm-bl">${tx('Blindes','Blinds')} ${s}/${b} · ${left===1?tx('dernière main','last hand'):tx('encore '+left+' mains',left+' hands left')}</span><span class="sm-bank">${tx('Solde','Balance')} ${eur(bank.v)}</span><button class="ghost sm-quit" id="sm-quit">${G.quitArm?tx('Confirmer : abandonner','Confirm: give up'):tx('Abandonner','Give up')}</button></div>`;
-    h+=`<div class="room sm-room${opp.length===1?' sm-hu':''}"><div class="felt" id="sm-felt"><div class="center"><div class="sm-fx"><b>×${G.mult}</b> ${eur(G.prize)}</div><div class="sm-pot">Pot ${bbs(potNow())}</div><div class="hand sm-board">${H.board.length?realCards(H.board.join('')):''}</div></div>`;
+    h+=`<div class="room sm-room${opp.length===1?' sm-hu':''}"><div class="felt" id="sm-felt"><div class="center"><div class="sm-fx"><b>×${G.mult}</b> ${eur(G.prize)}</div><div class="sm-pot">Pot ${bbs(potNow())}</div><div class="hand sm-board">${(()=>{if(!H.board.length)return'';/* cartes déjà posées : plus d'animation de distribution */const k=G.hand+'|'+(G.tid||''),seen=LBOARD.h===k?LBOARD.n:0;LBOARD={h:k,n:H.board.length};let j=0;return realCards(H.board.join('')).replace(/class="pc /g,m=>j++<seen?'class="pc old ':m)})()}</div></div>`;
     /* à deux (heads-up), l'adversaire est en face, en haut au centre */
     h+=(opp.length===1?seatHtml(opp[0],[50,5]):seatHtml(1,[1,14])+seatHtml(2,[99,14]))+seatHtml(0,[50,99])+'</div></div></div><div class="sm-pr">';
     if(H.done&&H.eqs){h+=`<div class="sm-eqs"><p class="sm-eqt">${tx('Équité de chaque main','Equity of each hand')}${H.aiStreet!=null?tx(' · tapis au ',' · all-in on the ')+(EN?['preflop','flop','turn','river']:['préflop','flop','turn','river'])[H.aiStreet]:''}</p><div class="sm-eqg" style="--c:${H.eqs.length}">`;
@@ -5262,12 +5265,17 @@ const MT=(()=>{let box=null,tabs=[],act=0,auto=false,swT=0;try{auto=localStorage
   function close(quiet){if(!box)return;box.remove();box=null;tabs=[];document.documentElement.classList.remove('mt-on');if(!quiet)try{SIM._reload()}catch(e){}}
   function paint(){if(!box)return;const g=grid();box.classList.toggle('mt-grid',g);box.dataset.n=tabs.length;
     tabs.forEach((t,i)=>{t.f.classList.toggle('on',g||i===act);t.f.classList.toggle('need',!!(t.st&&t.st.need))});
-    const now=Date.now();box.querySelector('.mt-tabs').innerHTML=tabs.map((t,i)=>{const s=t.st,sec=s.need&&s.dl?Math.max(0,Math.ceil((s.dl-now)/1000)):0;
-      const sub=s.view==='end'?(s.won?(EN()?'Won':'Gagné')+(s.gain?' +'+(+s.gain).toLocaleString(EN()?'en':'fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €':''):(EN()?'Out':'Éliminé')):s.need?(sec?sec+' s':(EN()?'Your turn':'À toi')):s.mult?('×'+s.mult+' · '+(+s.stack).toLocaleString(EN()?'en':'fr-FR')+' BB'):'…';
+    const now=Date.now(),TB=box.querySelector('.mt-tabs'),html=tabs.map((t,i)=>{const s=t.st,inB=s.bk&&now<s.bk,sec=s.need&&s.dl?Math.max(0,Math.ceil(((inB?s.bk:s.dl)-now)/1000)):0;
+      /* même chrono que le rond autour de ton nom : le temps de base, puis la réserve */const rsv=inB?' +'+Math.round((s.dl-s.bk)/1000)+' s':'';
+      const sub=s.view==='end'?(s.won?(EN()?'Won':'Gagné')+(s.gain?' +'+(+s.gain).toLocaleString(EN()?'en':'fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €':''):(EN()?'Out':'Éliminé')):s.need?(sec?sec+' s'+rsv:(EN()?'Your turn':'À toi')):s.mult?('×'+s.mult+' · '+(+s.stack).toLocaleString(EN()?'en':'fr-FR')+' BB'):'…';
       /* tes deux cartes de la main en cours, en miniature dans l'onglet */
       const SY={s:'♠',h:'♥',d:'♦',c:'♣'},cd=c=>`<i class="mt-c ${c[1]}">${c[0]==='T'?'10':c[0]}<em>${SY[c[1]]||''}</em></i>`;
       const cards=s.hole&&s.view==='play'?`<span class="mt-cards${s.fold?' fold':''}">${s.hole.map(cd).join('')}</span>`:'';
       return `<button class="mt-tab${i===act&&!g?' on':''}${s.need?' need':''}${s.view==='end'?' end':''}" data-i="${i}"><span class="mt-tl"><b><span class="mt-long">${EN()?'Table ':'Table '}</span><span class="mt-short">T</span>${t.k}</b><small>${sub}</small></span>${cards}</button>`}).join('');
+    /* mise à jour sur place : on ne recrée pas les boutons chaque seconde (sinon le contour rouge qui pulse repartait de zéro et clignotait) */
+    const tmp=document.createElement('div');tmp.innerHTML=html;const nw=[...tmp.children],old=[...TB.children];
+    if(old.length!==nw.length)TB.innerHTML=html;
+    else nw.forEach((n,i)=>{const o=old[i];if(o.className!==n.className)o.className=n.className;if(o.innerHTML!==n.innerHTML)o.innerHTML=n.innerHTML;if(o.dataset.i!==n.dataset.i)o.dataset.i=n.dataset.i});
     box.querySelectorAll('.mt-tab').forEach(b=>b.onclick=()=>{manT=Date.now();goTo(+b.dataset.i,false)})}
   let manT=0;
   /* changement de table bien visible : la nouvelle table glisse depuis le côté, un grand badge « TABLE 2 » s'affiche,
@@ -5808,16 +5816,17 @@ const TOUR_STEPS={
   {sel:'#felt',t:'Le jeu complet',x:"C'est la table : la situation de la main, les positions, le pot et les cartes. Lis-la avant de répondre."},
   {sel:['.ans','#q-hand'],t:'Les réponses',x:"Choisis l'action à jouer. La réponse s'affiche en vert si elle est juste, en rouge sinon, avec la bonne réponse en dessous."},
   {sel:'#q-rng',t:'Le tableau de ranges',x:"Chaque case est une main de départ. La diagonale, ce sont les paires. Au-dessus de la diagonale, ce sont les mains suitées (même couleur). En dessous, ce sont les mains non suitées (couleurs différentes)."},
-  {sel:'#next',t:'Main suivante',x:"Quand tu as lu, clique ici pour passer à la main suivante. Le bouton reste doré, même après ta réponse."}],
+  {sel:['#next','#answers'],t:'Main suivante',x:"Après ta réponse, un bouton doré « Main suivante » apparaît ici : touche-le quand tu as lu la correction pour passer à la main suivante."}],
  view:[
-  {sel:()=>TOUR_FLABEL(0),t:'Catégorie',x:"Choisis la famille de situations : 3-way, heads-up, ou une autre catégorie. Ça change la liste des spots juste en dessous."},
-  {sel:()=>TOUR_FLABEL(1),t:'Spot',x:"Choisis la situation précise à étudier, par exemple « BTN ouvre » ou « BB contre un open ». Chaque spot a sa propre range."},
-  {sel:()=>TOUR_FLABEL(2),t:'Profondeur',x:"Choisis le nombre de big blinds du stack : 5, 10, 15 ou 25. La range change avec la profondeur : plus le stack est court, plus on joue large."},
+  {sel:()=>TOUR_FL('Format'),t:'Format',x:"Choisis 3-way (à trois joueurs) ou Heads-up (à deux)."},
+  {sel:()=>TOUR_FL('Position'),t:'Position',x:"Ta place à table : BTN, SB ou BB. En heads-up : BTN (SB) ou BB."},
+  {sel:()=>TOUR_FL('Situation'),t:'Situation',x:"Ce qui s'est passé avant toi : personne n'a joué (Open), quelqu'un a ouvert, a limpé ou a fait tapis. Quand il y a plusieurs cas, « Contre » précise contre qui tu joues."},
+  {sel:()=>TOUR_FL('Profondeur'),t:'Profondeur',x:"Ton tapis en big blinds, de 5 à 25 BB. La range change avec la profondeur."},
   {sel:['#view table','#view .grid','#view'],t:'Le tableau de ranges',x:"Chaque case est une main de départ. La diagonale, ce sont les paires. Au-dessus de la diagonale, ce sont les mains suitées. En dessous, ce sont les mains non suitées."},
   {sel:['#view .legend','#view'],t:'La légende',x:"Chaque couleur est une action. Touche une action de la légende pour lire ce qu'elle veut dire. Une case à deux couleurs veut dire que l'action est mixte."}],
  err:[
   {sel:['#e-sum','#err'],t:"Ton bilan d'erreurs",x:"Le grand chiffre, ce sont les erreurs à revoir aujourd'hui. En dessous : celles encore en cours de révision et celles déjà acquises."},
-  {sel:'#e-go',t:"Réviser les erreurs du jour",x:"Ce bouton lance une série avec tes erreurs à revoir aujourd'hui, 40 mains au maximum."},
+  {sel:['#e-go','#e-sum','#err'],t:"Réviser les erreurs du jour",x:"Quand des erreurs sont à revoir aujourd'hui, un bouton apparaît ici : il lance une série avec ces erreurs, 40 mains au maximum."},
   {sel:'#e-all',t:"Tout réviser maintenant",x:"Ce bouton lance une révision de toutes tes erreurs, sans attendre leur jour de retour."},
   {sel:'#e-listcard',t:"Mains à retravailler",x:"Chaque ligne est une erreur : la main, la situation, où elle a été vue, le jour où elle revient et son étape. Réussie 3 fois de suite, elle est acquise."},
   {sel:['#e-listcard .esrc-leg','#e-listcard'],t:"D'où vient l'erreur",x:"Chaque erreur a la couleur de l'endroit où tu l'as faite : vert pour S'entraîner, orange pour la Simulation, violet pour les Screenshots, noir pour le CEV (tes historiques Winamax)."},
@@ -5857,6 +5866,7 @@ const TOUR_STEPS={
   {sel:'#r-trends .tr-spot .lk-cat',t:'Jouées en trop, foldées à tort',x:"Jouées en trop : tu as joué des mains que la range couche. Foldées à tort : tu as couché des mains que la range joue. Mauvaise action : tu as joué, mais pas la bonne action."}],
  rev:[
   {sel:['#rev .imp','#rev-body','#rev'],t:'Replay des mains',x:"Ici tu revois les mains de tes tournois importés. Tu les rejoues une par une, action par action."},
+  {sel:'#rev .rv-f',t:'Les filtres',x:"Touche Filtres pour trier tes mains étape par étape : ta décision, la situation et ses positions, les coups après le flop, puis la profondeur. Valide chaque étape avec ✓, la flèche revient en arrière."},
   {sel:'#rev-body .rev-row',t:'Tes tournois',x:"Chaque ligne s'ouvre : l'année, le mois, le jour, le tournoi, puis ses mains. Le chiffre à droite est le résultat."},
   {pre:()=>{for(let k=0;k<6&&!$('rev-prev');k++){const r=document.querySelector('#rev-body .rev-row');if(!r)break;r.click()}},sel:'#rev-body .room',t:'La table',x:"Le tutoriel a ouvert une de tes mains. Tu vois les places, les tapis et le pot. Les cartes retournées sont celles des adversaires."},
   {sel:()=>$('rev-prev')&&$('rev-prev').parentElement,t:'Avancer dans la main',x:"Précédent et Suivant font avancer la main action par action. Main précédente et Main suivante changent de main dans le tournoi."},
@@ -5887,7 +5897,7 @@ if(window.I18N&&I18N.en){Object.assign(I18N.en.t,{"Voir la main ▶":"Show the h
 if(window.I18N&&I18N.en){Object.assign(I18N.en.t,{"Coaching":"Personal","personnalisé":"coaching"})}
 if(window.I18N&&I18N.en){Object.assign(I18N.en.t,{"Décision préflop":"Preflop decision","Erreurs":"Mistakes","Sans erreur":"No mistake"})}
 if(window.I18N&&I18N.en){Object.assign(I18N.en.t,{"Donk bet":"Donk bet","Tu mises au flop avant le relanceur":"You bet the flop before the raiser"})}
-if(window.I18N&&I18N.en){Object.assign(I18N.en.t,{"Toutes les situations":"All situations","Relancer, et payer si on relance ou fait tapis":"Raise, and call a re-raise or a shove","Relancer, et se coucher si on relance":"Raise, and fold to a re-raise","Relancer, payer une relance, se coucher sur tapis":"Raise, call a re-raise, fold to a shove","Compléter la blinde, puis tapis si on relance":"Complete the blind, then shove if raised","Compléter la blinde, et payer si on relance ou fait tapis":"Complete the blind, and call a raise or a shove","Compléter la blinde, payer une relance, se coucher sur tapis":"Complete the blind, call a raise, fold to a shove","Compléter la blinde, et se coucher si on relance":"Complete the blind, and fold to a raise","Relancer petit (main forte)":"Raise small (strong hand)","Relancer petit (main forte), payer le tapis":"Raise small (strong hand), call the shove","Relancer petit, se coucher si on relance":"Raise small, fold to a re-raise","Relancer d'un tiers de ton tapis":"Raise a third of your stack","Positions ›":"Positions ›","toutes positions":"all positions","Toutes décisions":"All decisions","Toutes situations":"All situations","Tous les coups":"All spots","Toutes profondeurs":"All depths","Iso petit (pour la valeur), payer le tapis":"Small iso (for value), call the shove","Open shove":"Open shove","Tapis d'entrée":"Open shove","Tu fais tapis en premier":"You shove first","Delay c-bet":"Delayed c-bet","Flop checké, tu mises au turn après avoir ouvert":"Flop checked, you bet the turn after opening","Probe bet":"Probe bet","Probe raté":"Missed probe","Flop checké, tu mises au turn":"Flop checked, you bet the turn","Flop checké, tu checkes au turn":"Flop checked, you check the turn"})}
+if(window.I18N&&I18N.en){Object.assign(I18N.en.t,{"Pré-flop":"Pre-flop","Format":"Format","Choisis 3-way (à trois joueurs) ou Heads-up (à deux).":"Choose 3-way (three players) or Heads-up (two players).","Position":"Position","Ta place à table : BTN, SB ou BB. En heads-up : BTN (SB) ou BB.":"Your seat: BTN, SB or BB. Heads-up: BTN (SB) or BB.","Ce qui s'est passé avant toi : personne n'a joué (Open), quelqu'un a ouvert, a limpé ou a fait tapis. Quand il y a plusieurs cas, « Contre » précise contre qui tu joues.":"What happened before you: nobody played (Open), someone opened, limped or shoved. When there are several cases, “Against” says who you face.","Profondeur":"Depth","Ton tapis en big blinds, de 5 à 25 BB. La range change avec la profondeur.":"Your stack in big blinds, from 5 to 25 BB. The range changes with depth.","Les filtres":"Filters","Touche Filtres pour trier tes mains étape par étape : ta décision, la situation et ses positions, les coups après le flop, puis la profondeur. Valide chaque étape avec ✓, la flèche revient en arrière.":"Tap Filters to sort your hands step by step: your decision, the situation and its positions, post-flop spots, then depth. Confirm each step with ✓; the arrow goes back.","Après ta réponse, un bouton doré « Main suivante » apparaît ici : touche-le quand tu as lu la correction pour passer à la main suivante.":"After you answer, a gold “Next hand” button appears here: tap it once you have read the correction.","Quand des erreurs sont à revoir aujourd'hui, un bouton apparaît ici : il lance une série avec ces erreurs, 40 mains au maximum.":"When mistakes are due today, a button appears here: it starts a set with them, 40 hands at most.","SB (3 joueurs)":"SB (3 players)","BB (3 joueurs)":"BB (3 players)","Toutes les situations":"All situations","Relancer, et payer si on relance ou fait tapis":"Raise, and call a re-raise or a shove","Relancer, et se coucher si on relance":"Raise, and fold to a re-raise","Relancer, payer une relance, se coucher sur tapis":"Raise, call a re-raise, fold to a shove","Compléter la blinde, puis tapis si on relance":"Complete the blind, then shove if raised","Compléter la blinde, et payer si on relance ou fait tapis":"Complete the blind, and call a raise or a shove","Compléter la blinde, payer une relance, se coucher sur tapis":"Complete the blind, call a raise, fold to a shove","Compléter la blinde, et se coucher si on relance":"Complete the blind, and fold to a raise","Relancer petit (main forte)":"Raise small (strong hand)","Relancer petit (main forte), payer le tapis":"Raise small (strong hand), call the shove","Relancer petit, se coucher si on relance":"Raise small, fold to a re-raise","Relancer d'un tiers de ton tapis":"Raise a third of your stack","Positions ›":"Positions ›","toutes positions":"all positions","Toutes décisions":"All decisions","Toutes situations":"All situations","Tous les coups":"All spots","Toutes profondeurs":"All depths","Iso petit (pour la valeur), payer le tapis":"Small iso (for value), call the shove","Open shove":"Open shove","Tapis d'entrée":"Open shove","Tu fais tapis en premier":"You shove first","Delay c-bet":"Delayed c-bet","Flop checké, tu mises au turn après avoir ouvert":"Flop checked, you bet the turn after opening","Probe bet":"Probe bet","Probe raté":"Missed probe","Flop checké, tu mises au turn":"Flop checked, you bet the turn","Flop checké, tu checkes au turn":"Flop checked, you check the turn"})}
 if(window.I18N&&I18N.en){Object.assign(I18N.en.t,{"Coups particuliers":"Special spots","Blinde contre blinde":"Blind vs blind","C-bet":"C-bet","C-bet raté":"Missed c-bet","Le BTN s'est couché (SB contre BB)":"BTN folded (SB vs BB)","Tu mises au flop après avoir ouvert":"You bet the flop after opening","Tu checkes au flop après avoir ouvert":"You check the flop after opening","Spots (tous)":"Spots (all)"})}
 if(window.I18N&&I18N.en){Object.assign(I18N.en.t,{"bonne décision préflop":"good preflop decision","écart avec la range":"off the range"})}
 if(window.I18N&&I18N.en){Object.assign(I18N.en.t,{"Voir la range de cette main ▾":"Show this hand's range ▾","Fermer la range ▴":"Hide the range ▴"})}
@@ -5900,9 +5910,12 @@ I18N.en.r.unshift(
  [/^✓ Marqué à (.+)$/,'✓ Marked at $1'],[/^Couleur de (.+) :$/,'Colour for $1:'],[/^Mains marquées \((\d+)\)$/,'Marked hands ($1)'],
  [/^(.+) · (\d+) mains?$/,(m,a,n)=>`${T_(a)} · ${n} hand${n>1?'s':''}`],
  [/^(\d\d:\d\d) → main de (\d\d:\d\d) · tournoi (.+)$/,'$1 → hand at $2 · tournament $3'],[/^(\d\d:\d\d) → aucune main proche$/,'$1 → no hand nearby'],
+ [/^(\d+) nouvelles? mains? et (\d+) résumés? de tournoi importés\. ✓ Enregistré\.$/,(m,a,b)=>`${a} new hand${a>1?'s':''} and ${b} tournament summar${b>1?'ies':'y'} imported. ✓ Saved.`],
+ [/^(\d+) nouvelles? mains? et (\d+) résumés? de tournoi importés\. Enregistrement… garde l’appli ouverte quelques secondes\.$/,(m,a,b)=>`${a} new hand${a>1?'s':''} and ${b} tournament summar${b>1?'ies':'y'} imported. Saving… keep the app open a few seconds.`],
  [/^(\d+) nouvelles? mains? et (\d+) résumés? de tournoi importés\.$/,(m,a,b)=>`${a} new hand${a>1?'s':''} and ${b} tournament summar${b>1?'ies':'y'} imported.`],
  [/^(\d+) mains? choisies?$/,(m,a)=>`${a} hand${a>1?'s':''} chosen`],[/^(\d+) mains?$/,(m,a)=>`${a} hand${a>1?'s':''}`]);
 }
+function TOUR_FL(t){return [...document.querySelectorAll('#view .flabel')].filter(l=>l.textContent.trim()===t&&l.getClientRects().length).map(l=>l.parentElement)[0]||null}
 function TOUR_FLABEL(k){const l=document.querySelectorAll('#view .flabel')[k];return l?l.parentElement:null}
 /* parcours : menu, puis chaque écran dans l'ordre */
 const TOUR_FULL=[{tab:null,key:'menu'}].concat(Object.keys(TOUR_TABS).map(t=>({tab:t,key:t})));
@@ -5914,7 +5927,9 @@ function tourSection(t){const e=t&&document.getElementById(t);return e&&e.getCli
 function startTour(seq,mark){if(TUR)return;TUR={L:tourBuild(seq),i:0,cur:null,mark:mark||[]};$('tour').hidden=false;tourGo(0)}
 function tourEnd(){if(!TUR)return;const keys={};TUR.mark.forEach(k=>keys[k]=true);tourSeenSave(keys);$('tour').hidden=true;TUR=null}
 function tourGo(i){if(!TUR)return;
-  while(i<TUR.L.length){const s=TUR.L[i];if(s.tab&&s.tab!==TUR.cur){TUR.cur=s.tab;tab(s.tab);setTimeout(()=>tourGo(i),120);return}if(s.pre){try{s.pre()}catch(_){}}if(tourTarget(s.sel)||(s.first&&tourSection(s.tab)))break;i++}
+  while(i<TUR.L.length){const s=TUR.L[i];if(s.tab&&s.tab!==TUR.cur){TUR.cur=s.tab;tab(s.tab);setTimeout(()=>tourGo(i),120);return}if(s.pre){try{s.pre()}catch(_){}}if(tourTarget(s.sel)||(s.first&&tourSection(s.tab)))break;
+    /* une étape qui prépare l'écran (ex. ouvrir une main du Replay) : on lui laisse le temps de charger */
+    if(s.pre&&(s._w|0)<6){s._w=(s._w|0)+1;setTimeout(()=>tourGo(i),350);return}i++}
   if(i>=TUR.L.length)return tourEnd();
   TUR.i=i;const s=TUR.L[i];const e=tourTarget(s.sel)||tourSection(s.tab);
   e.scrollIntoView({block:'center',behavior:'auto'});
@@ -5938,7 +5953,9 @@ $('tour-p').onclick=()=>{if(!TUR)return;let j=TUR.i-1;while(j>0&&!(tourTarget(TU
 $('tour-skip').onclick=()=>tourEnd();
 const tourRe=()=>{if(TUR){const s=TUR.L[TUR.i];const e=tourTarget(s.sel)||tourSection(s.tab);if(e)tourPlace(e,s,TUR.i)}};window.addEventListener('resize',tourRe);document.addEventListener('scroll',tourRe,{passive:true,capture:true});
 /* premier démarrage : menu puis S'entraîner, une seule fois, après la présentation */
-function tourFirstStart(){if(TUR||!st.introSeen||(st.tourSeen&&st.tourSeen.train))return;if(!$('intro').hidden||!$('set-bg').hidden||($('lic')&&!$('lic').hidden))return;startTour([{tab:null,key:'menu'},{tab:'train',key:'train'}],['train','menu'])}
+/* pas d'accès tant que la pub n'est pas regardée (ou écran d'abonnement ouvert) : le tutoriel attend, il démarre juste après la pub */
+function tourNoAccess(){try{return ($('pay')&&!$('pay').hidden)||(window.PST_PAY&&PST_PAY.canDeal&&!PST_PAY.canDeal())}catch(_){return false}}
+function tourFirstStart(){if(TUR||!st.introSeen||(st.tourSeen&&st.tourSeen.train)||tourNoAccess())return;if(!$('intro').hidden||!$('set-bg').hidden||($('lic')&&!$('lic').hidden))return;startTour([{tab:null,key:'menu'},{tab:'train',key:'train'}],['train','menu'])}
 setInterval(tourFirstStart,700);
 /* chaque écran : son tutoriel la première fois qu'on l'ouvre */
 /* refonte : le jeton de l'onglet choisi tourne sur lui-même */
@@ -5952,7 +5969,7 @@ document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest
 {const _dsTab=tab;tab=function(w){const was=document.querySelector('#fan [aria-selected="true"]');_dsTab.apply(this,arguments);const b=$('tab-'+w);
   if(b&&b!==was&&animOn()){const c=b.querySelector('.tchip');if(c){c.classList.remove('ds-spin');void c.offsetWidth;c.classList.add('ds-spin');setTimeout(()=>c.classList.remove('ds-spin'),600)}}}}
 const _tourTab=tab;
-tab=function(w){_tourTab(w);if(!TUR&&TOUR_TABS[w]&&!(st.tourSeen&&st.tourSeen[w])&&!($('intro')&&!$('intro').hidden)&&!($('lic')&&!$('lic').hidden)&&!(st.tourSeen&&!st.tourSeen.train)){setTimeout(()=>{if(!TUR&&!(st.tourSeen&&st.tourSeen[w]))startTour([{tab:w,key:w}],[w])},450)}};
+tab=function(w){_tourTab(w);if(!TUR&&TOUR_TABS[w]&&!tourNoAccess()&&!(st.tourSeen&&st.tourSeen[w])&&!($('intro')&&!$('intro').hidden)&&!($('lic')&&!$('lic').hidden)&&!(st.tourSeen&&!st.tourSeen.train)){setTimeout(()=>{if(!TUR&&!(st.tourSeen&&st.tourSeen[w]))startTour([{tab:w,key:w}],[w])},450)}};
 /* réglages : Tutoriel relance toute l'explication */
 $('tuto-again').onclick=()=>{openSettings(false);startTour(TOUR_FULL,Object.keys(TOUR_TABS).concat(['menu']))};
 
