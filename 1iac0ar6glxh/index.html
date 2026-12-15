@@ -1051,6 +1051,8 @@ body:not(.noanim) #sim .sm-banner.pop{animation:smPop .9s cubic-bezier(.2,.9,.3,
     background:radial-gradient(circle,#111 60%,transparent 62%),conic-gradient(var(--rc) calc(var(--p)*1turn),#333 0);font-size:.9rem}
   #sim .seat.has-c .sm-rg b small{display:none}
 }
+/* portrait : les sièges du haut restent dans l'écran (nom et tapis entiers, même sur un petit téléphone) */
+@media (orientation:portrait){#sim .sm-pl .seat.L{left:max(1%,40px)!important}#sim .sm-pl .seat.R{left:min(99%,calc(100% - 40px))!important}}
 /* paysage téléphone : table plus grande (les mises passent par-dessus), ton siège posé sur le bas du tapis */
 @media (orientation:landscape) and (max-height:560px){
   #sim .sm-pl>.sm-room{padding:34px calc(min(300px,34%) + 2px) 30px 14px!important}
@@ -1071,6 +1073,10 @@ body:not(.noanim) #sim .sm-banner.pop{animation:smPop .9s cubic-bezier(.2,.9,.3,
   #sim .sm-pl>.sm-top{font-size:.64rem;gap:0 8px;max-width:190px;justify-self:end;padding:2px 2px 4px 10px;line-height:1.3}
   #sim .sm-pl>.sm-top .sm-bl{order:3;width:100%;text-align:right}
   #sim .sm-pr .sm-ctl{height:min(184px,calc(100% - 64px))}
+  /* sans boutons de mise (seulement FOLD / CALL ALL-IN) : pas de panneau sombre vide sur la table */
+  #sim .sm-pr .sm-ctl.np,#sim .sm-pr .sm-ctl.sm-idle{background:none;padding:0}
+  /* infos en haut à droite : sans fond, pour ne pas cacher le rail ni la mise de l'adversaire de droite */
+  #sim .sm-pl>.sm-top{background:none;text-shadow:0 1px 3px #000,0 0 6px #000}
 }
 /* téléphone : symboles des cartes beaucoup plus gros, pour bien les lire */
 @media (orientation:portrait) and (max-width:700px),(orientation:landscape) and (max-height:560px){
@@ -3667,8 +3673,8 @@ const SHOTS=(()=>{
       let y0=-1,y1=-1;for(let y=0;y<sh;y++){let n=0;for(let x=x0;x<=x1;x++)if(ok(x,y))n++;if(n>(x1-x0+1)*.6){if(y0<0)y0=y;y1=y}}
       if(y0<0)return null;const w=x1-x0+1,hh=y1-y0+1,r=hh/w;if(r<1.75||r>2.3)return null;
       /* le milieu de la table Unibet est sombre (bleu nuit) ; celui de Winamax est clair */
-      let dk=0,n=0;for(let y=Math.round(y0+w*.62);y<Math.round(y0+w*1.05);y+=2)for(let x=Math.round(x0+w*.2);x<Math.round(x0+w*.8);x+=2){const i=(y*sw+x)*4;n++;if(Math.max(d[i],d[i+1],d[i+2])<80)dk++}
-      if(!n||dk/n<.7)return null;
+      let dk=0,n=0,sg=0,sb=0;for(let y=Math.round(y0+w*.62);y<Math.round(y0+w*1.05);y+=2)for(let x=Math.round(x0+w*.2);x<Math.round(x0+w*.8);x+=2){const i=(y*sw+x)*4;n++;sg+=d[i+1];sb+=d[i+2];if(Math.max(d[i],d[i+1],d[i+2])<80)dk++}
+      if(!n||dk/n<.7||sg>sb*1.15)return null;   // bleu nuit (un tapis vert sombre, c'est un autre site)
       return img._ub={x0:x0/k,y0:y0/k,w:w/k,h:hh/k}}catch(e){return null}}
   /* format de la capture : téléphone (écran allongé, rapport ≥ 1,9) ou tablette, en paysage ou en portrait */
   const kindOf=img=>{if(uInfo(img))return'ub';const[W,H]=srcSize(img);const port=H>W*1.15,r=port?H/W:W/H;return port?(r>=1.9?'pp':'tp'):(r>=1.9?'pl':'tl')};
@@ -3786,9 +3792,48 @@ function uRanks(){if(uRankT)return uRankT;uRankT=[];
     x.fillStyle='#cf4330';x.fillRect(0,0,78,150);x.fillStyle='#fff';x.font='700 80px '+fam;x.textBaseline='top';x.fillText(r,8,6);
     uRankT.push({label:r+'s',g:featZ(c,{x:0,y:0,w:78,h:150}).g,syn:true,room:'u'})}}
   return uRankT}
+/* cartes classiques (fond blanc, valeur noire ou de couleur) : valeurs dessinées dans plusieurs polices, complétées par tes corrections */
+let cRankT=null;
+const C_FAMS=['Roboto,Arial,sans-serif','"Open Sans","Segoe UI",sans-serif','Helvetica,Arial,sans-serif','Georgia,"Times New Roman",serif','"Barlow Condensed","Arial Narrow",sans-serif','Verdana,sans-serif','"DejaVu Sans","Trebuchet MS",sans-serif','"Segoe UI",Tahoma,sans-serif'];
+function cRanks(){if(cRankT)return cRankT;cRankT=[];
+  const c=document.createElement('canvas');c.width=90;c.height=150;const x=c.getContext('2d');
+  for(const r of RANKS)for(const fam of C_FAMS)for(const wgt of['700','400']){
+    x.fillStyle='#fff';x.fillRect(0,0,90,150);x.fillStyle='#111';x.font=wgt+' 76px '+fam;x.textBaseline='top';x.fillText(r==='T'?'10':r,6,8);
+    cRankT.push({label:r+'s',g:featZ(c,{x:0,y:0,w:90,h:150}).g,syn:true,room:'c'})}
+  return cRankT}
+/* forme du symbole (♠ ou ♣ en noir, ♥ ou ♦ en rouge) : grille de remplissage comparée à des symboles dessinés */
+/* forme du symbole (♠ ou ♣ en noir, ♥ ou ♦ en rouge) : largeur de chaque ligne du haut du symbole, comparée à des symboles dessinés.
+   Pique et carreau finissent en pointe en haut ; trèfle et cœur sont arrondis (le cœur a deux bosses). Le bas (la queue) ne compte pas. */
+const SP=14;
+function shapeProf(inkAt,x0,y0,w,h){const W=[];let mx=1;
+  for(let k=0;k<SP;k++){const yy=y0+Math.min(h-1,Math.floor((k+.5)*h*.62/SP));let a=-1,b=-1;for(let x=x0;x<x0+w;x++)if(inkAt(x,yy)){if(a<0)a=x;b=x}W.push(a<0?0:b-a+1)}
+  for(let y=y0;y<y0+h;y++){let a=-1,b=-1;for(let x=x0;x<x0+w;x++)if(inkAt(x,y)){if(a<0)a=x;b=x}if(a>=0)mx=Math.max(mx,b-a+1)}
+  return W.map(v=>v/mx)}
+let suitT=null;
+function suitTpls(){if(suitT)return suitT;suitT=[];const c=document.createElement('canvas');c.width=c.height=120;const x=c.getContext('2d',{willReadFrequently:true});
+  const P=['M50 4C38 22 8 38 8 60c0 14 11 24 24 24 7 0 12-3 15-7-1 7-4 13-10 19h26c-6-6-9-12-10-19 3 4 8 7 15 7 13 0 24-10 24-24C92 38 62 22 50 4z',
+    'M50 94C30 76 6 60 6 34 6 18 18 8 31 8c9 0 16 5 19 12 3-7 10-12 19-12 13 0 25 10 25 26 0 26-24 42-44 60z','M50 3L88 50 50 97 12 50z',null];
+  const grab=(s,sz)=>{const d=x.getImageData(0,0,120,120).data,at=(a,b)=>d[(b*120+a)*4]<128;let x0=120,y0=120,x1=-1,y1=-1;
+    for(let b=0;b<120;b++)for(let a=0;a<120;a++)if(at(a,b)){if(a<x0)x0=a;if(a>x1)x1=a;if(b<y0)y0=b;if(b>y1)y1=b}
+    if(x1<=x0+4||y1<=y0+4)return;
+    /* aussi en petit, comme sur une capture (le symbole y fait 15 à 30 points) */
+    for(const S of[0,18,26]){if(!S){suitT.push({s,p:shapeProf(at,x0,y0,x1-x0+1,y1-y0+1)});continue}
+      const k=S/(y1-y0+1),sw=Math.max(3,Math.round((x1-x0+1)*k)),c2=document.createElement('canvas');c2.width=sw;c2.height=S;const x2=c2.getContext('2d',{willReadFrequently:true});
+      x2.fillStyle='#fff';x2.fillRect(0,0,sw,S);x2.drawImage(c,x0,y0,x1-x0+1,y1-y0+1,0,0,sw,S);const e=x2.getImageData(0,0,sw,S).data;
+      suitT.push({s,p:shapeProf((a,b)=>e[(b*sw+a)*4]<140,0,0,sw,S)})}};
+  'shdc'.split('').forEach((s,k)=>{x.fillStyle='#fff';x.fillRect(0,0,120,120);x.fillStyle='#000';x.save();x.translate(10,10);
+    if(P[k])x.fill(new Path2D(P[k]));else{[[50,27],[27,56],[73,56]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,21,0,7);x.fill()});x.fill(new Path2D('M44 58h12c0 16 4 27 13 36H31c9-9 13-20 13-36z'))}
+    x.restore();grab(s);
+    for(const fam of['Arial','"DejaVu Sans"','"Segoe UI Symbol"','"Noto Sans Symbols2"','serif','sans-serif']){x.fillStyle='#fff';x.fillRect(0,0,120,120);x.fillStyle='#000';x.font='90px '+fam;x.textBaseline='middle';
+      x.fillText({s:'\u2660',h:'\u2665',d:'\u2666',c:'\u2663'}[s],12,62);grab(s)}});
+  return suitT}
+function suitShape(inkAt,x0,y0,w,h,pair,strong){const p=shapeProf(inkAt,x0,y0,w,h);const sc={};
+  for(const t of suitTpls()){if(!pair.includes(t.s))continue;let d=0;for(let i=0;i<p.length;i++)d+=Math.abs(p[i]-t.p[i]);if(sc[t.s]===undefined||d<sc[t.s])sc[t.s]=d}
+  const best=pair[0]in sc&&(!(pair[1]in sc)||sc[pair[0]]<=sc[pair[1]])?pair[0]:pair[1];
+  if(strong){const o=best===pair[0]?pair[1]:pair[0];if(!(sc[best]*2.5<=sc[o]&&sc[o]-sc[best]>=1))return null}return best}
 function recognize(f){
   const su=suitOf(f.col);
-  const room=f.room||'w',T=room==='u'?tpls.filter(t=>t.room==='u').concat(uRanks()):tpls.filter(t=>t.room!=='u');
+  const room=f.room||'w',T=room==='u'?tpls.filter(t=>t.room==='u').concat(uRanks()):room==='c'?tpls.filter(t=>t.room==='c').concat(cRanks()):tpls.filter(t=>t.room!=='u'&&t.room!=='c');
   if(!T.length)return{label:null,suit:su.s,conf:0};
   const best={},bestSyn={};
   for(const t of T){const r=t.label[0],d=corrDist(f.g,t.g),B=t.syn?bestSyn:best;if(B[r]===undefined||d<B[r])B[r]=d}
@@ -3800,7 +3845,7 @@ function recognize(f){
   if(arr.length&&arr[0][1]<=.22&&(arr[1]?arr[1][1]:.5)-arr[0][1]>=.18)return{label:arr[0][0]+su.s,conf:Math.min(.55,su.conf)};
   // sinon, on compare aux valeurs dessinées pour celles jamais vues en vrai
   const syn=Object.entries(bestSyn).filter(([r])=>best[r]===undefined).sort((a,b)=>a[1]-b[1]);
-  if(room==='u'&&syn.length&&syn[0][1]<=.12&&(syn[1]?syn[1][1]:.5)-syn[0][1]>=.05)return{label:syn[0][0]+su.s,conf:Math.min(.7,su.conf)};
+  if((room==='u'||room==='c')&&syn.length&&syn[0][1]<=.12&&(syn[1]?syn[1][1]:.5)-syn[0][1]>=.05)return{label:syn[0][0]+su.s,conf:Math.min(.7,su.conf)};
   if(syn.length&&syn[0][1]<=.25&&syn[0][1]<(arr.length?arr[0][1]:1))return{label:syn[0][0]+su.s,conf:Math.min(.5,su.conf),syn:true};
   /* police un peu différente de celle déjà apprise (nouvelle table) : la valeur dessinée la plus proche, nettement devant, à vérifier */
   const sa=Object.entries(bestSyn).sort((a,b)=>a[1]-b[1]);
@@ -3832,10 +3877,10 @@ function glyphsIn(ink,cw,r0,r1){
       const x0=a+Math.floor(gx*w/GW),x1=Math.max(x0+1,a+Math.floor((gx+1)*w/GW));
       for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){s+=ink[y*cw+x];c++}v[gy*GW+gx]=s/c}
     let m=0;for(const q of v)m+=q;m/=v.length;let sd=0;for(let i=0;i<v.length;i++){v[i]-=m;sd+=v[i]*v[i]}sd=Math.sqrt(sd/v.length)||1;
-    out.push({v:v.map(q=>Math.round(q/sd*100)/100),top,bot,ar:+(w/h).toFixed(3)})}
+    out.push({v:v.map(q=>Math.round(q/sd*100)/100),top,bot,ar:+(w/h).toFixed(3),x0:a,x1:b})}
   // hauteur et position mesurées par rapport aux chiffres pleins de la ligne (la virgule descend plus bas)
   const capH=Math.max(...out.map(g=>g.bot-g.top+1)),capTop=Math.min(...out.map(g=>g.top));
-  return out.map(({top,bot,...g})=>({...g,hr:+((bot-top+1)/capH).toFixed(3),ym:+(((top+bot)/2-capTop)/capH).toFixed(3)}));
+  return out.map(({top,bot,x0,x1,...g})=>({...g,x0,x1,hr:+((bot-top+1)/capH).toFixed(3),ym:+(((top+bot)/2-capTop)/capH).toFixed(3)}));
 }
 /* Découpe la zone en lignes de texte jaune, puis chaque ligne en caractères */
 function segment(src,zb,col){return segmentPx(src,toPx(src,zb),col)}
@@ -3844,7 +3889,7 @@ function segmentPx(src,z,col){col=col||'y';
   oc.width=cw;oc.height=CH;ox.imageSmoothingQuality='high';ox.drawImage(src,z.x,z.y,z.w,z.h,0,0,cw,CH);
   const d=ox.getImageData(0,0,cw,CH).data;const ink=new Uint8Array(cw*CH);
   for(let i=0;i<cw*CH;i++){const R=d[i*4],G=d[i*4+1],B=d[i*4+2];
-    ink[i]=(col==='g'?G>160&&G-R>35&&G-B>35:col==='w'?Math.min(R,G,B)>185:col==='Y'?R>200&&G>160&&B<165&&R-B>75&&G-B>45:R>200&&G>165&&B<110&&R-B>120)?1:0}
+    ink[i]=(Array.isArray(col)?Math.abs(R-col[0])+Math.abs(G-col[1])+Math.abs(B-col[2])<70:col==='T'?(R*3+G*6+B)/10>135:col==='D'?(R*3+G*6+B)/10>88:col==='g'?G>160&&G-R>35&&G-B>35:col==='G'?Math.min(R,G,B)>=112&&Math.max(R,G,B)<=165&&Math.max(R,G,B)-Math.min(R,G,B)<16:col==='w'?Math.min(R,G,B)>185:col==='Y'?R>200&&G>160&&B<165&&R-B>75&&G-B>45:R>200&&G>165&&B<110&&R-B>120)?1:0}
   const rows=[];for(let y=0;y<CH;y++){let n=0;for(let x=0;x<cw;x++)n+=ink[y*cw+x];rows.push(n)}
   const bands=[];let st=-1,gap=0;
   for(let y=0;y<=CH;y++){const on=y<CH&&rows[y]>0;
@@ -3871,12 +3916,29 @@ function readStack(src,z){const ub=kindOf(src)==='ub';
   return{value:null,bands,state:'inconnu'};
 }
 /* lecture d'une ligne trouvée sur l'image (sans gabarit) : tapis « 12 BB », mise « 2 BB » */
+/* chiffres d'autres sites : dessinés dans plusieurs polices (essayés si les chiffres appris sur Winamax ne lisent rien) */
+let gGl=null;
+function gGlyphs(){if(gGl)return gGl;gGl=[];const chars='0123456789,.B'.split('');
+  for(const fam of['Roboto,Arial,sans-serif','"Open Sans","Segoe UI",sans-serif','Verdana,sans-serif','"IBM Plex Mono","DejaVu Sans Mono",monospace','"Courier New",monospace','"Barlow Condensed","Arial Narrow",sans-serif','Georgia,serif'])for(const wg of['700','500']){
+    const c=document.createElement('canvas');c.width=1100;c.height=CH;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,1100,CH);
+    x.fillStyle='#fff';x.font=wg+' 54px '+fam;x.textBaseline='middle';x.fillText(chars.join('  '),6,CH/2);
+    const d=x.getImageData(0,0,1100,CH).data,ink=new Uint8Array(1100*CH);for(let i=0;i<1100*CH;i++)ink[i]=d[i*4]>140?1:0;
+    let r0=CH,r1=0;for(let y=0;y<CH;y++)for(let k=0;k<1100;k++)if(ink[y*1100+k]){if(y<r0)r0=y;if(y>r1)r1=y;break}
+    const gs=glyphsIn(ink,1100,r0,r1+1);if(gs.length===chars.length)gs.forEach((g,i)=>gGl.push({ch:chars[i],...g,syn:true}))}
+  return gGl}
+const numTxt=t=>t.replace(/(\d)[?.](\d)/,'$1,$2');
+/* une icône (jeton) collée devant le nombre : séparée par un écart nettement plus grand que entre les chiffres, on l'enlève */
+function dropIcon(gs){if(gs.length<3)return gs;const o=gs.slice(1).map(g=>g.hr);   // une icône (jeton) devant le nombre : plus haute que tous les caractères, on l'enlève
+  if(!(gs[0].hr>=.99&&Math.max(...o)<.8))return gs;
+  /* hauteur et position des caractères recalculées sans l'icône */
+  const r=gs.slice(1),cap=Math.max(...r.map(g=>g.hr)),t0=Math.min(...r.map(g=>g.ym-g.hr/2));
+  return r.map(g=>({...g,hr:+(g.hr/cap).toFixed(3),ym:+((g.ym-t0)/cap).toFixed(3)}))}
 function readStackPx(src,z,col){const bands=segmentPx(src,z,col);
-  for(const gs of bands){const txt=readLine(gs).replace(/(\d)\?(\d)/,'$1,$2');const m=txt.match(/^([0-9][0-9,]*)BB$/);
+  for(const set of['g'])for(const g0 of bands){const gs=dropIcon(g0);const txt=numTxt(readLine(gs,set&&glyphs.concat(gGlyphs())));const m=txt.match(/^([0-9][0-9,]*)BB$/);
     if(m){const v=parseFloat(m[1].replace(',','.'));if(!isNaN(v)&&v>0)return{value:v,bands,state:'lu',txt}}}
   return{value:null,bands,state:bands.length?'inconnu':'vide'}}
-function readBetPx(src,z){const bands=segmentPx(src,z,'Y');
-  for(const gs of bands){let t=readLine(gs).replace(/(\d)\?(\d)/,'$1,$2');const m=t.match(/^([0-9]+(?:,[0-9])?)(?:BB)?$/);
+function readBetPx(src,z,col){const bands=segmentPx(src,z,col||'Y');
+  for(const set of['g'])for(const g0 of bands){const gs=dropIcon(g0);let t=numTxt(readLine(gs,set&&glyphs.concat(gGlyphs())));const m=t.match(/^([0-9]+(?:,[0-9])?)BB$/);   // « 2 BB » : sans « BB », ce n'est pas une mise (un nom mal lu, un chiffre isolé…)
     if(m){const v=parseFloat(m[1].replace(',','.'));if(v>0)return v}}
   return null}
 function learnGlyphs(bands,value){
@@ -3906,83 +3968,190 @@ function learnGlyphs(bands,value){
     try{
       const[W,H]=srcSize(img);const s=720/Math.min(W,H),w=Math.round(W*s),h=Math.round(H*s),N=w*h;
       AUC.width=w;AUC.height=h;AUX.drawImage(img,0,0,w,h);const d=AUX.getImageData(0,0,w,h).data;
-      const cl=new Uint8Array(N),wm=new Uint8Array(N),ym=new Uint8Array(N),dm=new Uint8Array(N),lum=new Uint8Array(N);
+      const cl=new Uint8Array(N),wm=new Uint8Array(N),ym=new Uint8Array(N),dm=new Uint8Array(N),lum=new Uint8Array(N),gm=new Uint8Array(N),rm=new Uint8Array(N),lt=new Uint8Array(N);
       for(let i=0;i<N;i++){const R=d[i*4],G=d[i*4+1],B=d[i*4+2],M=Math.max(R,G,B),m=Math.min(R,G,B);lum[i]=(R*3+G*6+B)/10;
         cl[i]=m>190?9:(M<60&&M-m<20)?1:(R>110&&R-G>70&&R-B>70)?2:(B>110&&B-R>70&&B-G>30)?3:(G>100&&G-R>40&&G-B>40)?4:0;
-        wm[i]=m>185?1:0;ym[i]=R>200&&G>160&&B<165&&R-B>75&&G-B>45?1:0;dm[i]=M<125?(M<35?2:1):0}
+        wm[i]=m>185?1:0;ym[i]=R>200&&G>160&&B<165&&R-B>75&&G-B>45?1:0;dm[i]=M<125?(M<35?2:1):0;
+        gm[i]=m>=118&&M<=158&&M-m<14?1:0;rm[i]=R>200&&G<130&&B<130&&R-G>100?1:0;
+        lt[i]=lum[i]>135?1:lum[i]>88?2:0}
       const toSrc=(x,y,ww,hh)=>({x:x/s,y:y/s,w:ww/s,h:hh/s});
       /* 1. cartes : valeur blanche au-dessus du symbole blanc, sur la même couleur de carte */
-      const W9=compsOf(cl.map(v=>v===9?1:0),w,h,c=>c.h>=8&&c.h<=60&&c.w<=60);
+      const isW0=(x,y)=>cl[y*w+x]===9;
+      const W9=compsOf(cl.map(v=>v===9?1:0),w,h,c=>c.h>=8&&c.h<=100&&c.w<=100);
       const ringK=c=>{const cnt=[0,0,0,0,0];let tot=0;const X0=Math.max(0,c.x-5),X1=Math.min(w-1,c.x+c.w+4),Y0=Math.max(0,c.y-5),Y1=Math.min(h-1,c.y+c.h+4);
         for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const v=cl[y*w+x];if(v===9)continue;tot++;if(v>=1&&v<=4)cnt[v]++}
         let k=1;for(let j=2;j<=4;j++)if(cnt[j]>cnt[k])k=j;return tot&&cnt[k]/tot>=.6?k:0};
       const G=W9.comps.filter(c=>c&&c.h>=10&&c.w>=2).map(c=>({...c,k:ringK(c)})).filter(c=>c.k).sort((a,b)=>a.x-b.x);
       const M=[];for(const g of G){const p=M.find(p=>p.k===g.k&&p.h>=18&&Math.abs(p.y-g.y)<=3&&Math.abs(p.h-g.h)<=3&&g.x-(p.x+p.w)<=.35*g.h&&g.x>p.x);
         if(p){const x1=Math.max(p.x+p.w,g.x+g.w);p.w=x1-p.x;p.ten=true}else M.push({...g})}
-      const cards=[];for(const r of M){if(r.h<20||r.h>43)continue;
-        const su=M.find(q=>q!==r&&q.k===r.k&&q.y-(r.y+r.h)>=-2&&q.y-(r.y+r.h)<=.6*r.h&&q.h/r.h>=.8&&q.h/r.h<=1.45&&q.w/q.h>=.75&&q.w/q.h<=1.4&&Math.abs(q.x-r.x)<.8*r.h);
-        if(su)cards.push({r,su,k:r.k})}
-      /* tes deux cartes : les deux cartes qui se chevauchent, le plus bas sur l'écran (le tableau est plus espacé) */
-      let pair=null;for(const a of cards)for(const b of cards){if(a===b)continue;const dx=b.r.x-a.r.x;
-        if(dx>=.9*a.r.h&&dx<=3*a.r.h&&Math.abs(a.r.y-b.r.y)<.4*a.r.h&&(!pair||a.r.y>pair[0].r.y))pair=[a,b]}
-      if(!pair)return null;
-      const cz=pair.map(c=>{const r=c.r;return toSrc(r.x-.25*r.h,r.y-.1*r.h,r.w+.5*r.h,r.h*1.25/.55)});
+      /* symbole sous la valeur : d'abord collé dessous (Winamax), sinon plus bas ou plus petit (autres styles : symbole en bas de la carte, gros chiffres) */
+      const suitUnder=(L,r,loose)=>{let best=null,bd=1e9;for(const q of L){if(q===r||q.k!==r.k)continue;const gap=q.y-(r.y+r.h),dx=q.x+q.w/2-(r.x+r.w/2),ar=q.w/q.h,hr=q.h/r.h;
+          if(!loose?(gap>=-2&&gap<=.6*r.h&&hr>=.8&&hr<=1.45&&ar>=.75&&ar<=1.4&&Math.abs(q.x-r.x)<.8*r.h):(gap>=-2&&gap<=1.9*r.h&&hr>=.25&&hr<=1.6&&ar>=.6&&ar<=1.5&&Math.abs(dx)<1.3*r.h)){
+            const dd=Math.hypot(dx,gap);if(dd<bd){bd=dd;best=q}}}return best};
+      const pairOf=(cards,lim)=>{let pr=null;for(const a of cards)for(const b of cards){if(a===b)continue;const dx=b.r.x-a.r.x;
+        if(dx>=.9*a.r.h&&dx<=(lim||3.2)*a.r.h&&Math.abs(a.r.y-b.r.y)<.4*a.r.h&&(!pr||a.r.y>pr[0].r.y+.4*a.r.h||Math.abs(a.r.y-pr[0].r.y)<=.4*a.r.h&&dx<pr[1].r.x-pr[0].r.x))pr=[a,b]}return pr};
+      const cardsOf=(L,loose,h0,h1)=>{const out=[];for(const r of L){if(r.h<h0||r.h>h1||loose&&r.y+r.h>.88*h)continue;/* tout en bas : boutons d'action, pas des cartes */const su=suitUnder(L,r,loose);if(su)out.push({r,su,k:r.k})}return out};
+      /* tes deux cartes : les deux cartes côte à côte, le plus bas sur l'écran (le tableau est plus espacé) */
+      let pair=pairOf(cardsOf(M,false,20,43)),classic=false;
+      if(!pair){pair=pairOf(cardsOf(M,true,14,100),5);classic=!!pair}   // autre style de cartes à fond coloré : valeurs lues comme les cartes classiques
+      /* jeu 2 couleurs à fond coloré : ♦ sur fond rouge, ♣ sur fond noir. Sur Winamax (4 couleurs), la forme ne change la couleur que si elle est nette */
+      if(pair)for(const c of pair)if(c.k===1||c.k===2){const su=c.su,alt=suitShape(isW0,su.x,su.y,su.w,su.h,c.k===1?['s','c']:['h','d'],!classic);if(alt)c.k=({s:1,h:2,d:3,c:4})[alt]}
+      /* cartes classiques (fond blanc, valeur et symbole en noir, rouge, bleu ou vert) : même recherche, couleurs inversées.
+         Le symbole donne la couleur : bleu ♦, vert ♣ ; en noir ou en rouge on regarde sa forme (♠/♣, ♥/♦), pour les jeux 2 couleurs. */
+      if(!pair){const ik=new Uint8Array(N);
+        for(let i=0;i<N;i++){const R=d[i*4],Gg=d[i*4+1],B=d[i*4+2],Mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B);
+          ik[i]=Mx<110&&Mx-mn<45?1:(R>130&&R-Gg>60&&R-B>50)?2:(B>110&&B-R>45&&B-Gg>5)?3:(Gg>90&&Gg-R>35&&Gg-B>15)?4:0}
+        const CC=[];for(let k=1;k<=4;k++){for(const c of compsOf(ik.map(v=>v===k?1:0),w,h,c=>c.h>=8&&c.h<=100&&c.w<=100).comps){if(!c||c.h<8||c.w<2)continue;
+          let wt=0,tot=0;const X0=Math.max(0,c.x-4),X1=Math.min(w-1,c.x+c.w+3),Y0=Math.max(0,c.y-4),Y1=Math.min(h-1,c.y+c.h+3);
+          for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){if(x>=c.x&&x<c.x+c.w&&y>=c.y&&y<c.y+c.h)continue;tot++;if(cl[y*w+x]===9)wt++}
+          if(tot&&wt/tot>=.55)CC.push({...c,k})}}
+        CC.sort((a,b)=>a.x-b.x);
+        const M2=[];for(const g of CC){const p=M2.find(p=>p.k===g.k&&p.h>=14&&Math.abs(p.y-g.y)<=3&&Math.abs(p.h-g.h)<=3&&g.x-(p.x+p.w)<=.35*g.h&&g.x>p.x);
+          if(p){p.w=Math.max(p.x+p.w,g.x+g.w)-p.x;p.ten=true}else M2.push({...g})}
+        const cc=cardsOf(M2,true,14,100);
+        for(const c of cc)if(c.k===1||c.k===2){const r=c.r,su=c.su,at=(x,y)=>ik[y*w+x]===r.k;c.k=({s:1,h:2,d:3,c:4})[suitShape(at,su.x,su.y,su.w,su.h,r.k===1?['s','c']:['h','d'])]}
+        pair=pairOf(cc,5);
+        classic=!!pair}
+      /* cartes pas trouvées : on lit quand même le bouton, les joueurs et les tapis (les cartes se liront avec les zones connues) */
+      const mg=classic?.17:.25;   /* carte blanche : marge plus serrée (le tapis à côté du bord de la carte gênerait la lecture de la valeur) */
+      const cz=pair&&pair.map(c=>{const r=c.r;return toSrc(r.x-mg*r.h,r.y-.1*r.h,r.w+2*mg*r.h,r.h*1.25/.55)});
       /* un « 0 » tout seul (le « 1 » du 10 caché par la bulle du temps ou l'autre carte) : ovale fermé, creux au milieu, symétrique ; aucune autre valeur n'a cette forme */
       const isW=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&cl[y*w+x]===9;
-      const zero=pair.map(c=>{const g=c.r;if(g.ten)return true;   // deux chiffres côte à côte : seul le 10 en a deux
+      const zero=pair&&pair.map(c=>{const g=c.r;if(g.ten)return true;if(classic)return false;   // deux chiffres côte à côte : seul le 10 en a deux
         if(g.w/g.h<.38||g.w/g.h>.62)return false;   // le 0 est étroit (la Dame, plus large, n'entre pas)
         const cx=Math.round(g.x+g.w/2),cy=Math.round(g.y+g.h/2);if(isW(cx,cy)||isW(cx,Math.round(g.y+g.h*.35))||isW(cx,Math.round(g.y+g.h*.65)))return false;
         let same=0,tot=0;for(let y=g.y;y<g.y+g.h;y++)for(let x=g.x;x<g.x+g.w;x++){const a=isW(x,y),b=isW(g.x+g.w-1-(x-g.x),y),c2=isW(x,g.y+g.h-1-(y-g.y));if(a||b||c2){tot++;if(a===b&&a===c2)same++}}
         const ring=[[.5,.06],[.5,.94],[.08,.5],[.92,.5]].every(([fx,fy])=>{for(let k=-1;k<=1;k++)if(isW(Math.round(g.x+fx*(g.w-1))+k,Math.round(g.y+fy*(g.h-1)))||isW(Math.round(g.x+fx*(g.w-1)),Math.round(g.y+fy*(g.h-1))+k))return true;return false});
         return ring&&tot>0&&same/tot>=.6});
-      const top=Math.min(pair[0].r.y,pair[1].r.y),ch=pair[0].r.h,ccx=(pair[0].r.x+pair[1].r.x+pair[1].r.w)/2;
+      const top=pair?Math.min(pair[0].r.y,pair[1].r.y):0,ccx=pair?(pair[0].r.x+pair[1].r.x+pair[1].r.w)/2:w/2;let ch=pair?pair[0].r.h:0;
       /* 2. joueurs : ligne « 12 BB » en blanc, avec le nom au-dessus et les statistiques dessous */
       const WT=compsOf(wm,w,h,c=>c.h>=8&&c.h<=30&&c.w<=3*c.h);
       const lines=linesOf(WT.comps.filter(Boolean));
       const ink=(x0,y0,x1,y1)=>{let n=0;x0=Math.max(0,Math.round(x0));x1=Math.min(w-3,Math.round(x1));y0=Math.max(0,Math.round(y0));y1=Math.min(h-1,Math.round(y1));
         for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(Math.abs(lum[y*w+x]-lum[y*w+x+2])>55)n++;return n};
-      const pls=[];for(const L of lines){if(L.n<3||L.ch<10)continue;
+      const pls=[],cand=[];for(const L of lines){if(L.n<3||L.ch<10)continue;
         const z=toSrc(L.x-.3*L.ch,L.y-.25*L.ch,L.w+.6*L.ch,L.h+.6*L.ch);const r=readStackPx(img,z,'w');if(r.value===null)continue;
         const nm=lines.find(A=>A!==L&&A.y+A.h<=L.y+2&&L.y-(A.y+A.h)<.9*L.ch&&A.x<L.x+L.w&&A.x+A.w>L.x);
         if(!nm)continue;
         if(ink(L.x-L.ch,L.y+L.h+.2*L.ch,L.x+L.w+L.ch,L.y+L.h+1.5*L.ch)<L.ch)continue;
+        if(readStackPx(img,toSrc(nm.x-.3*nm.ch,nm.y-.25*nm.ch,nm.w+.6*nm.ch,nm.h+.6*nm.ch),'w').value!==null)continue;   // au-dessus, un tapis : c'est une mise
         pls.push({...r,cx:L.x+L.w/2,cy:L.y+L.h/2,L,z,top:nm.y})}
+      const LT0=linesOf(compsOf(lt.map(v=>v===1?1:0),w,h,c=>c.h>=7&&c.h<=30&&c.w<=3*c.h).comps.filter(Boolean)).filter(L=>L.ch>=9);
+      /* joueur couché : Winamax grise son encadré (nom et « 12 BB » en gris) ; il est bien là, il a foldé */
+      const GL=linesOf(compsOf(gm,w,h,c=>c.h>=8&&c.h<=30&&c.w<=3*c.h).comps.filter(Boolean));
+      for(const L of GL){if(L.n<3||L.ch<10)continue;
+        const z=toSrc(L.x-.3*L.ch,L.y-.25*L.ch,L.w+.6*L.ch,L.h+.6*L.ch);const r=readStackPx(img,z,'G');if(r.value===null)continue;
+        const above=A=>A!==L&&A.y+A.h<=L.y+2&&L.y-(A.y+A.h)<.9*L.ch&&A.x<L.x+L.w&&A.x+A.w>L.x;const nm=GL.find(above)||lines.find(above);if(!nm)continue;   // nom gris, ou « FOLD » en blanc
+        const cx=L.x+L.w/2,cy=L.y+L.h/2;if(pls.some(p=>Math.hypot(p.cx-cx,p.cy-cy)<3*L.ch))continue;
+        pls.push({...r,cx,cy,L,z,top:nm.y,grey:true})}
+      /* joueur à tapis : « ALL-IN » en rouge à la place de son tapis, sous son nom (sa mise jaune dit combien) */
+      for(const L of linesOf(compsOf(rm,w,h,c=>c.h>=8&&c.h<=30&&c.w<=3*c.h).comps.filter(Boolean))){if(L.n<4||L.ch<10||L.w<2.5*L.ch)continue;
+        const ab=A=>A.y+A.h<=L.y+2&&L.y-(A.y+A.h)<1.25*L.ch&&A.x<L.x+L.w&&A.x+A.w>L.x;const nm=lines.find(ab)||LT0.find(ab);if(!nm)continue;   // nom blanc (Winamax) ou d'une autre couleur claire
+        const cx=L.x+L.w/2,cy=L.y+L.h/2;if(pls.some(p=>Math.hypot(p.cx-cx,p.cy-cy)<3*L.ch))continue;
+        pls.push({value:null,bands:[],state:'lu',cx,cy,L,top:nm.y,allin:true})}
+      /* autres sites : le tapis est écrit dans n'importe quelle couleur claire (doré, gris clair…) dans un encadré sombre,
+         sous le nom du joueur. Une mise, elle, est posée sur le tapis de jeu, sans nom au-dessus. Pas de tapis lisible
+         sous le nom (« All-in », « Tapis »…) : le joueur est là, à tapis ; sa mise dit combien. */
+      const dark=(L,th)=>{th=th||50;let n=0,t=0;const X0=Math.max(0,Math.round(L.x-.6*L.ch)),X1=Math.min(w-1,Math.round(L.x+L.w+.6*L.ch)),Y0=Math.max(0,Math.round(L.y-.35*L.ch)),Y1=Math.min(h-1,Math.round(L.y+L.h+.35*L.ch));
+        for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){if(x>=L.x&&x<L.x+L.w&&y>=L.y&&y<L.y+L.h)continue;t++;if(lum[y*w+x]<th)n++}return t&&n/t>.55};
+      const LD=linesOf(compsOf(lt.map(v=>v?1:0),w,h,c=>c.h>=7&&c.h<=30&&c.w<=3*c.h).comps.filter(Boolean)).filter(L=>L.ch>=8&&L.n>=2);
+      const LT=LT0;
+      /* une ligne avec un texte juste dessous, dans le même bloc, c'est un bouton (« 1 BB / CALL », « 4 BB / x4 ») */
+      const under=L=>LT.some(B=>B!==L&&B.n>=2&&B.ch>=.56*L.ch&&B.y>=L.y+L.h-2&&B.y-(L.y+L.h)<.9*L.ch&&B.x<L.x+L.w&&B.x+B.w>L.x);
+      for(const L of LT){if(L.n<2)continue;const cx=L.x+L.w/2,cy=L.y+L.h/2;if(cy>.88*h)continue;   // tout en bas : les boutons d'action
+        if(pls.some(p=>Math.hypot(p.cx-cx,p.cy-cy)<2.5*L.ch))continue;
+        const ab=A=>A!==L&&A.y+A.h<=L.y+2&&L.y-(A.y+A.h)<1.25*L.ch&&A.x<L.x+L.w&&A.x+A.w>L.x&&A.n>=2;const nm=LT.find(ab)||LD.find(ab);   // nom clair, ou gris plus sombre
+        let yl=0;for(let y=L.y;y<L.y+L.h;y++)for(let x=L.x;x<L.x+L.w;x++)if(ym[y*w+x])yl++;
+        if(!nm||!(dark(L)||!yl&&dark(L,80))||under(L))continue;
+        if(readStackPx(img,toSrc(nm.x-.3*nm.ch,nm.y-.25*nm.ch,nm.w+.6*nm.ch,nm.h+.6*nm.ch),'T').value!==null)continue;   // au-dessus, un tapis (« 23 BB ») : c'est sa mise, pas un autre joueur   // encadré sombre ; plus clair si le joueur est estompé (couché), mais alors pas en jaune « mise »
+        const z=toSrc(L.x-.3*L.ch,L.y-.25*L.ch,L.w+.6*L.ch,L.h+.6*L.ch);const r=readStackPx(img,z,'T');
+        if(r.value!==null)pls.push({...r,cx,cy,L,z,top:nm.y,gen:true});
+        else if(L.n>=4&&L.w<7*L.ch&&!pls.some(p=>Math.abs(p.cx-cx)<2*L.ch&&p.cy<cy&&cy-p.cy<2.5*L.ch))cand.push({value:null,bands:[],state:'lu',cx,cy,L,top:nm.y,allin:true,gen:true})}
+      /* joueur couché sur d'autres sites : son encadré est estompé (texte plus sombre), toujours dans un encadré sombre */
+      for(const L of LD){const cx=L.x+L.w/2,cy=L.y+L.h/2;if(cy>.88*h||pls.some(p=>Math.hypot(p.cx-cx,p.cy-cy)<2.5*L.ch))continue;
+        if(LT.some(A=>A.n>=2&&A.x+A.w/2>L.x&&A.x+A.w/2<L.x+L.w&&Math.abs(A.y+A.h/2-cy)<.5*L.ch))continue;   // un texte en clair dedans : pas estompé (mise, tapis déjà vus)
+        const nm=LD.find(A=>A!==L&&A.y+A.h<=L.y+2&&L.y-(A.y+A.h)<.9*L.ch&&A.x<L.x+L.w&&A.x+A.w>L.x);if(under(L))continue;   // le nom, très estompé, peut manquer, et l'encadré peut être transparent : « 24,5 BB » estompé suffit
+        const z=toSrc(L.x-.3*L.ch,L.y-.25*L.ch,L.w+.6*L.ch,L.h+.6*L.ch);let r=readStackPx(img,z,'D');
+        if(r.value===null){/* sur un fond clair (le rail) : on garde la couleur du texte lui-même */
+          let sr=0,sg=0,sb=0,k=0;for(let y=L.y;y<L.y+L.h;y++)for(let x=L.x;x<L.x+L.w;x++){const i=y*w+x;if(lt[i]===2){sr+=d[i*4];sg+=d[i*4+1];sb+=d[i*4+2];k++}}
+          if(k)r=readStackPx(img,z,[sr/k,sg/k,sb/k])}
+        if(r.value!==null)pls.push({...r,cx,cy,L,z,top:nm?nm.y:L.y,gen:true,grey:true})}
+      /* mises posées sur la table (jaune, doré, ou blanc sur d'autres sites) : lues ici, rangées aux joueurs plus bas */
+      const over=L=>LT.some(A=>A!==L&&A.n>=2&&A.y+A.h<=L.y+2&&L.y-(A.y+A.h)<1.25*L.ch&&A.x<L.x+L.w&&A.x+A.w>L.x);
+      /* un mot juste à gauche sur la même ligne (« Pot : 2 BB », « Total : … ») : ce n'est pas une mise */
+      const lab=L=>LT.concat(LD).some(A=>A!==L&&A.w>1.8*L.ch&&A.n>=3&&Math.abs(A.ch-L.ch)<.3*L.ch&&Math.abs(A.y+A.h/2-(L.y+L.h/2))<.4*L.ch&&L.x-(A.x+A.w)>=-2&&L.x-(A.x+A.w)<1.6*L.ch);
+      const BL=[];const onBet=(L,col)=>{if(L.n<2||L.ch<9||lab(L)||col==='T'&&(over(L)||under(L)||L.y+L.h/2>.88*h))return;const bx=L.x+L.w/2,by=L.y+L.h/2;
+        if(pls.some(p=>p.L&&Math.abs(p.cx-bx)<.6*L.w+L.ch&&Math.abs(p.cy-by)<.8*L.ch))return;if(BL.some(b=>Math.hypot(b.bx-bx,b.by-by)<L.ch))return;
+        const z=toSrc(L.x-.3*L.ch,L.y-.25*L.ch,L.w+.6*L.ch,L.h+.6*L.ch);let v=readBetPx(img,z,col);
+        if(v===null){/* le nombre et « BB » parfois coupés en deux lignes (icône de jeton, grand espace) : on recolle les morceaux de la même ligne, à droite */
+          const pool=col==='Y'?YL:LT;let M={x:L.x,y:L.y,w:L.w,h:L.h,ch:L.ch};for(let k=0;k<4;k++){const nx=pool.find(A=>A!==L&&A.x>M.x+M.w-2&&A.x-(M.x+M.w)<1.6*M.ch&&Math.abs(A.y+A.h/2-(M.y+M.h/2))<.45*M.ch);if(!nx)break;
+            const x1=Math.max(M.x+M.w,nx.x+nx.w),y0=Math.min(M.y,nx.y),y1=Math.max(M.y+M.h,nx.y+nx.h);M={x:M.x,y:y0,w:x1-M.x,h:y1-y0,ch:Math.max(M.ch,nx.ch)}}
+          if(M.w>L.w)v=readBetPx(img,toSrc(M.x-.3*M.ch,M.y-.25*M.ch,M.w+.6*M.ch,M.h+.5*M.ch),col)}
+        if(v!==null)BL.push({v,z,bx,by,L})};
+      const YL=linesOf(compsOf(ym,w,h,c=>c.h>=8&&c.h<=34&&c.w<=3*c.h).comps.filter(Boolean)).filter(L=>L.n>=2&&L.ch>=9);YL.forEach(L=>onBet(L,'Y'));
+      if(!BL.length)LT.forEach(L=>onBet(L,'T'));   // pas de mise jaune ni dorée (les blindes en ont toujours une) : ce site écrit ses mises en blanc
+      /* un joueur sans tapis lisible (« All-in ») n'est gardé que si une mise est posée devant lui */
+      /* (une mise jaune mal lue, à moitié cachée par exemple, compte aussi : le joueur a bien misé) */
+      const BY=BL.map(b=>({bx:b.bx,by:b.by})).concat(YL.map(L=>({bx:L.x+L.w/2,by:L.y+L.h/2})));
+      for(const c of cand){const near=BY.find(b=>{if(b.used)return false;const dc=Math.hypot(b.bx-c.cx,b.by-c.cy);return dc<Math.max(12*c.L.ch,.2*w)&&pls.every(p=>Math.hypot(b.bx-p.cx,b.by-p.cy)>dc)&&cand.every(o=>o===c||Math.hypot(b.bx-o.cx,b.by-o.cy)>dc)});if(near){near.used=true;pls.push(c)}}
       /* toi : la ligne juste sous tes cartes */
-      let me=null;for(const p of pls)if(p.cy>top&&Math.abs(p.cx-ccx)<4*ch&&(!me||p.cy<me.cy))me=p;
-      if(!me)return{cz,suits:pair.map(c=>c.k),zero,players:null,s};
+      let me=null;if(pair){for(const p of pls)if(p.cy>top&&Math.abs(p.cx-ccx)<4*ch&&(!me||p.cy<me.cy))me=p;
+        /* autre site : ton encadré peut être à côté de tes cartes ; c'est le plus proche d'elles */
+        if(!me){const cyc=top+ch;let bd=8*ch;for(const p of pls){if(p.allin||p.cy<top-1.5*ch)continue;const dd=Math.hypot(p.cx-ccx,p.cy-cyc);if(dd<bd){bd=dd;me=p}}}}
+      else for(const p of pls)if(Math.abs(p.cx-w/2)<.2*w&&p.cy>.5*h&&(!me||p.cy>me.cy))me=p;   // sans les cartes : toi = la ligne « BB » la plus basse, au milieu
+      const suits=pair?pair.map(c=>c.k):null;
+      const low=pls.filter(p=>p.cy>.5*h).sort((a,b)=>b.cy-a.cy)[0];
+      if(low&&low.grey||me&&me.grey)return{cz,suits,zero,classic,players:null,heroFold:true,s};   // ton encadré (le plus bas) est gris : tu t'es déjà couché
+      if(!me)return pair?{cz,suits,zero,classic,players:null,s}:null;
+      if(!ch)ch=1.8*me.L.ch;
       const opp=pls.filter(p=>p!==me);
       const cx0=pls.reduce((a,p)=>a+p.cx,0)/pls.length,cy0=pls.reduce((a,p)=>a+p.cy,0)/pls.length;
       const ang=p=>{const a=Math.atan2(p.cy-cy0,p.cx-cx0)-Math.atan2(me.cy-cy0,me.cx-cx0);return(a+4*Math.PI)%(2*Math.PI)};
       opp.sort((a,b)=>ang(a)-ang(b));   // sens des aiguilles d'une montre à partir de toi
-      const seats=[me,opp[0]||null,opp[1]||null];
-      /* 3. mises en jaune « 2 BB », rangées au joueur le plus proche */
-      const YT=compsOf(ym,w,h,c=>c.h>=8&&c.h<=34&&c.w<=3*c.h);
+      /* les adversaires sont en haut, à gauche et à droite du centre de la table (toi, tu n'es pas forcément au milieu :
+         sur Winamax tu es en bas à gauche en portrait, en bas à droite en paysage). Un seul adversaire trouvé : il est rangé
+         du côté où il est ; on ne conclut pas au heads-up d'après sa place, seulement s'il n'y a vraiment personne d'autre. */
+      const cxT=w/2,side=p=>p.cx<cxT?1:2;let seats,layout=null;
+      if(opp.length>=2){seats=[me,opp[0],opp[1]];layout='3'}
+      else if(opp.length===1)seats=side(opp[0])===1?[me,opp[0],null]:[me,null,opp[0]];
+      else seats=[me,null,null];
+      /* 3. mises « 2 BB », rangées au joueur le plus proche */
       const bets=[null,null,null];
-      for(const L of linesOf(YT.comps.filter(Boolean))){if(L.n<2||L.ch<10)continue;
-        const z=toSrc(L.x-.3*L.ch,L.y-.25*L.ch,L.w+.6*L.ch,L.h+.6*L.ch);const v=readBetPx(img,z);if(v===null)continue;
-        const bx=L.x+L.w/2,by=L.y+L.h/2;let bi=-1,bd=.45*720;
+      for(const B of BL){const{bx,by,v,z}=B;let bi=-1,bd=.45*720;
         seats.forEach((p,i)=>{if(!p)return;const dd=Math.hypot(p.cx-bx,p.cy-by);if(dd<bd){bd=dd;bi=i}});
-        if(bi>=0&&bets[bi]===null)bets[bi]={value:v,z}}
+        if(bi>=0&&bets[bi]===null)bets[bi]={value:v,z};
+        else if(bi<0&&by<me.cy-2*ch&&seats.includes(null)){   // une mise loin des joueurs trouvés : il y a un autre joueur (son encadré n'a pas été lu), de ce côté
+          const k=bx<cxT?1:2,k2=seats[k]?3-k:k;if(!seats[k2]){seats[k2]={value:null,bands:[],cx:bx,cy:by,phantom:true};bets[k2]={value:v,z}}
+          if(seats[1]&&seats[2])layout='3'}}
+      seats.forEach((p,i)=>{if(p&&p.allin&&p.gen&&bets[i]&&bets[i].value<=1.05)p.allin=false});   // une blinde devant lui : pas un tapis (texte illisible, c'est tout)
       /* 4. bouton dealer : « D » foncé dans un disque clair */
       /* toute la table, du haut de l'écran (hors barre d'état) jusqu'à toi : le bouton peut être près d'un adversaire dont le tapis n'a pas été lu */
-      const sy0=.07*h,sy1=me.cy;
+      const sy0=.07*h,sy1=Math.max(me.cy,Math.min(.88*h,me.cy+5*ch));   // jusqu'un peu sous toi (le bouton peut être posé sur le rail sous ton encadré)
       /* deux passes : tout le foncé, puis le gris foncé seul (le « D » collé à une bulle noire, ex. « +14s » ou le chrono, s'en détache) */
       const dOk=c=>c.h>=7&&c.h<=28&&c.w>=.55*c.h&&c.w<=1.15*c.h&&c.y>sy0&&c.y+c.h<sy1;
       const DK={comps:[...compsOf(dm,w,h,dOk).comps,...compsOf(dm.map(v=>v===1?1:0),w,h,dOk).comps]};
-      let dl=null,dbest=0;for(const c of DK.comps){if(!c)continue;const fill=c.n/(c.w*c.h);if(fill<.35||fill>.8)continue;
+      const findD=(TH,TL,TD,SAT)=>{let dl=null,dbest=0;for(const c of DK.comps){if(!c)continue;const fill=c.n/(c.w*c.h);if(fill<.35||fill>.8)continue;
         if(c.h<.3*ch||c.h>1.2*ch||c.y<.07*h)continue;   // taille d'un bouton dealer à côté des cartes, hors barre d'état du téléphone
         /* le « D » a un trou clair au milieu (un rond plein ou un pictogramme n'en a pas) */
-        let hl=0,ht=0;for(let y=Math.round(c.y+c.h*.35);y<c.y+c.h*.65;y++)for(let x=Math.round(c.x+c.w*.35);x<c.x+c.w*.65;x++){ht++;const i=y*w+x;if(Math.min(d[i*4],d[i*4+1],d[i*4+2])>140)hl++}
+        let hl=0,ht=0;for(let y=Math.round(c.y+c.h*.35);y<c.y+c.h*.65;y++)for(let x=Math.round(c.x+c.w*.35);x<c.x+c.w*.65;x++){ht++;const i=y*w+x;if(TL<0?lum[i]>150:Math.min(d[i*4],d[i*4+1],d[i*4+2])>TH)hl++}
         if(!ht||hl/ht<.4)continue;
-        const dk=(x,y)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=w||y>=h)return false;const i=y*w+x;return Math.max(d[i*4],d[i*4+1],d[i*4+2])<125};
+        const dk=(x,y)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=w||y>=h)return false;const i=y*w+x;return Math.max(d[i*4],d[i*4+1],d[i*4+2])<TD};
         const stem=[.12,.25,.75,.88].every(fy=>dk(c.x+c.w*.1,c.y+c.h*fy)||dk(c.x+c.w*.18,c.y+c.h*fy));
         if(!stem)continue;
         let sm=0,st2=0;for(let y=c.y;y<c.y+c.h/2;y++)for(let x=c.x;x<c.x+c.w;x++){const a=dk(x,y),b=dk(x,c.y+c.h-1-(y-c.y));if(a||b){st2++;if(a===b)sm++}}
         if(!st2||sm/st2<.7)continue;
         let li=0,t=0;const mx=Math.round(c.w*.45),my=Math.round(c.h*.45);
         for(let y=c.y-my;y<c.y+c.h+my;y++)for(let x=c.x-mx;x<c.x+c.w+mx;x++){if(x<0||y<0||x>=w||y>=h)continue;if(x>=c.x&&x<c.x+c.w&&y>=c.y&&y<c.y+c.h)continue;
-          t++;const i=y*w+x,R=d[i*4],Gg=d[i*4+1],B=d[i*4+2];if(Math.min(R,Gg,B)>150&&Math.max(R,Gg,B)-Math.min(R,Gg,B)<35)li++}
-        const f=t?li/t:0;if(f>.5&&f>dbest){dbest=f;dl=c}}
+          t++;const i=y*w+x,R=d[i*4],Gg=d[i*4+1],B=d[i*4+2];if(TL<0?(R*3+Gg*6+B)/10>150:Math.min(R,Gg,B)>TL&&Math.max(R,Gg,B)-Math.min(R,Gg,B)<SAT)li++}
+        const f=t?li/t:0;if(f<=.5||f<=dbest)continue;
+        if(TL<0){/* disque de couleur : bien rond et isolé (pas une étiquette ni un bandeau de même couleur) */
+          const cx=c.x+c.w/2,cy=c.y+c.h/2,L=(r,a)=>{const x=Math.round(cx+r*Math.cos(a)),y=Math.round(cy+r*Math.sin(a));return x>=0&&y>=0&&x<w&&y<h?lum[y*w+x]:0};
+          let inn=0,out=0;for(let k=0;k<12;k++){const a=k*Math.PI/6;if(L(.85*c.h,a)>150)inn++;if(L(1.7*c.h,a)<135)out++}
+          if(inn<9||out<11)continue}
+        dbest=f;dl=c}
+        return dl};
+      /* bouton estompé (joueur couché sur d'autres sites) : disque gris, « D » gris foncé */
+      const dl=findD(140,150,125,35)||findD(95,95,72,70)||findD(140,-1,110,0);   // 3e essai : disque de couleur vive (jaune…)
       let dealer=null;if(dl){const x=dl.x+dl.w/2,y=dl.y+dl.h/2;
         /* toi, tu es toujours en bas : bouton près de toi = BTN ; sinon il est chez le joueur de gauche ou de droite.
            Un adversaire dont le tapis n'a pas été lu est quand même trouvé : à gauche ou à droite de toi. */
@@ -3990,8 +4159,15 @@ function learnGlyphs(bands,value){
         const dOpp=opps.length?Math.min(...opps.map(i=>Math.hypot(seats[i].cx-x,seats[i].cy-y))):Infinity;
         if(dMe<dOpp&&(opps.length||dMe<4*ch))dealer='H';
         else if(opps.length===2)dealer=Math.hypot(seats[1].cx-x,seats[1].cy-y)<Math.hypot(seats[2].cx-x,seats[2].cy-y)?'L':'R';
-        else dealer=x<me.cx?'L':'R'}
-      return img._auto={cz,suits:pair.map(c=>c.k),zero,seats,bets,dealer,s}
+        else if(opps.length===1&&dOpp<6*ch)dealer=opps[0]===1?'L':'R';   // juste à côté du seul adversaire trouvé : c'est lui
+        else dealer=x<cxT?'L':'R'}
+      /* aucun adversaire lu : le bouton chez un adversaire, décalé sur un côté, dit aussi qu'on est à 3 */
+      if(!layout&&dealer&&dealer!=='H'&&!seats[dealer==='L'?1:2]&&(seats[1]||seats[2])){layout='3';   // le bouton chez un siège vide de l'autre côté : un 3e joueur, couché (rien devant lui)
+        seats[dealer==='L'?1:2]={value:null,bands:[],cx:dl.x+dl.w/2,cy:dl.y+dl.h/2,phantom:true,grey:true}}   // le bouton chez un siège vide de l'autre côté : un 3e joueur
+      /* à toi de jouer ? les boutons FOLD / CALL / RAISE rouges sont en bas de l'écran (sinon : boutons gris de présélection, ou rien) */
+      let red=0;const y0=Math.round(h*.8);for(let y=y0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d[i]>180&&d[i+1]<80&&d[i+2]<80)red++}
+      const turn=classic||red/((h-y0)*w)>.05;   // les boutons rouges : repère Winamax ; ailleurs on ne s'en sert pas
+      return img._auto={cz,suits,zero,classic,seats,bets,dealer,layout,turn,s}
     }catch(e){return null}}
   /* bouton dealer : disque gris clair près du joueur qui est au bouton */
   function dealerSeat(img){let best=null,bn=0;
@@ -4036,23 +4212,24 @@ function learnGlyphs(bands,value){
   function build(item){
     const img=item.img;
     /* d'abord la lecture sans gabarit (marche même si la table change), sinon les zones connues */
-    const A=kindOf(img)==='ub'?null:autoRead(img);
+    const A=kindOf(img)==='ub'?null:autoRead(img);   // Unibet : ses zones connues (vérifiées) ; tous les autres sites : on cherche sur l'image
     let reads,stacks,bets,present,d;
-    if(A){reads=A.cz.map((z,i)=>{const f=featZ(img,z);f.room='w';const r={...recognize(f),f};const S=' shdc'[A.suits[i]];
+    if(A&&A.cz){reads=A.cz.map((z,i)=>{const f=featZ(img,z);f.room=A.classic?'c':'w';const r={...recognize(f),f};const S=' shdc'[A.suits[i]];
         r.suit=S;if(r.label)r.label=r.label[0]+S;
         if(A.zero&&A.zero[i]&&!r.label){r.label='T'+S;r.conf=.6}   /* valeur illisible mais forme de 10 : c'est un 10 */return r})}
     else reads=['c1','c2'].map(k=>{const f=features(img,ZN(img)[k]);return{...recognize(f),f}});
-    if(A&&A.seats){stacks=A.seats.map(p=>p?{value:p.value,bands:p.bands,state:'lu',allin:false}:{value:null,bands:[],state:'vide',allin:false});
+    if(A&&A.seats){stacks=A.seats.map(p=>p?{value:p.value,bands:p.bands,state:'lu',allin:!!p.allin,fold:!!p.grey}:{value:null,bands:[],state:'vide',allin:false});
       bets=A.bets.map(b=>b?{value:b.value,ink:true}:{value:null,ink:false});present=A.seats.map(Boolean);d=A.dealer}
     else{stacks=['sMe','sL','sR'].map(k=>{const r=readStack(img,ZN(img)[k]);return{...r,allin:r.value===null&&isAllin(img,k)}});
       bets=['bMe','bL','bR'].map(k=>readBet(img,k));
       // un siège est occupé s'il affiche un tapis, ALL-IN ou une mise
       present=stacks.map((st,i)=>i===0||st.value!==null||st.allin||st.bands.length>0||bets[i].value!==null);d=dealerSeat(img)}
-    const{pl,pos}=seatPos(present,d,bets[0].value);
+    let{pl,pos}=seatPos(present,d,bets[0].value,A&&A.layout);if(A&&A.heroFold)pos=null;
+    const wait=!!(A&&A.seats&&A.turn===false);   // pas encore ton tour : la situation n'est pas devinée
     // tapis en début de main = tapis restant + mise devant le joueur (ALL-IN : la mise)
     const vals=stacks.map((st,i)=>!present[i]?null:st.value!==null?Math.round((st.value+(bets[i].value||0))*10)/10:st.allin&&bets[i].value?bets[i].value:null);
-    const it={...item,reads,stacks,bets,present,pl,pos,dealer:d,vals,sit:null};
-    it.sit=on(it,autoSit);it.thumb=item.name?thumb(img):'';return it;
+    const it={...item,reads,stacks,bets,present,pl,pos,dealer:d,vals,sit:null,heroFold:!!(A&&A.heroFold),wait};
+    it.sit=wait?null:on(it,autoSit);it.thumb=item.name?thumb(img):'';return it;
   }
   /* nombre de joueurs et ta position. Toi, tu es toujours en bas ; deux indices :
      1. le bouton dealer : devant toi = BTN ; à 3, à ta gauche (le prochain à parler après toi) = tu es BB, à ta droite = tu es SB ;
@@ -4060,8 +4237,8 @@ function learnGlyphs(bands,value){
      Une mise non lue ne change rien (on garde le bouton et les sièges vus).
      Les deux ensemble disent aussi si on est à 3 ou en heads-up, même quand un tapis adverse n'a pas été lu.
      S'ils se contredisent, la position reste vide : l'appli la demande au lieu de deviner. */
-  function seatPos(present,d,myBet){
-    let pl=present[1]&&present[2]?'3':'2';
+  function seatPos(present,d,myBet,layout){
+    let pl=layout||(present[1]&&present[2]?'3':'2');   // layout : 3 ou heads-up d'après la place des joueurs sur la table
     const b=myBet==null?0:Math.abs(myBet-.5)<.06?.5:Math.abs(myBet-1)<.06?1:null;   // null : autre mise (déjà joué ?), on n'en tient pas compte
     if(d==='H'&&b===.5)return{pl:'2',pos:'BTN'};          // bouton + petite blinde : heads-up
     if(d==='H'&&b===1)return{pl,pos:null};                // impossible : on demande
@@ -4080,11 +4257,12 @@ function learnGlyphs(bands,value){
     c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7)}catch(e){return''}}
   /* ce qu'il manque pour pouvoir jouer la main ('' = prête) */
   function missing(it){return on(it,()=>{const hc=handClass(it.reads[0].label,it.reads[1].label);
-    return !hc?'Vérifie les deux cartes':!it.pos?'Choisis ta position':!it.sit?'Choisis la situation':effStack()===null?'Saisis les tapis':!spotFor()?'Situation sans range':''})}
+    return it.heroFold?'Tu t\'étais déjà couché sur cette capture':!hc?'Vérifie les deux cartes':!it.pos?'Choisis ta position':!it.sit?(it.wait?'Pas encore ton tour sur cette capture : choisis la situation':'Choisis la situation'):effStack()===null?'Saisis les tapis':!spotFor()?'Situation sans range':''})}
   function sitName(it){const l=it.pos&&sitList(it.pl+'|'+it.pos).find(([k])=>k===it.sit);return l?l[1]:''}
   /* ce que chaque adversaire a fait avant toi, d'après sa mise */
   function roleAct(i,role,btnAct,btnBet){const st=cur.stacks[i],b=cur.bets[i].value;
     if(!cur.present[i])return null;
+    if(st.fold)return'fold';   // encadré gris : couché
     if(role==='BTN'){if(st.allin)return'shove';if(b==null)return'fold';if(b<1.05)return'limp';return'open'}
     // SB : 0,5 = sa blinde seule, donc il a foldé
     if(st.allin)return btnAct==='shove'?'call':'shove';
@@ -4121,13 +4299,13 @@ function learnGlyphs(bands,value){
   function drawPreview(){const cv=el('sh-cv'),img=cur.img;const[W,H]=srcSize(img);const dpr=window.devicePixelRatio||1;const cw=cv.parentElement.clientWidth||340;
     cv.width=Math.round(cw*dpr);cv.height=Math.round(cw*H/W*dpr);const x=cv.getContext('2d');x.drawImage(img,0,0,cv.width,cv.height);const k=cv.width/W;
     x.strokeStyle='#ffd23f';x.lineWidth=2*dpr;const A=autoRead(img);
-    const Z=A?[...A.cz,...(A.seats||[]).filter(Boolean).map(p=>p.z),...(A.bets||[]).filter(Boolean).map(b=>b.z)]:Object.values(ZN(img)).map(z=>toPx(img,z));
+    const Z=A?[...(A.cz||[]),...(A.seats||[]).filter(Boolean).map(p=>p.z),...(A.bets||[]).filter(Boolean).map(b=>b.z)]:Object.values(ZN(img)).map(z=>toPx(img,z));
     for(const p of Z)x.strokeRect(p.x*k,p.y*k,p.w*k,p.h*k)}
   function renderItems(){
     el('sh-list').hidden=!items.length;if(!items.length)return;
     const ready=items.filter(it=>!missing(it)).length;
     el('sh-items').innerHTML=items.map((it,i)=>{const m=missing(it);const e=on(it,effStack),S=on(it,spotFor);
-      const info=[sitName(it)||[it.pos?(it.pl==='2'&&it.pos==='BTN'?'BTN / SB':it.pos):'',it.pl==='2'?'heads-up':'3 joueurs'].filter(Boolean).join(' · '),S?S.bb+' BB':e!==null?fmt(e)+' BB':''].filter(Boolean).join(' · ');
+      const info=[sitName(it)||[it.pos?(it.pl==='2'&&it.pos==='BTN'?'BTN / SB':it.pos):'',it.heroFold?'':it.pl==='2'?'heads-up':'3 joueurs'].filter(Boolean).join(' · '),S?S.bb+' BB':e!==null?fmt(e)+' BB':''].filter(Boolean).join(' · ');
       return `<div class="sh-it${it===cur?' editing':''}"><img alt="" src="${it.thumb}"><div class="t"><b>${cardTxt(it.reads[0].label)} ${cardTxt(it.reads[1].label)}</b><small>${info}</small><small class="${m?'ko':'ok'}">${m?'À compléter · '+m:'Prête'}</small></div><div class="bt"><button class="ghost" data-ed="${i}" aria-label="Modifier" title="Modifier">✎</button><button class="ghost" data-rm="${i}" aria-label="Retirer" title="Retirer">×</button></div></div>`}).join('');
     el('sh-lsum').textContent=`${items.length} capture${items.length>1?'s':''} · ${ready} prête${ready>1?'s':''}`+(ready<items.length?` · ${items.length-ready} à compléter (touche ✎)`:'')+(busy?' · lecture en cours…':'');
     const go=el('sh-go');go.disabled=!ready||busy;go.textContent=ready?`Lancer ${ready>1?'les '+ready+' mains':'la main'}`:'Lancer les mains'}
@@ -4152,7 +4330,7 @@ function learnGlyphs(bands,value){
     const m=missing(cur);el('sh-miss').textContent=m?m+'.':'Tout est bon : la main est prête.';
   }
   function chips(box,items,val,set){box.innerHTML='';items.forEach(([v,l])=>{const b=document.createElement('button');b.className='chip';b.textContent=l;b.setAttribute('aria-pressed',v===val);b.onclick=()=>{set(v);render()};box.appendChild(b)})}
-  function learn(label,f){const room=f.room||'w';tpls.push(room==='u'?{label,g:f.g,room}:{label,g:f.g});const same=tpls.filter(t=>!t.syn&&t.label[0]===label[0]&&(t.room==='u')===(room==='u'));if(same.length>MAX_EX)tpls.splice(tpls.indexOf(same[0]),1)}
+  function learn(label,f){const room=f.room||'w';tpls.push(room!=='w'?{label,g:f.g,room}:{label,g:f.g});const same=tpls.filter(t=>!t.syn&&t.label[0]===label[0]&&(t.room||'w')===room);if(same.length>MAX_EX)tpls.splice(tpls.indexOf(same[0]),1)}
   function closeEdit(){cur=null;pickFor=null;render();const L=el('sh-list');if(!L.hidden)L.scrollIntoView({behavior:'smooth',block:'start'})}
   function edit(i){cur=items[i];pickFor=null;render();el('sh-cur').scrollIntoView({behavior:'smooth',block:'start'})}
   function pump(){if(!queue.length){busy=false;render();return}busy=true;const file=queue.shift();render();
