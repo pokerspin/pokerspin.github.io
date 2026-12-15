@@ -3937,8 +3937,8 @@ function readStackPx(src,z,col){const bands=segmentPx(src,z,col);
   for(const set of['g'])for(const g0 of bands){const gs=dropIcon(g0);const txt=numTxt(readLine(gs,set&&glyphs.concat(gGlyphs())));const m=txt.match(/^([0-9][0-9,]*)BB$/);
     if(m){const v=parseFloat(m[1].replace(',','.'));if(!isNaN(v)&&v>0)return{value:v,bands,state:'lu',txt}}}
   return{value:null,bands,state:bands.length?'inconnu':'vide'}}
-function readBetPx(src,z,col){const bands=segmentPx(src,z,col||'Y');
-  for(const set of['g'])for(const g0 of bands){const gs=dropIcon(g0);let t=numTxt(readLine(gs,set&&glyphs.concat(gGlyphs())));const m=t.match(/^([0-9]+(?:,[0-9])?)BB$/);   // « 2 BB » : sans « BB », ce n'est pas une mise (un nom mal lu, un chiffre isolé…)
+function readBetPx(src,z,col,bare){const bands=segmentPx(src,z,col||'Y');
+  for(const set of['g'])for(const g0 of bands){const gs=dropIcon(g0);let t=numTxt(readLine(gs,set&&glyphs.concat(gGlyphs())));const m=t.match(bare?/^([0-9]{1,2}(?:,[0-9])?)(?:BB)?$/:/^([0-9]+(?:,[0-9])?)BB$/);   // « 2 BB » : sans « BB », ce n'est pas une mise (un nom mal lu, un chiffre isolé…)
     if(m){const v=parseFloat(m[1].replace(',','.'));if(v>0)return v}}
   return null}
 function learnGlyphs(bands,value){
@@ -3963,7 +3963,16 @@ function learnGlyphs(bands,value){
       const l=L.find(l=>Math.abs(l.y+l.h/2-cy)<.45*Math.max(l.ch,c.h)&&c.x-(l.x+l.w)<1.3*Math.max(l.ch,c.h)&&c.x-(l.x+l.w)>-3&&c.h>.45*l.ch&&c.h<2.2*l.ch);
       if(l){const x1=Math.max(l.x+l.w,c.x+c.w),y0=Math.min(l.y,c.y),y1=Math.max(l.y+l.h,c.y+c.h);l.w=x1-l.x;l.y=y0;l.h=y1-y0;l.ch=Math.max(l.ch,c.h);l.n++}
       else L.push({x:c.x,y:c.y,w:c.w,h:c.h,ch:c.h,n:1})});return L}
+  /* table petite dans une grande capture (une fenêtre dans un coin de l'écran, du texte à côté) : on retrouve tes cartes,
+     puis on relit de plus près la zone autour d'elles, agrandie */
   function autoRead(img){
+    if(img._autoZ!==undefined)return img._autoZ;let A=autoRead0(img);
+    if(A&&A.pb&&(!A.seats||A.small)){try{const[W,H]=srcSize(img),b=A.pb,x0=Math.max(0,Math.round(b.x)),y0=Math.max(0,Math.round(b.y)),x1=Math.min(W,Math.round(b.x+b.w)),y1=Math.min(H,Math.round(b.y+b.h));
+      if(x1-x0<W*.85||y1-y0<H*.85){const cv=document.createElement('canvas');cv.width=x1-x0;cv.height=y1-y0;cv.getContext('2d').drawImage(img,x0,y0,x1-x0,y1-y0,0,0,x1-x0,y1-y0);
+        const B=autoRead0(cv);const nv=X=>X&&X.seats?X.seats.filter(p=>p).length*2+X.seats.filter(p=>p&&p.value!==null).length+(X.bets||[]).filter(Boolean).length:-1;
+        if(B&&B.seats&&nv(B)>=nv(A)){const sh=z=>z&&{...z,x:z.x+x0,y:z.y+y0};B.cz=B.cz&&B.cz.map(sh);B.seats=B.seats.map(p=>p&&{...p,z:sh(p.z)});B.bets=B.bets.map(q=>q&&{...q,z:sh(q.z)});B.crop={x:x0,y:y0};A=B}}}catch(e){}}
+    return img._autoZ=A}
+  function autoRead0(img){
     if(img._auto!==undefined)return img._auto;img._auto=null;
     try{
       const[W,H]=srcSize(img);const s=720/Math.min(W,H),w=Math.round(W*s),h=Math.round(H*s),N=w*h;
@@ -4006,11 +4015,14 @@ function learnGlyphs(bands,value){
           for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){if(x>=c.x&&x<c.x+c.w&&y>=c.y&&y<c.y+c.h)continue;tot++;if(cl[y*w+x]===9)wt++}
           if(tot&&wt/tot>=.55)CC.push({...c,k})}}
         CC.sort((a,b)=>a.x-b.x);
-        const M2=[];for(const g of CC){const p=M2.find(p=>p.k===g.k&&p.h>=14&&Math.abs(p.y-g.y)<=3&&Math.abs(p.h-g.h)<=3&&g.x-(p.x+p.w)<=.35*g.h&&g.x>p.x);
+        const M2=[];for(const g of CC){const p=M2.find(p=>p.k===g.k&&p.h>=10&&Math.abs(p.y-g.y)<=3&&Math.abs(p.h-g.h)<=3&&g.x-(p.x+p.w)<=.35*g.h&&g.x>p.x);
           if(p){p.w=Math.max(p.x+p.w,g.x+g.w)-p.x;p.ten=true}else M2.push({...g})}
-        const cc=cardsOf(M2,true,14,100);
+        const cc=cardsOf(M2,true,10,100);   // petites cartes acceptées (table petite dans une grande capture)
         for(const c of cc)if(c.k===1||c.k===2){const r=c.r,su=c.su,at=(x,y)=>ik[y*w+x]===r.k;c.k=({s:1,h:2,d:3,c:4})[suitShape(at,su.x,su.y,su.w,su.h,r.k===1?['s','c']:['h','d'])]}
-        pair=pairOf(cc,5);
+        /* une vraie carte : la valeur est près du bord blanc de la carte (à gauche et en haut). Un texte noir sur une page blanche (recette, article…) n'a pas ce bord */
+        const edge=(x,y,dx,dy,lim)=>{for(let k=1;k<=lim;k++){const X=Math.round(x+dx*k),Y=Math.round(y+dy*k);if(X<0||Y<0||X>=w||Y>=h)return false;if(cl[Y*w+X]!==9)return true}return false};
+        const card=c=>{const r=c.r;return edge(r.x-1,r.y+r.h/2,-1,0,Math.round(2.4*r.h))&&edge(r.x+r.w/2,r.y-1,0,-1,Math.round(1.8*r.h))};
+        pair=pairOf(cc.filter(card),5);
         classic=!!pair}
       /* cartes pas trouvées : on lit quand même le bouton, les joueurs et les tapis (les cartes se liront avec les zones connues) */
       const mg=classic?.17:.25;   /* carte blanche : marge plus serrée (le tapis à côté du bord de la carte gênerait la lecture de la valeur) */
@@ -4058,7 +4070,7 @@ function learnGlyphs(bands,value){
       const LT=LT0;
       /* une ligne avec un texte juste dessous, dans le même bloc, c'est un bouton (« 1 BB / CALL », « 4 BB / x4 ») */
       const under=L=>LT.some(B=>B!==L&&B.n>=2&&B.ch>=.56*L.ch&&B.y>=L.y+L.h-2&&B.y-(L.y+L.h)<.9*L.ch&&B.x<L.x+L.w&&B.x+B.w>L.x);
-      for(const L of LT){if(L.n<2)continue;const cx=L.x+L.w/2,cy=L.y+L.h/2;if(cy>.88*h)continue;   // tout en bas : les boutons d'action
+      for(const L of LT){if(L.n<2)continue;const cx=L.x+L.w/2,cy=L.y+L.h/2;if(cy>.95*h)continue;   // tout en bas : les boutons d'action
         if(pls.some(p=>Math.hypot(p.cx-cx,p.cy-cy)<2.5*L.ch))continue;
         const ab=A=>A!==L&&A.y+A.h<=L.y+2&&L.y-(A.y+A.h)<1.25*L.ch&&A.x<L.x+L.w&&A.x+A.w>L.x&&A.n>=2;const nm=LT.find(ab)||LD.find(ab);   // nom clair, ou gris plus sombre
         let yl=0;for(let y=L.y;y<L.y+L.h;y++)for(let x=L.x;x<L.x+L.w;x++)if(ym[y*w+x])yl++;
@@ -4079,10 +4091,10 @@ function learnGlyphs(bands,value){
       /* mises posées sur la table (jaune, doré, ou blanc sur d'autres sites) : lues ici, rangées aux joueurs plus bas */
       const over=L=>LT.some(A=>A!==L&&A.n>=2&&A.y+A.h<=L.y+2&&L.y-(A.y+A.h)<1.25*L.ch&&A.x<L.x+L.w&&A.x+A.w>L.x);
       /* un mot juste à gauche sur la même ligne (« Pot : 2 BB », « Total : … ») : ce n'est pas une mise */
-      const lab=L=>LT.concat(LD).some(A=>A!==L&&A.w>1.8*L.ch&&A.n>=3&&Math.abs(A.ch-L.ch)<.3*L.ch&&Math.abs(A.y+A.h/2-(L.y+L.h/2))<.4*L.ch&&L.x-(A.x+A.w)>=-2&&L.x-(A.x+A.w)<1.6*L.ch);
+      const lab=L=>LT.concat(LD).some(A=>A!==L&&A.w>1.8*L.ch&&A.n>=3&&Math.abs(A.ch-L.ch)<.3*L.ch&&Math.abs(A.y+A.h/2-(L.y+L.h/2))<.4*L.ch&&L.x-(A.x+A.w)>=-2&&L.x-(A.x+A.w)<2.2*L.ch);
       const BL=[];const onBet=(L,col)=>{if(L.n<2||L.ch<9||lab(L)||col==='T'&&(over(L)||under(L)||L.y+L.h/2>.88*h))return;const bx=L.x+L.w/2,by=L.y+L.h/2;
         if(pls.some(p=>p.L&&Math.abs(p.cx-bx)<.6*L.w+L.ch&&Math.abs(p.cy-by)<.8*L.ch))return;if(BL.some(b=>Math.hypot(b.bx-bx,b.by-by)<L.ch))return;
-        const z=toSrc(L.x-.3*L.ch,L.y-.25*L.ch,L.w+.6*L.ch,L.h+.6*L.ch);let v=readBetPx(img,z,col);
+        const z=toSrc(L.x-.3*L.ch,L.y-.25*L.ch,L.w+.6*L.ch,L.h+.6*L.ch);let v=readBetPx(img,z,col,col==='T'&&L.n<=4&&dark(L));   // un nombre seul dans une pastille sombre (« 0,5 ») : une mise, même sans « BB »
         if(v===null){/* le nombre et « BB » parfois coupés en deux lignes (icône de jeton, grand espace) : on recolle les morceaux de la même ligne, à droite */
           const pool=col==='Y'?YL:LT;let M={x:L.x,y:L.y,w:L.w,h:L.h,ch:L.ch};for(let k=0;k<4;k++){const nx=pool.find(A=>A!==L&&A.x>M.x+M.w-2&&A.x-(M.x+M.w)<1.6*M.ch&&Math.abs(A.y+A.h/2-(M.y+M.h/2))<.45*M.ch);if(!nx)break;
             const x1=Math.max(M.x+M.w,nx.x+nx.w),y0=Math.min(M.y,nx.y),y1=Math.max(M.y+M.h,nx.y+nx.h);M={x:M.x,y:y0,w:x1-M.x,h:y1-y0,ch:Math.max(M.ch,nx.ch)}}
@@ -4101,8 +4113,8 @@ function learnGlyphs(bands,value){
       else for(const p of pls)if(Math.abs(p.cx-w/2)<.2*w&&p.cy>.5*h&&(!me||p.cy>me.cy))me=p;   // sans les cartes : toi = la ligne « BB » la plus basse, au milieu
       const suits=pair?pair.map(c=>c.k):null;
       const low=pls.filter(p=>p.cy>.5*h).sort((a,b)=>b.cy-a.cy)[0];
-      if(low&&low.grey||me&&me.grey)return{cz,suits,zero,classic,players:null,heroFold:true,s};   // ton encadré (le plus bas) est gris : tu t'es déjà couché
-      if(!me)return pair?{cz,suits,zero,classic,players:null,s}:null;
+      if(low&&low.grey&&!low.gen||me&&me.grey&&!me.gen)return{cz,suits,zero,classic,players:null,heroFold:true,s};   // ton encadré (le plus bas) est gris : tu t'es déjà couché
+      if(!me)return pair?{cz,suits,zero,classic,players:null,s,pb:toSrc(ccx-20*ch,top-22*ch,40*ch,32*ch)}:null;   // pb : la zone autour de tes cartes, pour relire de plus près
       if(!ch)ch=1.8*me.L.ch;
       const opp=pls.filter(p=>p!==me);
       const cx0=pls.reduce((a,p)=>a+p.cx,0)/pls.length,cy0=pls.reduce((a,p)=>a+p.cy,0)/pls.length;
@@ -4117,9 +4129,11 @@ function learnGlyphs(bands,value){
       else seats=[me,null,null];
       /* 3. mises « 2 BB », rangées au joueur le plus proche */
       const bets=[null,null,null];
-      for(const B of BL){const{bx,by,v,z}=B;let bi=-1,bd=.45*720;
-        seats.forEach((p,i)=>{if(!p)return;const dd=Math.hypot(p.cx-bx,p.cy-by);if(dd<bd){bd=dd;bi=i}});
-        if(bi>=0&&bets[bi]===null)bets[bi]={value:v,z};
+      /* chaque mise va au joueur le plus proche encore libre (les plus proches d'abord : deux mises près du même joueur ne s'écrasent pas) */
+      const PR=[];BL.forEach((B,k)=>seats.forEach((p,i)=>{if(p){const dd=Math.hypot(p.cx-B.bx,p.cy-B.by);if(dd<.45*720)PR.push([dd,k,i])}}));PR.sort((a,b)=>a[0]-b[0]);
+      const took=new Set();for(const[,k,i]of PR){if(took.has(k)||bets[i]!==null)continue;bets[i]={value:BL[k].v,z:BL[k].z};took.add(k)}
+      for(const [k,B] of BL.entries()){if(took.has(k))continue;const{bx,by,v,z}=B;const bi=seats.some(p=>p&&Math.hypot(p.cx-bx,p.cy-by)<.45*720)?0:-1;   // près d'un joueur déjà servi : mise en trop, ignorée
+        if(bi>=0);
         else if(bi<0&&by<me.cy-2*ch&&seats.includes(null)){   // une mise loin des joueurs trouvés : il y a un autre joueur (son encadré n'a pas été lu), de ce côté
           const k=bx<cxT?1:2,k2=seats[k]?3-k:k;if(!seats[k2]){seats[k2]={value:null,bands:[],cx:bx,cy:by,phantom:true};bets[k2]={value:v,z}}
           if(seats[1]&&seats[2])layout='3'}}
@@ -4167,7 +4181,7 @@ function learnGlyphs(bands,value){
       /* à toi de jouer ? les boutons FOLD / CALL / RAISE rouges sont en bas de l'écran (sinon : boutons gris de présélection, ou rien) */
       let red=0;const y0=Math.round(h*.8);for(let y=y0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d[i]>180&&d[i+1]<80&&d[i+2]<80)red++}
       const turn=classic||red/((h-y0)*w)>.05;   // les boutons rouges : repère Winamax ; ailleurs on ne s'en sert pas
-      return img._auto={cz,suits,zero,classic,seats,bets,dealer,layout,turn,s}
+      return img._auto={cz,suits,zero,classic,seats,bets,dealer,layout,turn,s,small:ch<18,pb:toSrc(ccx-20*ch,top-22*ch,40*ch,32*ch)}
     }catch(e){return null}}
   /* bouton dealer : disque gris clair près du joueur qui est au bouton */
   function dealerSeat(img){let best=null,bn=0;
