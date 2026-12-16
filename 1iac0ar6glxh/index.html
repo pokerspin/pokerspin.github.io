@@ -153,7 +153,7 @@ details.filters summary span{color:var(--muted);font-weight:400}
 #felt .center{justify-content:flex-start;padding-top:24%}
 #felt #q-hand{position:absolute;left:50%;bottom:calc(9% + 34px);transform:translateX(-50%);z-index:2}
 /* paysage : tes cartes en bas à droite de ton siège, sur le bord de la table (comme en Simulation), pour ne plus cacher le pot ni les mises */
-@media (orientation:landscape) and (max-height:560px){#felt .center{padding-top:26%;gap:3px}#felt #q-hand{left:calc(50% + 106px);bottom:-30px;transform:scale(.86);transform-origin:0 100%}}
+@media (orientation:landscape) and (max-height:560px){#felt .center{padding-top:21%;gap:3px}#felt #q-hand{left:calc(50% + 40px);bottom:-30px;transform:scale(.86);transform-origin:0 100%}}
 @media (max-width:520px){.felt{aspect-ratio:.86/1;border-width:10px}.felt::before{inset:-10px}.room{padding:50px 46px 62px}.seat .pod{min-width:64px;padding:2px 6px 3px}.seat .pod b{font-size:.76rem}.bet{font-size:.66rem}.center{padding-inline:30px;gap:6px}.center .eyebrow{display:none}.seat .nm{font-size:.66rem;padding:1px 6px}.pill{font-size:.64rem}.seat .av{width:44px;height:44px;font-size:.85rem}.seat.hero .av{width:48px;height:48px}.felt .pc{width:46px;height:66px}.felt .pc .r{font-size:1.35rem}.seat{min-width:70px}}
 .table{background:var(--felt);color:var(--felt-ink);border-radius:18px;padding:20px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;position:relative;overflow:hidden}
 .table::after{content:"";position:absolute;inset:8px;border:1px solid rgba(255,255,255,.12);border-radius:12px;pointer-events:none}
@@ -718,6 +718,8 @@ body.feltbg .sheet{background:#0c2c20}
   .play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
   .play-l{position:sticky;top:8px}
   .play-l .felt{aspect-ratio:1.25/1}
+  /* la table tient dans la hauteur de l'écran (elle rétrécit si l'écran est bas), centrée dans son cadre */
+  .play-l .felt{width:min(100%,calc((100dvh - 132px) * 1.25));margin-inline:auto}
   .play-r .answers{margin-top:0;grid-template-columns:1fr}
   .fan{zoom:1}
   #view:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:14px;row-gap:8px;align-items:start}
@@ -2425,6 +2427,8 @@ function placeHeroBet(){const felt=$('felt');
   const F=felt.getBoundingClientRect(),top0=F.top+felt.clientTop,H=felt.clientHeight,hand=$('q-hand').getBoundingClientRect();
   const hero=felt.querySelector('.seat.hero .av');const av=hero?hero.getBoundingClientRect():null;const bh=bet.offsetHeight||18;
   let cy=hand.bottom+6+bh/2;
+  /* paysage : tes cartes sont à droite de ton jeton ; ta blinde va juste au-dessus de ton jeton, dans la table */
+  if(av&&matchMedia('(orientation:landscape) and (max-height:560px)').matches){bet.style.left=((av.left+av.width/2-(F.left+felt.clientLeft))/felt.clientWidth*100)+'%';bet.style.top=((av.top-16-bh/2-top0)/H*100)+'%';return}
   if(av&&cy+bh/2>av.top-2){const st=felt.querySelector('.seat.hero').getBoundingClientRect(),bw=bet.offsetWidth||50;
     bet.style.left=((st.right+8+bw/2-(F.left+felt.clientLeft))/felt.clientWidth*100)+'%';cy=(av.top+av.bottom)/2}
   bet.style.top=((cy-top0)/H*100)+'%'}
@@ -2752,7 +2756,11 @@ function optionsFor(s){
   else base=['.','P'];
   const used=new Set();s.cells.forEach(c=>c.forEach(([a])=>used.add(a)));
   used.forEach(a=>{if(!base.includes(a))base.push(a)});
-  return base;
+  /* 5 réponses : toutes les actions de CETTE range, complétées par les plus proches de la liste (jamais plus de 5, sauf si la range en utilise plus) */
+  const keep=new Set(base.filter(a=>used.has(a)));
+  const near=base.filter(a=>!keep.has(a)).map(a=>{const i=base.indexOf(a);return[a,Math.min(...[...keep].map(k=>Math.abs(base.indexOf(k)-i)))]}).sort((x,y)=>x[1]-y[1]);
+  for(const[a]of near){if(keep.size>=5)break;keep.add(a)}
+  return base.filter(a=>keep.has(a));
 }
 /* pas deux fois la même main dans une série (30, 50 ou 100 mains), quel que soit le spot ; en jeu libre, pas de retour sur les 30 dernières.
    On tire d'abord comme d'habitude ; si la main est déjà sortie, on retire ; en dernier recours, une main encore jamais sortie au hasard. */
@@ -2889,7 +2897,8 @@ function renderStats(){
 }
 /* main suivante : on remonte sur la table de jeu */
 function toTable(){const r=document.querySelector('#train .room')||document.querySelector('.room');if(!r)return;
-  const y=r.getBoundingClientRect().top+window.scrollY-24;window.scrollTo({top:Math.max(0,y),behavior:animOn()?'smooth':'auto'})}
+  const land=matchMedia('(orientation:landscape) and (max-height:520px)').matches;   /* paysage : table et réponses calées en haut de l'écran */
+  const y=r.getBoundingClientRect().top+window.scrollY-(land?6:24);window.scrollTo({top:Math.max(0,y),behavior:animOn()?'smooth':'auto'})}
 function nextHand(){freePad('fb');newHand();toTable()}
 $('next').onclick=nextHand;
 /* séries de 100 mains + révision des erreurs */
