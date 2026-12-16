@@ -152,7 +152,8 @@ details.filters summary span{color:var(--muted);font-weight:400}
 #felt .q-street{font:800 .7rem var(--font-body);letter-spacing:.18em;text-transform:uppercase;color:#f2c14ecc}
 #felt .center{justify-content:flex-start;padding-top:24%}
 #felt #q-hand{position:absolute;left:50%;bottom:calc(9% + 34px);transform:translateX(-50%);z-index:2}
-@media (orientation:landscape) and (max-height:560px){#felt .center{padding-top:26%;gap:3px}#felt #q-hand{bottom:calc(6% + 30px);transform:translateX(-50%) scale(.86);transform-origin:50% 100%}}
+/* paysage : tes cartes en bas à droite de ton siège, sur le bord de la table (comme en Simulation), pour ne plus cacher le pot ni les mises */
+@media (orientation:landscape) and (max-height:560px){#felt .center{padding-top:26%;gap:3px}#felt #q-hand{left:calc(50% + 106px);bottom:-30px;transform:scale(.86);transform-origin:0 100%}}
 @media (max-width:520px){.felt{aspect-ratio:.86/1;border-width:10px}.felt::before{inset:-10px}.room{padding:50px 46px 62px}.seat .pod{min-width:64px;padding:2px 6px 3px}.seat .pod b{font-size:.76rem}.bet{font-size:.66rem}.center{padding-inline:30px;gap:6px}.center .eyebrow{display:none}.seat .nm{font-size:.66rem;padding:1px 6px}.pill{font-size:.64rem}.seat .av{width:44px;height:44px;font-size:.85rem}.seat.hero .av{width:48px;height:48px}.felt .pc{width:46px;height:66px}.felt .pc .r{font-size:1.35rem}.seat{min-width:70px}}
 .table{background:var(--felt);color:var(--felt-ink);border-radius:18px;padding:20px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;position:relative;overflow:hidden}
 .table::after{content:"";position:absolute;inset:8px;border:1px solid rgba(255,255,255,.12);border-radius:12px;pointer-events:none}
@@ -878,7 +879,9 @@ body:not(.noanim) #sim .sm-banner.pop{animation:smPop .9s cubic-bezier(.2,.9,.3,
 #sim .sm-hu .seat.T .bet.in{position:absolute;left:100%;bottom:4px;margin:0 0 0 4px;transform:none;white-space:nowrap;font-size:.9em}
 #sim .sm-hu .seat.T .bet.sm-cb{transform:none;bottom:-6px}
 /* paysage : le tableau est large, les mises restent sous le joueur (sinon elles couvrent le flop) */
-@media (orientation:landscape) and (max-height:560px){#sim .seat.L .bet.sm-cb,#sim .seat.R .bet.sm-cb{transform:translateY(6px)}}
+@media (orientation:landscape) and (max-height:560px){#sim .seat.L .bet.sm-cb{transform:translateY(6px)}
+  /* joueur de droite : montant à gauche des jetons, décalé vers le centre (le panneau des mises ne le cache plus) */
+  #sim .seat.R .bet.sm-cb{flex-direction:row-reverse;transform:translate(-44px,2px)}}
 #sim .sm-eqs{margin-top:12px;padding:10px 12px;border-radius:12px;background:#0007;border:1px solid #f2c14e55}
 #sim .sm-eqt{margin:0 0 8px;font:700 .8rem var(--font-body);color:#f2c14e;text-transform:uppercase;letter-spacing:.05em}
 #sim .sm-eqg{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(var(--c),minmax(0,1fr));gap:6px 6px;align-items:center;font-size:.8rem}
