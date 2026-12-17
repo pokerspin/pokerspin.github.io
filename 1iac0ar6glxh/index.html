@@ -1669,7 +1669,7 @@ I18N.en.r=[
    Gratuit : 20 mains d'entraînement par jour. Ranges, Erreurs, Screenshot, CEV et Leak Finder réservés aux abonnés.
    L'appli Android expose window.AndroidBilling (query, buy, manage) et répond par window.__billingCb(json).
    Sans ce pont (version directe avec clé), tout reste ouvert comme avant. */
-Object.assign(I18N.en.t,{"Accès complet":"Full access","Le plus avantageux":"Best value","J'ai un code bêta-testeur":"I have a beta tester code","Code bêta-testeur":"Beta tester code","Tu as participé à la bêta ? Envoie-moi une demande sur le Discord Poker Spin Trainer, avec le code de ton appareil ci-dessous. Tu recevras ton code bêta-testeur, à saisir ici.":"Did you take part in the beta? Send me a request on the Poker Spin Trainer Discord, with your device code below. You will receive your beta tester code, to enter here.","Code de ton appareil":"Your device code","Touche le code pour le copier":"Tap the code to copy it","Code copié":"Code copied","Ouvrir le Discord":"Open Discord","Ton code bêta-testeur":"Your beta tester code","Activer":"Activate","Vérification en ligne…":"Checking online…","Code non valable sur cet appareil. Vérifie qu'il est bien recopié et fait pour le code de ton appareil.":"This code is not valid on this device. Check that it is copied correctly and made for your device code.","Ce code a été annulé.":"This code has been cancelled.","Ce code n'est pas encore autorisé. Demande sur Discord qu'on l'active, puis touche Activer.":"This code is not activated yet. Ask on Discord to activate it, then tap Activate.","Pas de connexion internet. Connecte-toi puis touche Activer : le code doit être vérifié en ligne.":"No internet connection. Connect, then tap Activate: the code must be checked online.","Accès bêta-testeur actif. Merci pour ton aide !":"Beta tester access active. Thanks for your help!","Annuel":"Yearly","Mensuel":"Monthly","par an · soit 2,50 €/mois":"per year · that's €2.50/month","par mois":"per month","Abonnement renouvelé automatiquement. Tu peux l'annuler à tout moment dans Google Play.":"Renews automatically. You can cancel anytime in Google Play.","S'abonner →":"Subscribe →","Essai gratuit terminé":"Free trial ended","Essai gratuit terminé.":"Free trial ended.","Essai gratuit : dernier jour":"Free trial: last day","Essai gratuit : dernier jour.":"Free trial: last day.","Ton essai gratuit de 14 jours est terminé. Abonne-toi pour retrouver toute l'appli.":"Your 14-day free trial has ended. Subscribe to get the whole app back.","Entraînement illimité, 93 spots de 5 à 25 BB":"Unlimited training, 93 spots from 5 to 25 BB",
+Object.assign(I18N.en.t,{"Accès complet":"Full access","Le plus avantageux":"Best value","J'ai un code bêta-testeur":"I have a beta tester code","Code bêta-testeur":"Beta tester code","Tu as participé à la bêta ? Envoie-moi une demande sur le Discord Poker Spin Trainer, avec le code de ton appareil ci-dessous. Tu recevras ton code bêta-testeur, à saisir ici.":"Did you take part in the beta? Send me a request on the Poker Spin Trainer Discord, with your device code below. You will receive your beta tester code, to enter here.","Code de ton appareil":"Your device code","Touche le code pour le copier":"Tap the code to copy it","Code copié":"Code copied","Ouvrir le Discord":"Open Discord","Ton code bêta-testeur":"Your beta tester code","Activer":"Activate","Vérification en ligne…":"Checking online…","Code non valable sur cet appareil. Vérifie qu'il est bien recopié et fait pour le code de ton appareil.":"This code is not valid on this device. Check that it is copied correctly and made for your device code.","Ce code a été annulé.":"This code has been cancelled.","Ce code n'est pas encore autorisé. Demande sur Discord qu'on l'active, puis touche Activer.":"This code is not activated yet. Ask on Discord to activate it, then tap Activate.","Pas de connexion internet. Connecte-toi puis touche Activer : le code doit être vérifié en ligne.":"No internet connection. Connect, then tap Activate: the code must be checked online.","Accès bêta-testeur actif. Merci pour ton aide !":"Beta tester access active. Thanks for your help!","Annuel":"Yearly","Mensuel":"Monthly","par an · soit 3,33 €/mois":"per year · that's €3.33/month","À vie":"Lifetime","paiement unique":"one-time payment","Abonnements renouvelés automatiquement, annulables à tout moment dans Google Play. À vie : un seul paiement, accès pour toujours.":"Subscriptions renew automatically and can be cancelled anytime in Google Play. Lifetime: a single payment, access forever.","Accès à vie actif. Merci !":"Lifetime access active. Thank you!","Aucun achat trouvé sur ce compte Google.":"No purchase found on this Google account.","par mois":"per month","Abonnement renouvelé automatiquement. Tu peux l'annuler à tout moment dans Google Play.":"Renews automatically. You can cancel anytime in Google Play.","S'abonner →":"Subscribe →","Essai gratuit terminé":"Free trial ended","Essai gratuit terminé.":"Free trial ended.","Essai gratuit : dernier jour":"Free trial: last day","Essai gratuit : dernier jour.":"Free trial: last day.","Ton essai gratuit de 14 jours est terminé. Abonne-toi pour retrouver toute l'appli.":"Your 14-day free trial has ended. Subscribe to get the whole app back.","Entraînement illimité, 93 spots de 5 à 25 BB":"Unlimited training, 93 spots from 5 to 25 BB",
 "Toutes les ranges, main par main":"Every range, hand by hand","Révision de tes erreurs":"Review of your mistakes","Lecture de tes screenshots de table":"Reading of your table screenshots",
 "Suivi CEV et Leak Finder sur tes historiques":"CEV tracking and Leak Finder on your hand histories","par an":"per year","soit 2,50 €/mois · 7 jours gratuits":"that's €2.50/month · 7 days free",
 "Essayer 7 jours gratuits":"Try 7 days free","S'abonner":"Subscribe","Restaurer mes achats":"Restore purchases","Plus tard":"Later","Tout débloquer →":"Unlock everything →","Tout débloquer":"Unlock everything",
@@ -1704,7 +1704,7 @@ window.PST_PAY=(()=>{
   /* Play Store, deux modèles (l'interrupteur ADS_ON est dans build.gradle) :
      - pub éteinte : pas d'essai, abonnement pour tout ouvrir ;
      - pub allumée : gratuit avec pub, une pub regardée = 1 heure d'accès complet.
-     Abonnement Google Play pst_annuel (« mensuel » 5 €/mois ou « annuel » 30 €/an) : tout ouvert, sans pub.
+     Abonnement Google Play pst_annuel (« mensuel » 10 €/mois ou « annuel » 40 €/an) ou achat unique pst_vie (80 €, à vie) : tout ouvert, sans pub.
      Aperçu navigateur du mode pub : ?play&ads */
   /* mode pub (déc. 2026) : une pub regardée = 5 minutes de « version d'essai » : toute l'appli est ouverte SAUF les ranges
      de 5 à 15 BB (réservées à la version complète). Au bout des 5 minutes on coupe tout, même en pleine partie :
@@ -1743,15 +1743,15 @@ window.PST_PAY=(()=>{
     LOCK.forEach(w=>{const b=$('tab-'+w);if(b)b.classList.toggle('locked',!open&&a<=0)});
     if(!open&&a<=0&&wasA){wasA=false;cut()}if(a>0)wasA=true;
     const f=$('free-left');if(f){f.hidden=pro.active||betaOk;$('fl-n').textContent=a>0?'Version d\'essai : encore '+Math.max(1,Math.ceil(a/6e4))+' min':'Une pub = 5 min de version d\'essai';$('fl-b').textContent='Tout débloquer →'}
-    const s=$('pay-set');if(s){s.hidden=false;$('pay-set-d').textContent=pro.active?'Accès complet actif. Merci !':betaOk?'Accès bêta-testeur actif. Merci pour ton aide !':'Version gratuite : une pub = 5 minutes de version d\'essai (tout sauf les ranges 5 à 15 BB). Tout débloquer avec la version complète.';
-      $('pay-set-b').textContent=pro.active?'Gérer mon abonnement':'S\'abonner';$('pay-set-b').hidden=betaOk&&!pro.active}
-    if(pro.py)$('pay-py').textContent=pro.py;if(pro.pm)$('pay-pm').textContent=pro.pm}
+    const s=$('pay-set');if(s){s.hidden=false;$('pay-set-d').textContent=pro.active?(pro.life?'Accès à vie actif. Merci !':'Accès complet actif. Merci !'):betaOk?'Accès bêta-testeur actif. Merci pour ton aide !':'Version gratuite : une pub = 5 minutes de version d\'essai (tout sauf les ranges 5 à 15 BB). Tout débloquer avec la version complète.';
+      $('pay-set-b').textContent=pro.active?'Gérer mon abonnement':'S\'abonner';$('pay-set-b').hidden=(betaOk&&!pro.active)||!!pro.life}
+    if(pro.py)$('pay-py').textContent=pro.py;if(pro.pm)$('pay-pm').textContent=pro.pm;if(pro.pl)$('pay-pl').textContent=pro.pl}
   function paintTrial(){const n=trialLeft(),open=pro.active||betaOk||n>0;
     LOCK.forEach(w=>{const b=$('tab-'+w);if(b)b.classList.toggle('locked',!open)});
     const f=$('free-left');if(f){f.hidden=pro.active||betaOk;$('fl-n').textContent='Version complète';$('fl-b').textContent='S\'abonner →'}
-    const s=$('pay-set');if(s){s.hidden=false;$('pay-set-d').textContent=pro.active?'Accès complet actif. Merci !':betaOk?'Accès bêta-testeur actif. Merci pour ton aide !':'Abonne-toi pour tout débloquer.';
-      $('pay-set-b').textContent=pro.active?'Gérer mon abonnement':'S\'abonner';$('pay-set-b').hidden=betaOk&&!pro.active}
-    if(pro.py)$('pay-py').textContent=pro.py;if(pro.pm)$('pay-pm').textContent=pro.pm}
+    const s=$('pay-set');if(s){s.hidden=false;$('pay-set-d').textContent=pro.active?(pro.life?'Accès à vie actif. Merci !':'Accès complet actif. Merci !'):betaOk?'Accès bêta-testeur actif. Merci pour ton aide !':'Abonne-toi pour tout débloquer.';
+      $('pay-set-b').textContent=pro.active?'Gérer mon abonnement':'S\'abonner';$('pay-set-b').hidden=(betaOk&&!pro.active)||!!pro.life}
+    if(pro.py)$('pay-py').textContent=pro.py;if(pro.pm)$('pay-pm').textContent=pro.pm;if(pro.pl)$('pay-pl').textContent=pro.pl}
   const WHY={view:'Les ranges complètes',err:'La révision de tes erreurs',shots:'La lecture des screenshots',res:'Le suivi CEV de tes tournois',leak:'Le Leak Finder',rev:'Le Replay de tes mains'};
   function show(why){const w=$('pay');if(!w)return;const a=adLeft();
     $('pay-ad').hidden=$('pay-or').hidden=!ADS;
@@ -1792,18 +1792,18 @@ window.PST_PAY=(()=>{
   function hide(){const w=$('pay');if(w)w.hidden=true}
   window.__billingCb=j=>{try{const o=typeof j==='string'?JSON.parse(j):j;
     if(o.error){const m=$('pay-msg');if(m)m.textContent=o.error==='cancel'?'':o.error==='offline'?'Pas de connexion à Google Play. Réessaie dans un instant.':'Le paiement n\'a pas abouti. Réessaie.';return}
-    if('active'in o)pro.active=!!o.active;if(o.priceM)pro.pm=o.priceM;if(o.priceY)pro.py=o.priceY;
+    if('active'in o)pro.active=!!o.active;if('life'in o)pro.life=!!o.life;if(o.priceM)pro.pm=o.priceM;if(o.priceY)pro.py=o.priceY;if(o.priceL)pro.pl=o.priceL;
     try{localStorage.setItem(LSP,JSON.stringify(pro))}catch(e){}
-    paint();if(pro.active)hide();else if(o.restored){const m=$('pay-msg');if(m)m.textContent='Aucun abonnement trouvé sur ce compte Google.'}}catch(e){}};
+    paint();if(pro.active)hide();else if(o.restored){const m=$('pay-msg');if(m)m.textContent='Aucun achat trouvé sur ce compte Google.'}}catch(e){}};
   function buy(plan){$('pay-msg').textContent='';if(B&&B.buyPlan)B.buyPlan(plan);else if(B)B.buy();else $('pay-msg').textContent='Aperçu : le paiement Google Play s\'ouvre ici.'}
   function start(){if(!on)return;document.documentElement.classList.add('pst-play');begin();
-    $('pay-y').onclick=()=>buy('annuel');$('pay-m').onclick=()=>buy('mensuel');
+    $('pay-y').onclick=()=>buy('annuel');$('pay-m').onclick=()=>buy('mensuel');$('pay-l').onclick=()=>buy('vie');
     $('pay-restore').onclick=()=>{$('pay-msg').textContent='Recherche de ton abonnement…';if(B)B.query(true);else setTimeout(()=>__billingCb({restored:true,active:false}),400)};
     $('pay-later').onclick=hide;$('pay-ad').onclick=watchAd;
     /* RGPD : lien pour revoir ses choix de confidentialité des pubs, dans Personnalisation */
     try{if(ADS&&AD&&AD.hasPrivacy&&AD.hasPrivacy()&&$('pay-set')){const b=document.createElement('button');b.className='pay-link';b.id='ad-privacy';b.textContent='Choix de confidentialité (pubs)';b.onclick=()=>AD.privacy();$('pay-set').appendChild(b)}}catch(e){}
     $('free-left').onclick=()=>show('free');
-    $('pay-set-b').onclick=()=>{if(pro.active){if(B&&B.manage)B.manage()}else show('free')};
+    $('pay-set-b').onclick=()=>{if(pro.active){if(pro.life)return;if(B&&B.manage)B.manage()}else show('free')};
     paint();arm();if(B)B.query(false);
     setTimeout(()=>{if(!free())show('end')},600);setInterval(paint,30000);
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){paint();if(B)B.query(false)}})}
@@ -5671,10 +5671,11 @@ updateSum();renderStats();ERR.sync();ERR.badge();newHand();dsGauge(st.streak||0,
     <button class="pay-ad" id="pay-ad" hidden><span class="pa-i">▶</span><span><b>Regarder une pub</b><small>Version d'essai pendant 5 minutes</small></span></button>
     <p class="pay-or" id="pay-or">ou sans pub, avec l'abonnement</p>
     <div class="pay-plans">
-      <button class="pay-plan best" id="pay-y"><i>Le plus avantageux</i><span class="pp-n">Annuel</span><b id="pay-py">30,00 €</b><span class="pp-s">par an · soit 2,50 €/mois</span></button>
-      <button class="pay-plan" id="pay-m"><span class="pp-n">Mensuel</span><b id="pay-pm">5,00 €</b><span class="pp-s">par mois</span></button>
+      <button class="pay-plan" id="pay-m"><span class="pp-n">Mensuel</span><b id="pay-pm">10,00 €</b><span class="pp-s">par mois</span></button>
+      <button class="pay-plan best" id="pay-y"><i>Le plus avantageux</i><span class="pp-n">Annuel</span><b id="pay-py">40,00 €</b><span class="pp-s">par an · soit 3,33 €/mois</span></button>
+      <button class="pay-plan" id="pay-l"><span class="pp-n">À vie</span><b id="pay-pl">80,00 €</b><span class="pp-s">paiement unique</span></button>
     </div>
-    <p class="pay-small">Abonnement renouvelé automatiquement. Tu peux l'annuler à tout moment dans Google Play.</p>
+    <p class="pay-small">Abonnements renouvelés automatiquement, annulables à tout moment dans Google Play. À vie : un seul paiement, accès pour toujours.</p>
     <p class="lic-err" id="pay-msg" role="alert"></p>
     <div class="pay-b2"><button class="pay-link" id="pay-restore">Restaurer mes achats</button><button class="pay-link" id="pay-later">Plus tard</button></div>
     <button class="pay-link pay-beta" id="pay-beta">J'ai un code bêta-testeur</button>
@@ -5783,11 +5784,11 @@ body.deck2 #sm-multi .mt-c.d{color:#d11f2e}body.deck2 #sm-multi .mt-c.c{color:#1
 .pay-price b{font:900 2.1rem/1 "Cinzel","DejaVu Serif",Georgia,serif;color:#f3d27a}
 .pay-price span{font-size:.95rem;color:#d6e6dc}
 .pay-month{margin:4px 0 14px;font:600 .9rem var(--font-body);color:#f3e2b0}
-.pay-plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;border-top:1px solid rgba(255,255,255,.14);padding-top:14px}
+.pay-plans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;border-top:1px solid rgba(255,255,255,.14);padding-top:14px}
 .pay-plan{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:16px 8px 12px;border-radius:14px;cursor:pointer;
   background:linear-gradient(180deg,#f1d27d,#c99a3a);color:#1d2a20;border:0;box-shadow:0 4px 0 #8a6622,0 6px 10px rgba(0,0,0,.35);font-family:var(--font-body)}
 .pay-plan .pp-n{font:800 .78rem var(--font-body);text-transform:uppercase;letter-spacing:.06em}
-.pay-plan b{font:900 1.45rem/1.1 "Cinzel","DejaVu Serif",Georgia,serif}
+.pay-plan b{font:900 1.2rem/1.1 "Cinzel","DejaVu Serif",Georgia,serif}
 .pay-plan .pp-s{font-size:.72rem;font-weight:600;line-height:1.25}
 .pay-plan i{position:absolute;top:-9px;left:50%;transform:translateX(-50%);white-space:nowrap;font:800 .62rem var(--font-body);font-style:normal;
   padding:2px 8px;border-radius:999px;background:#1d2a20;color:#f3d27a;border:1px solid #f3d27a}
