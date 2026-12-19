@@ -927,7 +927,10 @@ body:not(.noanim) #sim .sm-banner.pop{animation:smPop .9s cubic-bezier(.2,.9,.3,
 #sim .sm-ctl{display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(0,1.45fr);gap:8px;margin-top:10px;align-items:stretch}
 #sim .sm-ctl.np{grid-template-columns:1fr}
 #sim .sm-info{display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0}
-#sim .sm-info .sm-timer,#sim .sm-info .sm-odds{margin:0}#sim .sm-info .sm-odds{font-size:.8rem}
+#sim .sm-info .sm-timer,#sim .sm-info .sm-odds{margin:0}
+#sim .sm-info .sm-odds{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 10px;border-radius:12px;border:2px solid #f2c14e;background:linear-gradient(180deg,#2e2510,#171207);box-shadow:0 0 0 1px #0008,0 0 16px rgba(242,193,78,.35);font-size:.8rem;line-height:1.2;color:#f3ead2;text-align:center}
+#sim .sm-info .sm-odds b{font:900 2.1rem/1 var(--font-mono);color:#f6d77d;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+@media (max-width:520px),(max-height:560px){#sim .sm-info .sm-odds{padding:5px 6px;gap:1px;font-size:.68rem;border-radius:10px}#sim .sm-info .sm-odds b{font-size:1.5rem}}
 #sim .sm-pad{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 #sim .sm-pv{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;padding:4px 2px;border-radius:10px;border:1px solid #ffffff1f;background:linear-gradient(180deg,#2b3644,#19202a);color:#fff;line-height:1.1;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff14}
 #sim .sm-pv b{font:800 .98rem var(--font-mono)}#sim .sm-pv small{font:700 .68rem var(--font-body);opacity:.72;letter-spacing:.04em;text-transform:uppercase}
@@ -5569,7 +5572,8 @@ const SIM=(()=>{
       rz=`<button class="sm-ab sm-rz" data-a="raise:custom" id="sm-cust">${lbl(G.cv)}</button>`;G.cLbl=lbl;G.cMin=g.minTo;G.cMax=g.max}
     const call=g.toCall>0?`<button class="sm-ab" data-a="call"><b>${bbs(Math.min(g.toCall,P(0).stack))}</b><small>${g.toCall>=P(0).stack?'CALL ALL-IN':'CALL'}</small></button>`:`<button class="sm-ab" data-a="check"><b>CHECK</b></button>`;
     const odds=H.street>0&&g.toCall>0?Math.round(100*Math.min(g.toCall,P(0).stack)/(pot+Math.min(g.toCall,P(0).stack))):0;
-    const info=(odds?tx(`<p class="sm-odds">Pour suivre, il te faut au moins <b>${odds} %</b> d'équité.</p>`,`<p class="sm-odds">To call, you need at least <b>${odds}%</b> equity.</p>`):'');
+    /* rappel d'équité : encadré doré, le pourcentage en grand */
+    const info=(odds?tx(`<p class="sm-odds"><span>Pour suivre, il te faut au moins</span><b>${odds} %</b><span>d'équité</span></p>`,`<p class="sm-odds"><span>To call, you need at least</span><b>${odds}%</b><span>equity</span></p>`):'');
     return `<div class="sm-ctl${pad?'':' np'}"><div class="sm-info">${info}</div>${sl}${pad}</div><div class="sm-main">${g.toCall>0?'<button class="sm-ab" data-a="fold"><b>FOLD</b></button>':''}${call}${rz}</div>`}
   /* ---------- multijoueur : salon et tables sur le serveur Cloudflare (le serveur distribue les cartes) ---------- */
   const MP_URL=(()=>{try{return localStorage.getItem('spin-mp-url')||''}catch(e){return''}})()||'wss://spin-multi.frkevin75.workers.dev/ws';
