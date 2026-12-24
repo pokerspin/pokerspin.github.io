@@ -1662,6 +1662,43 @@ body.ds .ds-gauge.full .jp{left:-14px;transform:none;top:-30px;padding:4px 10px;
 @media (orientation:landscape) and (max-height:520px){body.ds #train .room{padding-left:64px}}
 body.ds .ds-toast.top{max-width:86%;white-space:normal;text-align:center}
 body.ds .ds-toast.top span{font-size:1.2rem;line-height:1.2}
+/* ================= style « table » (déc. 2026) : boutons dorés en relief, bandeau de correction, barre de série ================= */
+body.ds.sk-tb #train .ds-gauge{display:none}
+body.ds.sk-tb #train .room{padding-left:40px}
+@media (max-width:600px){body.ds.sk-tb #train .room{padding-left:12px;padding-right:12px}}
+body.ds.sk-tb #train .room{position:relative}
+.tb-bar{display:flex;align-items:center;gap:12px;margin:-30px 0 40px;background:rgba(0,0,0,.35);border:1px solid rgba(232,190,96,.28);border-radius:14px;padding:9px 12px;position:relative;z-index:4}
+.tb-bar .n{font:700 italic 2.1rem/.9 var(--font-display);color:var(--gold,#f1cd70);min-width:46px;text-align:center;transition:transform .2s}
+.tb-bar .n.pop{animation:dsPop .4s var(--spring,ease)}
+.tb-bar .t{flex:1;min-width:0;font:500 .78rem/1.3 var(--font-body);color:#cfe0d4}.tb-bar .t b{color:#fff;font-weight:700}
+.tb-bar .pb{height:8px;border-radius:9px;background:rgba(0,0,0,.45);overflow:hidden;margin-top:6px}
+.tb-bar .pb i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#d99a2b,#ffe08a);transition:width .4s}
+.tb-bar .m{font-size:1.6rem;line-height:1}
+.tb-ban{position:absolute;left:12px;right:12px;top:12px;z-index:9;border-radius:16px;padding:12px 16px;color:#fff;box-shadow:0 14px 30px rgba(0,0,0,.6);transform:translateY(-160%);opacity:0;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .25s;pointer-events:none}
+.tb-ban.on{transform:none;opacity:1}
+.tb-ban.ok{background:linear-gradient(180deg,#14894a,#0d6436)}.tb-ban.mix{background:linear-gradient(180deg,#b98516,#8a600c)}.tb-ban.ko{background:linear-gradient(180deg,#b02a20,#861d16)}
+.tb-ban b.h{display:block;font:700 italic 1.65rem/1 var(--font-display);text-transform:uppercase;letter-spacing:.01em;margin-bottom:4px}
+.tb-ban span{font:500 .86rem/1.35 var(--font-body)}.tb-ban span b{font-weight:800}
+body.ds.sk-tb #train .ans,body.ds.sk-tb #train .ans:disabled{background:linear-gradient(180deg,#ffe08a,#d99a2b);color:#1d1404;border:0;border-radius:14px;
+  box-shadow:0 4px 0 #8a5a12,0 8px 16px rgba(0,0,0,.4);font:700 italic 1.08rem/1.15 var(--font-display);text-transform:uppercase;letter-spacing:.01em;opacity:1}
+body.ds.sk-tb #train .ans:hover:not(:disabled){background:linear-gradient(180deg,#ffe89f,#e3a73a)}
+body.ds.sk-tb #train .ans:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #8a5a12,0 3px 8px rgba(0,0,0,.4)}
+body.ds.sk-tb #train .ans.tb-f,body.ds.sk-tb #train .ans.tb-f:disabled{background:linear-gradient(180deg,#5b6b62,#3a4740);color:#fff;box-shadow:0 4px 0 #1e2622,0 8px 16px rgba(0,0,0,.4)}
+body.ds.sk-tb #train .ans kbd{color:inherit;border:0;background:rgba(0,0,0,.14);font:700 .72rem var(--font-body);font-style:normal;padding:2px 7px}
+body.ds.sk-tb #train .ans .sw{box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+body.ds.sk-tb #train .ans.ok{background:linear-gradient(180deg,#5cf0a0,#1d8a4b)!important;color:#06200f!important;box-shadow:0 4px 0 #0d4a26,0 0 18px rgba(79,209,139,.5)!important}
+body.ds.sk-tb #train .ans.ko{background:linear-gradient(180deg,#ff8a7e,#b0281e)!important;color:#fff!important;box-shadow:0 4px 0 #5e140e!important}
+body.ds.sk-tb #train .ans:disabled:not(.ok):not(.ko){filter:saturate(.6) brightness(.85)}
+/* style « table » : cartes comme sur le site (chiffre à empattements, grand symbole, filigrane au centre, légère inclinaison) */
+body.ds.sk-tb #train .felt .pc{position:relative;width:56px;height:78px;border-radius:10px;padding:5px 7px;font-family:Georgia,"Times New Roman",serif;box-shadow:0 10px 22px rgba(0,0,0,.5),inset 0 0 0 1px rgba(0,0,0,.06)}
+body.ds.sk-tb:not(.cardfull) #train .felt .pc{background:linear-gradient(180deg,#fff,#eceeea)}
+body.ds.sk-tb #train .felt .pc .r{font-size:1.55rem;font-weight:700;line-height:1}
+body.ds.sk-tb #train .felt .pc .s{font-size:1.45rem}
+body.ds.sk-tb #train .felt .pc::after{content:attr(data-s);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.1rem;opacity:.12;pointer-events:none}
+body.ds.sk-tb #train .felt .pc:first-child{rotate:-7deg}
+body.ds.sk-tb #train .felt .pc+.pc{rotate:7deg}
+body.ds.sk-tb.cardbig #train .felt .pc::after{display:none}
+@media (min-width:700px){body.ds.sk-tb #train .felt .pc{width:66px;height:92px}body.ds.sk-tb #train .felt .pc .r{font-size:1.85rem}body.ds.sk-tb #train .felt .pc .s{font-size:1.75rem}body.ds.sk-tb #train .felt .pc::after{font-size:2.6rem}}
 </style>
 </head>
 <body class="feltbg ds th-club">
@@ -1918,7 +1955,7 @@ Object.assign(I18N.en.t,{"Ranges 20 et 25 BB pendant 5 minutes":"20 and 25 BB ra
   "Regarde une courte pub pour voir les ranges 20 et 25 BB pendant 5 minutes. Pour tout débloquer, prends la version complète.":"Watch a short ad to see the 20 and 25 BB ranges for 5 minutes. To unlock everything, get the full version.",
   "Version gratuite : une pub = 5 minutes pour voir les ranges 20 et 25 BB. Tout le reste avec la version complète.":"Free version: one ad = 5 minutes to see the 20 and 25 BB ranges. Everything else with the full version."});
 I18N.en.r.unshift([/^Version d'essai : encore (\d+) min$/,'Trial version: $1 min left'],[/^Version d'essai : encore (\d+) min\. Pour tout débloquer sans pub \(et les ranges 5 à 15 BB\), prends la version complète\.$/,'Trial version: $1 min left. To unlock everything without ads (and 5 to 15 BB ranges), get the full version.'],[/^Ranges 20 et 25 BB : encore (\d+) min$/,'20 and 25 BB ranges: $1 min left'],[/^🔒 (\d+) BB$/,'🔒 $1 BB'],[/^Ranges 20 et 25 BB débloquées : encore (\d+) min\. Pour tout débloquer \(ranges 5 à 15 BB, entraînement, Simulation, CEV…\), prends la version complète\.$/,'20 and 25 BB ranges unlocked: $1 min left. To unlock everything (5 to 15 BB ranges, training, Simulation, CEV…), get the full version.']);
-Object.assign(I18N.en.t,{"🏆 Publier mes réussites dans le salon #challenge du Discord": "🏆 Post my achievements in the Discord #challenge channel", "🏆 Publier mes réussites sur le Discord": "🏆 Post my achievements on Discord", "Salon #challenge : tes profondeurs validées, tes spots acquis et le classement du lundi, avec ton pseudo. Visible par tous les membres du Discord.": "#challenge channel: your validated depths, acquired spots and Monday's leaderboard, with your nickname. Visible to all Discord members."});
+Object.assign(I18N.en.t,{"🏆 Publier mes réussites dans le salon #challenge du Discord": "🏆 Post my achievements in the Discord #challenge channel", "🏆 Publier mes réussites sur le Discord": "🏆 Post my achievements on Discord", "Salon #challenge : tes paliers, tes profondeurs validées, tes spots acquis et le classement du lundi, avec ton pseudo. Visible par tous les membres du Discord.": "#challenge channel: your levels, validated depths, acquired spots and Monday's leaderboard, with your nickname. Visible to all Discord members."});
 Object.assign(I18N.en.t,{"Partage": "Sharing", "Ton pseudo, ce que voient les coachs, et l'envoi de ton historique de mains ou de ta progression.": "Your nickname, what coaches can see, and sending your hand history or your progress.", "Ton pseudo": "Your nickname", "Les coachs peuvent voir ma progression": "Coaches can see my progress", "Seulement tes pourcentages préflop par spot, avec ton pseudo. Jamais tes mains.": "Only your preflop percentages per spot, with your nickname. Never your hands.", "Politique de confidentialité": "Privacy policy", "Effacer mes données du serveur": "Delete my data from the server", "Touche encore pour tout effacer": "Tap again to delete everything", "Partager mon historique de mains": "Share my hand history", "Partager ma progression": "Share my progress", "Voir la progression d'un joueur": "View a player's progress", "Bienvenue !": "Welcome!", "Choisis ton pseudo": "Choose your nickname", "Écris ton prénom ou ton pseudo": "Type your first name or nickname", "Touche pour choisir ton pseudo": "Tap to choose your nickname", "🔒 Tes données": "🔒 Your data", "J'accepte que les coachs voient ma progression": "I agree that coaches can see my progress", "Facultatif. Tu peux changer d'avis ou tout effacer à tout moment dans Réglages › Partage. Appli réservée aux 18 ans et plus.": "Optional. You can change your mind or delete everything at any time in Settings › Sharing. For ages 18 and over.", "Lire la politique de confidentialité": "Read the privacy policy", "C'est parti": "Let's go", "J'ai compris": "Got it", "Ce pseudo est déjà pris : choisis-en un autre.": "This nickname is already taken: choose another one.", "🔒 Ton pseudo ne peut plus être changé : c'est lui que suivent les coachs. Une faute de frappe ? Écris-nous sur Discord ou à pokerspintrainer@gmail.com.": "🔒 Your nickname can no longer be changed: it's what coaches follow. A typo? Write to us on Discord or at pokerspintrainer@gmail.com.", "Espace coach": "Coach area", "Progression d'un joueur": "Player progress", "Cet espace est réservé aux coachs. Entre ton code coach.": "This area is for coaches only. Enter your coach code.", "Valider": "Confirm", "Tape le pseudo du joueur": "Type the player's nickname", "Ouvrir un fichier de progression": "Open a progress file", "Changer de code coach": "Change coach code", "📁 Ouvrir un fichier de progression reçu": "📁 Open a progress file you received", "Je suis coach": "I'm a coach", "Code coach inconnu.": "Unknown coach code.", "Pas de connexion au serveur.": "No connection to the server.", "Chargement…": "Loading…", "Mise à jour le ": "Updated on "});
 Object.assign(I18N.en.t,{"Version d'essai pendant 5 minutes":"Trial version for 5 minutes","Une pub = 5 min de version d'essai":"One ad = 5 min trial version","🔒 Version d'essai":"🔒 Trial version","Les pubs attendent ton choix de confidentialité. Ferme et rouvre l'appli, puis réessaie.":"Ads are waiting for your privacy choice. Close and reopen the app, then try again.","Regarde une courte pub pour 5 minutes de version d'essai.":"Watch a short ad for a 5-minute trial.","Version d'essai débloquée · 5 min":"Trial version unlocked · 5 min","Tu n'auras pas tes 5 minutes de version d'essai.":"You won't get your 5-minute trial.","La pub a été fermée avant la fin : pas de version d'essai cette fois.":"The ad was closed before the end: no trial this time.","Les ranges de 5 à 15 BB sont réservées à la version complète.":"5 to 15 BB ranges are for the full version only.","Ta version d'essai de 5 minutes est terminée. Regarde une autre pub pour continuer, ou prends la version complète.":"Your 5-minute trial is over. Watch another ad to continue, or get the full version.","Regarde une courte pub pour profiter de la version d'essai pendant 5 minutes. Pour tout débloquer, prends la version complète.":"Watch a short ad to use the trial version for 5 minutes. To unlock everything, get the full version.","Version gratuite : une pub = 5 minutes de version d'essai (tout sauf les ranges 5 à 15 BB). Tout débloquer avec la version complète.":"Free version: one ad = 5-minute trial (everything except 5 to 15 BB ranges). Unlock everything with the full version.","🔒 Range réservée à la version complète":"🔒 Range for the full version only","Version complète":"Full version","Abonne-toi pour tout débloquer.":"Subscribe to unlock everything.","Abonne-toi pour débloquer toute l'appli.":"Subscribe to unlock the whole app."});
 window.PST_PAY=(()=>{
@@ -2063,7 +2100,7 @@ window.PST_PAY=(()=>{
     <div class="setrow col" id="share-set"><span><b>Partage</b><small>Ton pseudo, ce que voient les coachs, et l'envoi de ton historique de mains ou de ta progression.</small></span>
       <label class="sh-name"><span><b>Ton pseudo</b></span><input id="sh-name" type="text" maxlength="24" readonly placeholder="Touche pour choisir ton pseudo"><small id="sh-lock">🔒 Ton pseudo ne peut plus être changé : c'est lui que suivent les coachs. Une faute de frappe ? Écris-nous sur Discord ou à pokerspintrainer@gmail.com.</small></label>
       <label class="sh-consent"><input type="checkbox" id="sh-coach"><span><b>Les coachs peuvent voir ma progression</b><small>Seulement tes pourcentages préflop par spot, avec ton pseudo. Jamais tes mains.</small></span></label>
-      <label class="sh-consent"><input type="checkbox" id="sh-disc"><span><b>🏆 Publier mes réussites sur le Discord</b><small>Salon #challenge : tes profondeurs validées, tes spots acquis et le classement du lundi, avec ton pseudo. Visible par tous les membres du Discord.</small></span></label>
+      <label class="sh-consent"><input type="checkbox" id="sh-disc"><span><b>🏆 Publier mes réussites sur le Discord</b><small>Salon #challenge : tes paliers, tes profondeurs validées, tes spots acquis et le classement du lundi, avec ton pseudo. Visible par tous les membres du Discord.</small></span></label>
       <div class="sh-links"><button type="button" class="pay-link" id="sh-policy">Politique de confidentialité</button><button type="button" class="pay-link" id="sh-del">Effacer mes données du serveur</button></div>
       <div class="sh-b">
         <button class="ghost" id="bk-share"><i aria-hidden="true">🃏</i>Partager mon historique de mains</button>
@@ -2528,7 +2565,8 @@ if(typeof module!=='undefined')module.exports=HH;
 
 </script>
 <script>
-const DATA=[["OPEN","BTN",5,"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...AAAAAAAA.....AAAAAAAA.....AAAA.AAA.....AA....AA.....AA.....AA....AA......A....AA.......A...A.........A..A..........A.A...........A"],["OPEN","BTN",10,"CCCCCAAAAAAAAACAAAAAA.....AACAAAA......AAACAAA......AAAACAA......A....AAA.....A.....AA.....A......A.....A.......A....A........A...A.........A..A..........A.A...........A"],["OPEN","BTN",15,"CCCCCCCAAAAAACCCCCDD......CACCCDD......CAACCDD......CDDDCDD......ADDDDCD......A.....CD.....A......A.....A.......A....A........A...A.........A..A..........A.A...........A"],["OPEN","BTN",20,"CCCCCDDDDDDDDCCCDDDDDDDDDDCDCDDDDDDDDDDCDDCDDDD.....CDDDCDDD.....DDDDDCDD.....D.....CDD....D......CD....D.......CD...D........CD..D.........D..D..........D.D...........D"],["OPEN","BTN",25,"CCCCCDDDDDDDDCCCDDDDDDDDDDCDCDDDDDDDDDDCDDCDDDD.....CDDDCDDD.....DDDDDCDD.....D.....CDD....D......CD....D.......CD...D........CD..D.........D..D..........D.D...........D"],["OPEN","SB",5,"EAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...AAAAAAAAAA...AAAAAAAAAAA..AAAAAAAAAAA..AAAA.....AA..AAAA......A..AAAA.......A.AAAA........A"],["OPEN","SB",10,"[C50F50]CCCCCAAAAAAAA[C50F50]CCCCAAAA...ACCCCCAAAA...AAACCCAAA....AAAACCAAA....AAAAACAAA....AAA...AAA....AAA....AAA...A.......AA...A........A...A.........A..A..........A.A...........A"],["OPEN","SB",15,"CCCCCCAAAAAAAACCCCCA......ACCCCCA......AAACCC.......AAAACC.......AAA..CA......A.....C......A......A.....A.......A....A........A...A.........A..A..........A.A...........A"],["OPEN","SB",20,"CCCCCCCGGGGGGCCCCDGG......CDCDDGG......CDDCDGGG.....CDDDCGGG.....EHHHHCGG.....E....HCGG....E.....HCG....E.......AG...G........A...G.........A..G..........A.G...........A"],["OPEN","SB",25,"CCCCCCCGGGGGGCCCCDGG......CDCDDGG......CDDCDGGG.....CDDDCGGG.....EHHHHCGG.....E....HCGG....E.....HCG....E.......EG...G........E...G.........E..G..........E.G...........E"],["DEF","BB vs BTN",5,"IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII.....IIIIIIII.....IIIIIIII.....IIIIIIII.....II....II.....II.....I.....I.......I....I........I...I.........I..I..........I.I...........I"],["DEF","BB vs BTN",10,"HIIIIIIIIIIIIIHHHHHHHHHHHHIIIHHHHHHHHHHIIHIHHHHHHHHHIHHHIHHHHHHHHI....IHHHHHHHI.....IHHHHHHI......IHHHHHI.......IHHHHI........IHHHI.........IHHI..........IHI...........I"],["DEF","BB vs BTN",15,"JIIIIIIIIIIIIIJJJHHHHHHHHHIIJJHHHHHHHHHIIHJHHHHHHHHHIHHHJHHHHHHHHIHHHHIHHHHHHHIHHHHHIHHHHHHI....HHIHHHHHI.....HHIHHHHI.......HIHHHI........HIHHI..........IHI...........I"],["DEF","BB vs BTN",20,"JJJJJIIIIHHHHIJHHHHHHHHHHHIHJHHHHHHHHHHIHHJHHHHHHHHHIHHHJHHHHHHHHIHHHHJHHHHHHHIHHHHHIHHHHHHIH..HHHIHHHHHI.....HHIHHHHH......HHIHHHH.......HHIHHH..........IHH...........I"],["DEF","BB vs BTN",25,"JJJJJHHHHHHHHIJHHHHHHHHHHHIIJHHHHHHHHHHIHHJHHHHHHHHHIHHHJHHHHHHHHIHHHHJHHHHHHHIHHHHHIHHHHHHIH...HHIHHHHHI.....HHIHHHHH......HHIHHHH.......HHIHHH..........IHH...........I"],["DEF","SB vs BTN",5,"IIIIIIIIIIIIIIIIIII.......IIIIII.......IIIIII.......IIIIII.......I....I.......I.....I......I......I.....I.......I....I........I...I.........I..I..........I.I...........I"],["DEF","SB vs BTN",10,"HIIIIIIIIIIIIIIIIII.......IIIIII.......IIIII........II..I........I....I.......I.....I......I......I.....I.......I....I........I.............I............................"],["DEF","SB vs BTN",15,"HIIIIIIIIIIIIIHIIII.......IIIIII.......IIIIII.......II..II.......I....I.......I.....I.............I.............I.............I.............I.............I.............I"],["DEF","SB vs BTN",20,"JJJJIIIIII...IJJIII.......IIJIII.......I..JII.......I...JI.......I....I.............I.............I.............I.............I.............I.............I.............I"],["DEF","SB vs BTN",25,"JJJJIIIIIII..IJJIII.......IIJIII.......I..JII.......I...JI.......I....I.............I.............I.............I.............I.............I.............I.............I"],["DEF","BB vs SB",5,"IIIIIIIIIIIIIIIIIII.......IIIIII.......IIIIII.......IIIIII.......I....I.......I.....I......I......I.....I.......I....I........I...I.........I..I..........I.I...........I"],["DEF","BB vs SB",10,"HIIIIIIIIIIIIIHHHHHHHHHHHHIIIHHHHHHHHHHIIHIHHHHHHHHHIIHHIHHHHHHHHIHHHHIHHHHHHHIHHHHHIHHHHHHI.....HIHHHHHI.......IHHHHI........IHHHI.........IHHI..........IHI...........I"],["DEF","BB vs SB",15,"JIIIIIIHHHHHHIJHHHHHHHHHHHIHJHHHHHHHHHHIHHJHHHHHHHHHIHHHIHHHHHHHHIHHHHIHHHHHHHIHHHHHIHHHHHHIHHHHHHIHHHHHI......HIHHHHI.......HIHHHI........HIHHI..........IHI...........I"],["DEF","BB vs SB",20,"JJJJHHHHHHHHHIJHHHHHHHHHHHIHJHHHHHHHHHHIHHJHHHHHHHHHIHHHJHHHHHHHHIHHHHJHHHHHHHIHHHHHIHHHHHHIHHHHHHIHHHHHIHH.HHHHIHHHHIHH...HHHIHHHHHH....HHHIHHHHH.......HIHHHH.........I"],["DEF","BB vs SB",25,"JJJJHHHHHHHHHIJJHHHHHHHHHHIHJHHHHHHHHHHIHHJHHHHHHHHHIHHHJHHHHHHHHHHHHHJHHHHHHHHHHHHHIHHHHHHHHHHHHHIHHHHHHHH.HHHHIHHHHHHH...HHHIHHHHHH....HHHIHHHHH.....HHHIHHHH.........I"],["DEF","BB vs Open Bouton + SB",10,"IIIIIII......IIIII........IIIII........IHHIHH.......I...IH.......I....IH............I.............I......................................................................"],["DEF","BB vs Open Bouton + SB",15,"IIIIIIIIIIIIIIIIIIHH......IIIIIHH......IHHIIHHH.....IHHHIHHH.....I....IHH.....I.....IHH....I......IHH...I.......IHH..I........IH..I............I............I............"],["DEF","BB vs Open Bouton + SB",20,"JJJIIIIIIIIIIIJJIIIIHHHHHHIIJIIIIHHHHHHIIHIIIIHHHHHHIHHHIIIHHHHHHIHHHHIIHHHH..I....HIHHHH..I.....HIHHH..I......HIHH..I.......HIHH.I........HIH.I..........I.I...........I"],["DEF","BB vs Open Bouton + SB",25,"JJJJIIIIIIIIIIJIIIIIHHHHHHIIJIIIIHHHHHHIIHIIIIHHHHHHIIHHIIIHHHHHHIHHHHIIHHHHHHIHHHHHIIHHHHHI....HHIHHHHHI.....HHIHHHHI......HHIHHHH.......HHIHHH........HHIHH...........I"],["DEFLIMP","BB vs BTN Limp",5,"KKKKKKKKKKKKKKKKKKK.......KKKKKK.......KK.KK........KK..K........K....K.......K.....K......K......K.....K.......K....K........K...K.........K..K..........K.K...........K"],["DEFLIMP","BB vs BTN Limp",10,"LLLLLKKKKKKKKKLLLLKKKKMMMMKKLLLKKMMMMMMKKKLLKMMMMMMMKKKMLKMMMMMMMKKKMMLKKMMMMMKKMMMMKKMMMMMKMMMMMMKMMMMMKMMMMMMMKMMMMKMMMMMMMMKMMMKMMMMMMMMMKMMKMMMMMMMMMMKMKMMMMMMMMMMMK"],["DEFLIMP","BB vs BTN Limp",15,"LLLLLKKKKKKKK[K50N50]LLLLKKKMMMMM[K50N50][K50N50]L[K50M50][K50M50][K50M50][K50M50]MMMMMM[K50N50]KKL[K50M50][K50M50]MMMMMMM[K50N50]KMML[K50M50]MMMMMMMKKMMM[K50N50][K50M50]MMMMMMKMMMMM[K50N50][K50M50]MMMMMKMMMMMMKMMMMMKMMMMMMMKMMMMKMMMMMMMMKMMMKMMMMMMMMMKMMKMMMMMMMMMMKMKMMMMMMMMMMMK"],["DEFLIMP","BB vs BTN Limp",20,"LLNNNKKKKKKKKNLLLLMMMMMMMMNNLLLMMMMMMMMNNMNMMMMMMMMMNMMMNMMMMMMMMKMMMMNMMMMMMMKMMMMMKMMMMMMKMMMMMMKMMMMMKMMMMMMMKMMMMKMMMMMMMMKMMMKMMMMMMMMMKMMKMMMMMMMMMMKMKMMMMMMMMMMMK"],["DEFLIMP","BB vs BTN Limp",25,"LLNNNKKKK[K50M50][K50M50][K50M50][K50M50]NLLLLMMMMMMMMNNLLLMMMMMMMMNMMNLMMMMMMMMNMMMNMMMMMMMMKMMMMNMMMMMMMKMMMMMKMMMMMMKMMMMMMKMMMMMKMMMMMMMKMMMM[K50M50]MMMMMMMMKMMM[K50M50]MMMMMMMMMKMM[K50M50]MMMMMMMMMMKM[K50M50]MMMMMMMMMMMK"],["DEFLIMP","SB vs BTN Limp",5,"KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK....KKKKKKKHH....KKKKKKKHH....KKKHHKKHH....KK...HKKH....KK....HKH....KK......KH...KK.......KH..KK........K..KK.........K.KK..........K"],["DEFLIMP","SB vs BTN Limp",10,"LLLLLKKKKKKKKKLLLKKK......KKLLKKK......KKKLKKK......KKKKLKK......KKKKKKK......KKK..KK......K.....KK.....K.......K....K........K...K.........K..K..........K.K...........K"],["DEFLIMP","SB vs BTN Limp",15,"LLLLLKKKKKKKKKLLKKKH......KKLKKKH......KKHLKKHH.....KKHHKKHH.....KK...KKH.....K.....KKH....K......KH....K.......K....K........K...K.........K..K..........K.K...........K"],["DEFLIMP","SB vs BTN Limp",20,"LLLLLKKKKKKKKNLLLLHHHHHHHHNNLLLHHHHHHHHNHHLLHHHH....NHHHNHHHH....KHHHHNHHH....KHHHHHKHH....K.....HKHH...K......HKHH..K........KH..K.........K..K..........K.K...........K"],["DEFLIMP","SB vs BTN Limp",25,"LLLNNKKKKKKKKNLLLLHHHHHHHHNNLLLHHHHHHHHNHHLLHHHHHHHHNHHHNHHHH....KHHHHNHHH....KHHHHHKHHH...K.....HKHHH..K......HKHH..K........KHH.K.........KH.K..........K.K...........K"],["DEFLIMP","BB vs SB Limp",5,"MKKKKKKKKKKKKKMKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKMMMMMMMKKKKKMMMMMMMMKKKMMKMMMMMMMKKKMMMKMMMMMMKKKMMMMKMMMMMKKKMMMMMKMMMMKKKMMMMMMKMMMKKKMMMMMMMKMMKKKMMMMMMMMKMKKKMMMMMMMMMK"],["DEFLIMP","BB vs SB Limp",10,"LLLNN[N50K50]KKKKKKKNLNNN[N50K50]KKKKKKKNNLNN[N50K50]KKKKKKK[N50K50][N50K50][N50K50]L[N50M50][N50M50]MMMMMMM[N50K50][N50K50][N50K50]MN[N50M50]MMMMMMMKKKMMN[N50K50]MMMMMMKKKMMMN[N50K50]MMMMMKKKMMMMKMMMMMKKKMMMMMKMMMMKKKMMMMMMKMMMKKKMMMMMMMKMMKKKMMMMMMMMKMKKKMMMMMMMMMK"],["DEFLIMP","BB vs SB Limp",15,"LLLLLLKKKKKKKLLLLLOO[O50M50]MMMMMLLLLLOO[O50M50]MMMMM[L50K50]OOLLOOOMMMMM[L50K50]OOOLOOOMMMMMKOOMMLOOMMMMMKOOMMMLOMMMMMK[K50M50][K50M50]MMMMKMMMMMK[K50M50][K50M50]MMMMMKMMMMK[K50M50][K50M50]MMMMMMKMMMK[K50M50][K50M50]MMMMMMMKMMK[K50M50][K50M50]MMMMMMMMKMK[K50M50][K50M50]MMMMMMMMMK"],["DEFLIMP","BB vs SB Limp",20,"LLLLLLKKK[K50O50][K50O50][K50O50][K50O50]LLLLLO[O50M50][O50M50]MMMMMLLLOOOO[O50M50]MMMMMLOOLOOOOMMMMMLOOOLOOOMMMMMKOOMMLOOMMMMMK[O50M50][O50M50]MMMLOMMMMMKMMMMMMKMMMMMKMMMMMMMKMMMM[K50M50]MMMMMMMMKMMM[K50M50]MMMMMMMMMKMM[K50M50]MMMMMMMMMMKM[K50M50]MMMMMMMMMMMK"],["DEFLIMP","BB vs SB Limp",25,"LLLLLLOO[O50M50][O50M50][O50M50][O50M50][O50M50]LLLLOOOOMMMMMLOLOOOOOMMMMMLOOLOOOOMMMMMLOOOLOOOMMMMMKOOMMLOOMMMMMKOOMMMLOMMMMMKMMMMMMKMMMMMKMMMMMMMKMMMM[M50K50]MMMMMMMMKMMM[M50K50]MMMMMMMMMKMM[M50K50]MMMMMMMMMMKM[M50K50]MMMMMMMMMMMK"],["DEFLIMP","BB vs 2 Limp",5,"KKKKKKKKKKKKKKKKKKKKKKMMMMKKKKKKKMMMMMMKKKKKKMMMMMMMKKMMKKMMMMMMMKKMMMKMMMMMMMKKMMMMKMMMMMMKMMMMMMKMMMMMKMMMMMMMKMMMMKMMMMMMMMKMMMKMMMMMMMMMKMMKMMMMMMMMMMKMKMMMMMMMMMMMK"],["DEFLIMP","BB vs 2 Limp",10,"L[L50K50][L50K50][L50K50][L50K50]KKKKKKKKKL[L50K50][L50K50][L50K50]KKMMMMMMKKL[L50K50][L50K50]KKMMMMMMKKKL[L50K50]KMMMMMMMKKKMLKMMMMMMMKKKMMKMMMMMMMKMMMMMKMMMMMMKMMMMMMKMMMMMKMMMMMMMKMMMMKMMMMMMMMKMMMKMMMMMMMMMKMMKMMMMMMMMMMKMKMMMMMMMMMMMK"],["DEFLIMP","BB vs 2 Limp",15,"LNNNNNKKKKKKKNLNN[N50K50]KMMMMMMMN[N50K50]L[N50K50][N50K50]KMMMMMMMNKKN[N50K50]MMMMMMMMNKKMNMMMMMMMMKKMMMNMMMMMMMKMMMMMNMMMMMMKMMMMMMKMMMMMKMMMMMMMKMMMMKMMMMMMMMKMMMKMMMMMMMMMKMMKMMMMMMMMMMKMKMMMMMMMMMMMK"],["DEFLIMP","BB vs 2 Limp",20,"LNNNNKKKKKKKKNLNNNMMMMMMMMNNLNMMMMMMMMMNMMNMMMMMMMMMNMMMNMMMMMMMMKMMMMNMMMMMMMKMMMMMNMMMMMMKMMMMMMKMMMMMKMMMMMMMKMMMMKMMMMMMMMKMMMKMMMMMMMMMKMMKMMMMMMMMMMKMKMMMMMMMMMMMK"],["DEFLIMP","BB vs 2 Limp",25,"LNNNNKKKKKKKKNLNNNMMMMMMMMNNLNMMMMMMMMMNMMNMMMMMMMMMNMMMNMMMMMMMMKMMMMNMMMMMMMKMMMMMNMMMMMMKMMMMMMKMMMMMKMMMMMMMKMMMMKMMMMMMMMKMMMKMMMMMMMMMKMMKMMMMMMMMMMKMKMMMMMMMMMMMK"],["COS","BB vs BTN",5,"PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP....PPPPPPPPP....PPPPPPPPP....PPPPPPPPP....PPPPPPPPP....PPP....PP....PP......PP...P........P...P.........P..P..........P.P...........P"],["COS","BB vs BTN",10,"PPPPPPPPPPPPPPPPPPPP......PPPPPP.......PPPPPP.......PPP.P........PP...P.......P.....P......P......P.....P.......P....P........P...P.........P..P..........P.P...........P"],["COS","BB vs BTN",15,"PPPPPP.......PPPP.........PPP..........P..P.........P...P.............P.............P.............P.............P.............P.........................................."],["COS","BB vs BTN",20,"PPPPP........PPP..........P.P..........P..P.............P.............P.............P.............P.............P........................................................"],["COS","BB vs BTN",25,"PPPPP........PPP..........P.P..........P..P.............P.............P.............P.............P.............P........................................................"],["COS","SB vs BTN",5,"PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP....PPPPPPP......PPPPPPP......PPPP.PPP.....PP....PP.....PP.....P.....PP......P....P........P...P.........P..P..........P.P...........P"],["COS","SB vs BTN",10,"PPPPPPPPPPPPPPPPPPP.......PPPPP........PPPPP........PP..P........P....P.......P.....P......P......P.....P.......P....P........P.............P.............P.............P"],["COS","SB vs BTN",15,"PPPPP........PPPP.........PPP..........P..P.........P...P.............P.............P.............P.............P.............P.........................................."],["COS","SB vs BTN",20,"PPPPP........PPP..........P.P..........P..P.............P.............P.............P.............P.............P........................................................"],["COS","SB vs BTN",25,"PPPPP........PPP..........P.P..........P..P.............P.............P.............P.............P.............P........................................................"],["COS","BB vs SB",5,"PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP..PPPPPPPPPPP..PPPPPPPPPPP..PPPPPPPPPPP..PPPP.....PP..PPPP......P..PPPP.......P.PPPP........P"],["COS","BB vs SB",10,"PPPPPPPPPPPPPPPPPPPPP.....PPPPPPP......PPPPPP.......PPPPPP.......PPP..P.......PP....P......P......P.....P.......P....P........P...P.........P..P..........P.P...........P"],["COS","BB vs SB",15,"PPPPPPPPPPP..PPPPP........PPPPP........PP.PP........P...P........P....P.......P.....P......P......P.....P.......P.............P.............P............................"],["COS","BB vs SB",20,"PPPPP........PPP..........P.P..........P..P.........P...P.............P.............P.............P.............P.............P.........................................."],["COS","BB vs SB",25,"PPPPP........PPP..........P.P..........P..P.........P...P.............P.............P.............P.............P.............P.........................................."],["COS","BB vs 2 Shove",5,"PPPPPPPPPPPPPPPPPPPPPPPP..PPPPPPPPPP...PPPPPPPP.....PPPPPPPPP....PPPPPPPPP....P.....PPPP...P......PPP...P.......PPP..P........PP..P.........P..P..........P.P...........P"],["COS","BB vs 2 Shove",10,"PPPPPPPP.....PPPPPP.......PPPPPP.......PP.PPP.......P...PP.......P....PP............P.............P.............P.............P.............P.............P.............P"],["COS","BB vs 2 Shove",15,"PPPPP........PPP..........PPP..........P..P.............P.............P.............P.............P......................................................................"],["COS","BB vs 2 Shove",20,"PPPP.........PP...........P.P..........P..P.............P.............P.............P...................................................................................."],["COS","BB vs 2 Shove",25,"PPPP.........PP...........P.P..........P..P.............P.............P.............P...................................................................................."],["HU","BTN (SB)",5,"EAAAAAAAAAAAAAEAAAAAAAAAAAAAEAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHHHAAAAAAAAAAHHHAAAAAAAAAAHHHAAAAAAAAAAHHHAAAAHHHHHAHHHAAAAHHHHHHAHHAAAAH..HHHHAHAAAAH.......A"],["HU","BTN (SB)",7,"EEEAAAAAAAAAAAEEAAAAAAAAAAAAEAAAAAAAAAAAAAEAAAAAAAAAAAAAEAAAAHHHHAAAAAEAAAHHHHAAAAAAAAAHHHHAAAHHHHAAAHHHAAAHHHHHAAAHHAAAHHHHHHAAHHAAAHHHHHHHAHHAAAHHHHHHHHAHAAAHHHHHHHHHA"],["HU","BTN (SB)",10,"FEEEEEEAAAAAAAFEEEAAAAHHHHAAFEEAAAAHHHHAAAEAAAAHHHHHAAAAEAAAHHHHHAAAHHEAAHHHHHAAHHHHAAAHHHHAAHHHHHAAHHHHAAHHHHHHAHHHHA[A50H50]HHHHHHHAHHHA[A50H50]HHHHHHHHAHHA[A50H50]HHHHHHHHHAHA[A50H50]HHHHHHHHHHA"],["HU","BTN (SB)",12,"FCCCCCCAAAAAACFCCCC[A50H50]HHHHHHCCFCCC[A50H50]HHHHHHCAACCC[A50H50]HHHHHHCAAACC[A50H50]HHHHHHA[A50H50]HHHC[A50H50]HHHHHHAHHHHHC[A50H50]HHHHHAHHHHHHA[A50H50]HHHHAHHHHHHHAHHHHAHHHHHHHHAHHHAHHHHHHHHHAHHAHHHHHHHHHHAHAHHHHHHHHHHHA"],["HU","BTN (SB)",15,"CCCCCCCCAAAAACCCCCDD[D50H50]HHHHHCCCCCDD[D50H50]HHHHHCDDCDDD[D50H50]HHHHHCDDDCDD[D50H50]HHHHHADDDDCD[D50H50]HHHHHA[D50H50][D50H50][D50H50][D50H50][D50H50]C[D50H50]HHHHHAHHHHHHAHHHHHAHHHHHHHAHHHHAHHHHHHHHAHHHAHHHHHHHHHAHHAHHHHHHHHHHAHAHHHHHHHHHHHA"],["HU","BTN (SB)",20,"CCCCCQDDDDDDDCCCCQQDDDHHHHCCCQQQDDDHHHHCDDCQQDDDHHHHCDDDCQDDDHHHHDDDDDCDDDHHHHDDDDDDCDDHHHHDDDDDDDCDDHHHDHHHHHHHADDHHDHHHHHHHHADHHDHHHHHHHHHAHHDHHHHHHHHHHAHDHHHHHHHHHHHA"],["HU","BTN (SB)",25,"CCCCCQDDDDDDDCCCCQQDDDHHHHCCCQQQDDDHHHHCDDCQQDDDHHHHCDDDCQDDDHHHHDDDDDCDDDHHHHDDDDDDCDDHHHHDDDDDDDCDDHHHDHHHHHHHADDHHDHHHHHHHHADHHDHHHHHHHHHAHHDHHHHHHHHHHAHDHHHHHHHHHHHA"],["HU","BB vs Open",5,"IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII....IIIIIIIII....IIIIIIIII....IIIII..II....III.....I....III......I...III.......I..III........I.III.........I"],["HU","BB vs Open",7,"HIIIIIIIIIIIIIHIIIII......IIHIIII......IIIIII.......IIIIII.......III..I.......I.....I......I......I.....I.......I....I........I...I.........I..I..........I.I...........I"],["HU","BB vs Open",10,"HIIIIIIIIIIIIIHIIHH.......IIHHHHH......IIHIHHHH.....IHHHIHHH.....IHHHHIHH.....I.HHHHIHH....I....HHIH....I......HIH...I.......HIH..I.........I..I..........I.I...........I"],["HU","BB vs Open",15,"JJJJIIIIIIIIIIJJHHHHHH....IIJHHHHHH....IIHJHHHHH....IHHHIHHHH....IHHHHIHHH....IHHHHHIHH....I....HHIHH...I.....HHIH...I......HHIH..I.......HHI..I..........I.I...........I"],["HU","BB vs Open",20,"JJJJJIIIIHHHHIJJJHHHHHHHHHIIJHHHHHHHHHHIHHJHHHHH....IHHHJHHHH....IHHHHIHHH....IHHHHHIHH....I....HHIHH...I.....HHIHH..I......HHIH..I.......HHI..I..........I.I...........I"],["HU","BB vs Open",25,"JJJJJJHHHHHHHRJJJHHHHHHHHHIIJHHHHHHHHHHIHHRHHHHH....IHHHRHHHH....IHHHHRHHH....HHHHHHIHH....HHHHHHHIHHH..H.....HHIHH..H.......HIH..H........HIH.H..........I.H...........I"],["HU","BB vs Limp",5,"MKKKKKKKKKKKKKMKKKKKKKKKKKKKMKKKKKKKKKKKKKMKKKKKKKKKKKKKKKKKMMMMMKKKKMKKKMMMMMKKKKMMKKMMMMMKKKKMMMKKMMMMKKKKMMMMKMMMMKKKKMMMMMKMMMKKKKMMMMMMKMMKKKKMMMMMMMKMKKKKMMMMMMMMK"],["HU","BB vs Limp",7,"LLLLLLKKKKKKK[L50K50]LLL[L50K50][L50K50]KKKKKKK[L50K50][L50K50]LL[L50K50][L50K50]KKKKKKK[L50K50][L50K50]KL[L50K50][L50K50]KMMMMMM[L50K50]KKKL[L50K50]KMMMMMMKKKMMKKMMMMMMKKKMMMKMMMMMMKKKMMMMKMMMMMKKKMMMMMKMMMMKKKMMMMMMKMMMKKKMMMMMMMKMMKKKMMMMMMMMKMKKKMMMMMMMMMK"],["HU","BB vs Limp",10,"LLLLLLKKKKKKK[L50K50]LLLLLK[K50M50][K50M50][K50M50][K50M50][K50M50][K50M50][L50K50][L50K50]LLLLK[K50M50][K50M50][K50M50][K50M50][K50M50][K50M50][L50K50]KKLLLMMMMMMM[L50K50]KKMLLMMMMMMMKKKMMLMMMMMMMKKKMMMLMMMMMMK[K50M50][K50M50]MMMMKMMMMMK[K50M50][K50M50]MMMMMKMMMMK[K50M50][K50M50]MMMMMMKMMMK[K50M50][K50M50]MMMMMMMKMMK[K50M50][K50M50]MMMMMMMMKMK[K50M50][K50M50]MMMMMMMMMK"],["HU","BB vs Limp",15,"LLLLLLKKKKKKKNLLLLLMMMMMMMNNLLLLMMMMMMMNNMLLLMMMMMMMNMMMLLMMMMMMMKMMMMLMMMMMMMKMMMMMLMMMMMMKMMMMMMKMMMMMKMMMMMMMKMMMMKMMMMMMMMKMMMKMMMMMMMMMKMMKMMMMMMMMMMKMKMMMMMMMMMMMK"],["HU","BB vs Limp",20,"LLLLLKKKK[K50M50][K50M50][K50M50][K50M50]NLLLOOMMMMMMMNNLLOOMMMMMMMNNMLOOMMMMMMMNMMMNOMMMMMMMKMMMMNOMMMMMMKMMMMMNMMMMMMKMMMMMMNMMMMMKMMMMMMMKMMMM[K50M50]MMMMMMMMKMMM[K50M50]MMMMMMMMMKMM[K50M50]MMMMMMMMMMKM[K50M50]MMMMMMMMMMMK"],["HU","BB vs Limp",25,"LLLNN[M50K50][M50K50][M50K50][M50K50]MMMMNLLLOOMMMMMMMNNLLOOMMMMMMMNMMLOOMMMMMMMNMMMNOMMMMMMM[M50K50]MMMMNOMMMMMM[M50K50]MMMMMNMMMMMM[M50K50]MMMMMMNMMMMM[M50K50]MMMMMMMKMMMM[M50K50]MMMMMMMMKMMM[M50K50]MMMMMMMMMKMM[M50K50]MMMMMMMMMMKM[M50K50]MMMMMMMMMMMK"],["HU","Call Open Shove",5,"PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP..PPPPPPPPPPP..PPPPPPPPPPP..PPPPPPPPPPP..PPPP.....PP..PPPP......P..PPPP.......P.PPPP........P"],["HU","Call Open Shove",10,"PPPPPPPPPPPPPPPPPPPP......PPPPPPP......PPPPPP.......PPP.P........PP...P.......P.....P......P......P.....P.......P....P........P...P.........P..P..........P.P...........P"],["HU","Call Open Shove",15,"PPPPPPPP.....PPPPP........PPPP.........P..P.........P...P........P....P.......P.....P.............P.............P.............P.........................................."],["HU","Call Open Shove",20,"PPPPP........PPP..........P.P..........P..P.........P...P.............P.............P.............P......................................................................"],["HU","Call Open Shove",25,"PPPPP........PPP..........P.P..........P..P.........P...P.............P.............P.............P......................................................................"]];
+const DATA=(()=>{try{const d=JSON.parse(localStorage.getItem('pst-rd')||'null');if(Array.isArray(d)&&d.length)return d}catch(e){}
+  location.replace('activer.html'+location.search);return[]})();
 const R='AKQJT98765432';
 const ORDER=[];for(let i=0;i<13;i++)for(let j=0;j<13;j++)ORDER.push(i===j?R[i]+R[i]:j>i?R[i]+R[j]+'s':R[j]+R[i]+'o');
 const CATS={OPEN:"Open 3-way",DEF:"Défense vs open · 3-way",DEFLIMP:"Défense vs limp · 3-way",COS:"Call vs open shove · 3-way",HU:"Heads-up"};
@@ -2776,14 +2814,14 @@ function dealCards(h){const r1=h[0],r2=h[1],suited=!(h.length===2||h[2]==='o');l
   do{s1=Math.floor(Math.random()*4);if(suited)s2=s1;else{do{s2=Math.floor(Math.random()*4)}while(s2===s1)}k++}
   while(k<40&&(LASTCARDS.includes(r1+s1)||LASTCARDS.includes(r2+s2)));
   LASTCARDS=[r1+s1,r2+s2];
-  return[[r1,s1],[r2,s2]].map(([r,s])=>`<div class="pc ${SUITS[s][1]}"><span class="r">${r==='T'?'10':r}</span><span class="s">${SUITS[s][0]}</span></div>`).join('')}
+  return[[r1,s1],[r2,s2]].map(([r,s])=>`<div class="pc ${SUITS[s][1]}" data-s="${SUITS[s][0]}"><span class="r">${r==='T'?'10':r}</span><span class="s">${SUITS[s][0]}</span></div>`).join('')}
 /* cartes exactes d'une capture, ex. « AsKh » */
 /* symboles dessinés (même taille pour ♠ ♥ ♦ ♣, quelle que soit la police du téléphone) */
 const SUITSVG=['<path d="M50 4C38 22 8 38 8 60c0 14 11 24 24 24 7 0 12-3 15-7-1 7-4 13-10 19h26c-6-6-9-12-10-19 3 4 8 7 15 7 13 0 24-10 24-24C92 38 62 22 50 4z"/>',
   '<path d="M50 94C30 76 6 60 6 34 6 18 18 8 31 8c9 0 16 5 19 12 3-7 10-12 19-12 13 0 25 10 25 26 0 26-24 42-44 60z"/>',
   '<path d="M50 3L88 50 50 97 12 50z"/>',
   '<circle cx="50" cy="27" r="21"/><circle cx="27" cy="56" r="21"/><circle cx="73" cy="56" r="21"/><path d="M44 58h12c0 16 4 27 13 36H31c9-9 13-20 13-36z"/>'].map(p=>`<svg class="sv" viewBox="0 0 100 100" aria-hidden="true">${p}</svg>`);
-function realCards(c){const I={s:0,h:1,d:2,c:3};return(c.match(/../g)||[]).map(x=>{const r=x[0],k=I[x[1]];return`<div class="pc ${SUITS[k][1]}" title="${r==='T'?'10':r}${SUITS[k][0]}"><span class="r">${r==='T'?'10':r}</span><span class="s">${SUITSVG[k]}</span></div>`}).join('')}
+function realCards(c){const I={s:0,h:1,d:2,c:3};return(c.match(/../g)||[]).map(x=>{const r=x[0],k=I[x[1]];return`<div class="pc ${SUITS[k][1]}" data-s="${SUITS[k][0]}" title="${r==='T'?'10':r}${SUITS[k][0]}"><span class="r">${r==='T'?'10':r}</span><span class="s">${SUITSVG[k]}</span></div>`}).join('')}
 /* filters */
 /* le menu se redessine à l'ouverture pour montrer les pourcentages à jour */
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='filters'&&e.target.open){PK=PK0();renderFilters()}},true);
@@ -2992,7 +3030,24 @@ const GMAX=20,PMAX=5;
 /* paliers : 20 bonnes réponses d'affilée = palier 1, 40 = palier 2 … 100 = palier 5 ; fête avec une médaille par palier (🥉 🥈 🥇 🏆 👑) et 5 étoiles ; badge « Palier » avec ses étoiles en haut à droite de la table tant que la série tient */
 const PLV=()=>'1';
 const tierOf=n=>Math.min(Math.floor(n/GMAX),PMAX);
-function dsGauge(n,up){const room=document.querySelector('#train .room');if(!room)return;let g=room.querySelector('.ds-gauge');
+/* style « table » : barre de série en haut de la table et bandeau de correction qui tombe d'en haut */
+document.body.classList.add('sk-tb');
+function tbBar(n,up){const room=document.querySelector('#train .room');if(!room)return;let b=room.querySelector('.tb-bar');
+  if(!b){b=document.createElement('div');b.className='tb-bar';b.innerHTML='<div class="n"></div><div class="t"><b></b> · <span class="pl"></span><div class="pb"><i></i></div></div><div class="m"></div>';room.insertBefore(b,room.firstChild)}
+  const k=Math.min(PMAX,Math.floor(n/GMAX)+1),top=n>=GMAX*PMAX,en=LANG==='en';
+  b.querySelector('.n').textContent=n;b.querySelector('b').textContent=en?'Clean streak':'Série sans faute';
+  b.querySelector('.pl').textContent=top?(en?'all tiers done':'tous les paliers'):(en?`tier ${k} at ${k*GMAX}`:`palier ${k} à ${k*GMAX}`);
+  b.querySelector('.pb i').style.width=(top?100:(n%GMAX)/GMAX*100)+'%';b.querySelector('.m').textContent=['🎯','🥉','🥈','🥇','🏆','👑'][Math.min(5,Math.floor(n/GMAX))];
+  if(up&&animOn()){const v=b.querySelector('.n');v.classList.remove('pop');void v.offsetWidth;v.classList.add('pop')}}
+let tbBanT=0;
+function tbBanner(v){const room=document.querySelector('#train .room');if(!room||!v)return;let b=room.querySelector('.tb-ban');
+  if(!b){b=document.createElement('div');b.className='tb-ban';b.setAttribute('aria-hidden','true');room.appendChild(b)}
+  const h=v.querySelector('strong'),l=v.querySelector('span');b.className='tb-ban '+(v.classList.contains('ko')?'ko':v.classList.contains('mix')?'mix':'ok');
+  const y=v.querySelector('.you'),need=y&&y.innerHTML.split('<br>')[1];
+  b.innerHTML=`<b class="h">${h?h.textContent:''}</b>${l?'<span>'+l.innerHTML+'</span>':''}${need?'<span><br>'+need+'</span>':''}`;void b.offsetWidth;b.classList.add('on');
+  clearTimeout(tbBanT);tbBanT=setTimeout(()=>b.classList.remove('on'),v.classList.contains('ko')?2600:1600)}
+function tbBanHide(){clearTimeout(tbBanT);const b=document.querySelector('#train .tb-ban');if(b)b.classList.remove('on')}
+function dsGauge(n,up){tbBar(n,up);const room=document.querySelector('#train .room');if(!room)return;let g=room.querySelector('.ds-gauge');
   if(!g){g=document.createElement('div');g.className='ds-gauge';g.setAttribute('aria-hidden','true');
     room.appendChild(g)}
   const pv=PLV(),big=pv==='2',M=big?GMAX*PMAX:GMAX;
@@ -3002,7 +3057,10 @@ function dsGauge(n,up){const room=document.querySelector('#train .room');if(!roo
   g.classList.toggle('drain',!up&&n===0);g.style.setProperty('--f',f);g.classList.toggle('zero',n===0);g.classList.toggle('full',big?n>=M:pv==='3'?n>=GMAX*PMAX:n>=GMAX);
   g.querySelector('.v').textContent=n;g.querySelectorAll('.tk').forEach(t=>t.classList.toggle('on',(big?n:fill)>=+t.dataset.k));fxTierBadge(n,up);
   if(up&&animOn()){g.classList.remove('up');void g.offsetWidth;g.classList.add('up');const v=g.querySelector('.v');v.classList.remove('pop');void v.offsetWidth;v.classList.add('pop')}}
-function dsStreak(ok,n,prev){const room=document.querySelector('#train .room');if(!room)return;dsGauge(n,ok);
+/* pour le salon #challenge : paliers atteints (20, 40 … 100 d'affilée) et meilleure série de la semaine, gardés sur l'appareil puis envoyés avec la progression */
+function chRecord(ok,n){if(!ok)return;try{const W=Math.floor((Date.now()+3*864e5)/(7*864e5));let b=JSON.parse(localStorage.getItem('spin-sbest')||'{}');if(b.w!==W)b={w:W,n:0};if(n>b.n){b.n=n;localStorage.setItem('spin-sbest',JSON.stringify(b))}
+  if(n%GMAX===0&&n<=GMAX*PMAX){const L=JSON.parse(localStorage.getItem('spin-tiers')||'[]');L.push({k:tierOf(n),n,at:Date.now()});localStorage.setItem('spin-tiers',JSON.stringify(L.slice(-20)))}}catch(e){}}
+function dsStreak(ok,n,prev){chRecord(ok,n);const room=document.querySelector('#train .room');if(!room)return;dsGauge(n,ok);
   if(!ok){room.classList.remove('ds-g1','ds-g2');if(prev>=3){setTimeout(()=>{sfx('end');dsToast(room,(LANG==='en'?'Streak over · ':'Fin de série · ')+prev,'end')},250)}return}
   room.classList.toggle('ds-g1',n>=3&&n<5);room.classList.toggle('ds-g2',n>=5);
   if(n<3)return;const t=(LANG==='en'?'Streak ×':'Série ×')+n+(n>=10?' !':'');
@@ -3190,7 +3248,7 @@ function freshHand(s,se){const series=se&&se.type==='100',seen=series?(se.seen||
   for(let k=0;k<60&&hi==null;k++){const h=pickHand(s);if(!seen.includes(h))hi=h}
   if(hi==null){const left=[...ORDER.keys()].filter(i=>!seen.includes(i));if(left.length){const w=left.map(i=>COMBOS[i]);let t=Math.random()*w.reduce((x,y)=>x+y,0);hi=left[left.length-1];for(let k=0;k<left.length;k++){t-=w[k];if(t<=0){hi=left[k];break}}}else hi=pickHand(s)}
   seen.push(hi);if(!series&&RECENT.length>30)RECENT.shift();return hi}
-function newHand(){
+function newHand(){tbBanHide();
   const se=st.series;
   if(se&&se.done>=se.total){showSummary();return}
   $('train').classList.remove('done');$('summary').hidden=true;renderSeries();
@@ -3214,9 +3272,9 @@ function newHand(){
   drawSeats(s,shot&&shot.stk);sfx('deal');
   let order=optionsFor(s);
   if(false){const FO=['FOLD','CHECK','LIMP','CALL','RAISE','RAISE13','ALLIN'];const fams=[...new Set(order.map(a=>FAMD(a,s.cat,s.spot)))].sort((x,y)=>FO.indexOf(x)-FO.indexOf(y));
-    $('answers').innerHTML=fams.map((fm,k)=>`<button class="ans" data-a="f:${fm}"><span class="sw" style="background:${fm==='FOLD'?'var(--cell-empty)':COL[order.find(a=>FAMD(a,s.cat,s.spot)===fm)]}"></span>${debName(fm,s.cat,s.spot)}<kbd>${k+1}</kbd></button>`).join('');
+    $('answers').innerHTML=fams.map((fm,k)=>`<button class="ans${fm==='FOLD'?' tb-f':''}" data-a="f:${fm}"><span class="sw" style="background:${fm==='FOLD'?'var(--cell-empty)':COL[order.find(a=>FAMD(a,s.cat,s.spot)===fm)]}"></span>${debName(fm,s.cat,s.spot)}<kbd>${k+1}</kbd></button>`).join('');
     order=null}
-  if(order)$('answers').innerHTML=order.map((a,k)=>`<button class="ans" data-a="${a}"><span class="sw" style="background:${a==='.'?'var(--cell-empty)':COL[a]}"></span>${actName(a,s.cat,s.spot)}<kbd>${k+1}</kbd></button>`).join('');
+  if(order)$('answers').innerHTML=order.map((a,k)=>`<button class="ans${a==='.'?' tb-f':''}" data-a="${a}"><span class="sw" style="background:${a==='.'?'var(--cell-empty)':COL[a]}"></span>${actName(a,s.cat,s.spot)}<kbd>${k+1}</kbd></button>`).join('');
   [...$('answers').children].forEach(b=>b.onclick=()=>answer(b.dataset.a));
   $('ahelp').hidden=!order;if(order)$('ahelp-l').innerHTML=order.map(a=>`<p><b>${actName(a,s.cat,s.spot)}</b> : ${actHelp(a,s.cat,s.spot)}</p>`).join('');
   $('feedback').hidden=true;$('next').hidden=true;
@@ -3298,7 +3356,7 @@ function answer(a){
       (!ok&&a!==null?`<span class="you">Toi : <b>${nm(a)}</b><br>Il fallait : ${right}</span>`:'')}
   /* quand tu te trompes : ce que veut dire l'action attendue */
   if(!ok){const want=cur.rng!=null?[target]:c.map(([x])=>x);v.insertAdjacentHTML('beforeend',`<span class="why">${want.map(x=>`<b>${nm(x)}</b> : ${actHelp(x,cur.s.cat,cur.s.spot)}`).join('<br>')}</span>`)}
-  showFbGrid(cur.s);
+  showFbGrid(cur.s);tbBanner(v);
   $('feedback').hidden=false;$('next').hidden=false;$('next').focus({preventScroll:true});
   /* vocabulaire Régulier : bonne réponse → main suivante toute seule, avec un basculement de la table ;
      mauvaise réponse → l'écran descend sur le tableau de range pour voir l'erreur */
@@ -6343,7 +6401,8 @@ body.deck2 #sm-multi .mt-c.d{color:#d11f2e}body.deck2 #sm-multi .mt-c.c{color:#1
       for(const bb of bbs){const x=per[v+'|'+bb];const ok=x&&x.n>=10&&100*x.ok/x.n>=VAL_P;if(ok)ready.push({k:v+'|'+bb,l:lb+' · '+bb+' BB'});else all=false}
       if(all)full.push({k:v,l:lb})}return{ready,full}};
   window.__doneLists=doneLists;
-  const progData=()=>{const o=ST();return{stats:{n:o.n||0,ok:o.ok||0,best:o.best||0},per:o.per||{},acq:o.acq||{},...doneLists()}};
+  const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'')||d}catch(e){return d}};
+  const progData=()=>{const o=ST();return{stats:{n:o.n||0,ok:o.ok||0,best:o.best||0},per:o.per||{},acq:o.acq||{},...doneLists(),tiers:jget('spin-tiers',[]),sbest:jget('spin-sbest',{})}};
   async function api(path,body,hdr){const r=await fetch(API+path,body?{method:'POST',headers:{'content-type':'application/json',...(hdr||{})},body:JSON.stringify(body)}:{headers:hdr||{}});let j={};try{j=await r.json()}catch(e){}return j}
   /* envoie la fiche du joueur ; renvoie 'ok', 'taken' ou 'offline' */
   async function pushMe(old){const p=getPs();if(!p)return'ok';
@@ -6358,14 +6417,14 @@ body.deck2 #sm-multi .mt-c.d{color:#d11f2e}body.deck2 #sm-multi .mt-c.c{color:#1
   setInterval(autoSync,60000);document.addEventListener('visibilitychange',()=>{if(document.hidden)autoSync()});setTimeout(autoSync,8000);
 
   /* politique de confidentialité, lisible dans l'appli (même texte que sur le site) */
-  const POLICY=`<h3>Politique de confidentialité</h3><p class="pp-d">Poker Spin Trainer · mise à jour le 20 décembre 2026</p>
+  const POLICY=`<h3>Politique de confidentialité</h3><p class="pp-d">Poker Spin Trainer · mise à jour le 21 décembre 2026</p>
 <p><b>En bref :</b> tes mains, tes captures et tes statistiques restent sur ton appareil. Seuls ton pseudo et, si tu l'acceptes, ta progression préflop sont envoyés sur notre serveur, pour que les coachs Poker Spin Trainer puissent la voir ; et si tu le veux, tes réussites sont annoncées sur notre Discord.</p>
 <h4>Qui est responsable</h4><p>Poker Spin Trainer (entreprise individuelle, France). Contact : pokerspintrainer@gmail.com</p>
 <h4>Ce qui reste sur ton appareil</h4><p>Réglages, statistiques d'entraînement, erreurs à revoir, mains tirées de tes historiques et de tes captures, mains de Spin Simulation, clé de licence. Les historiques et les captures sont lus sur ton appareil et ne sont jamais envoyés. Le mot de passe d'un export de mains n'est jamais enregistré.</p>
-<h4>Ce qui est envoyé sur notre serveur</h4><p><b>Ton pseudo</b>, pour le réserver (deux joueurs ne peuvent pas avoir le même), avec un jeton secret créé sur ton appareil qui prouve qu'il est à toi.</p><p><b>Ta progression préflop, seulement si tu coches « Les coachs peuvent voir ma progression »</b> : nombre de mains jouées, taux de réussite, record, et réussite par spot et par profondeur, spots acquis. Jamais tes mains, tes cartes, tes historiques ni tes captures.</p><p><b>But :</b> permettre aux coachs Poker Spin Trainer de suivre ta progression et de te conseiller. <b>Base légale :</b> ton consentement, que tu peux retirer à tout moment.</p><p><b>Qui peut la voir :</b> uniquement les coachs à qui nous avons donné un code coach. Elle n'est ni vendue, ni utilisée pour de la publicité.</p><p><b>Salon #challenge du Discord, seulement si tu coches « Publier mes réussites sur le Discord »</b> : ton pseudo, les profondeurs que tu valides, les spots que tu acquiers, et chaque lundi ton nombre de mains de la semaine dans le classement. Ces messages sont visibles par tous les membres du serveur Discord Poker Spin Trainer et hébergés par Discord. Décocher la case arrête les publications ; pour faire retirer un message déjà publié, écris-nous.</p><p><b>Où :</b> sur un serveur Cloudflare (Cloudflare, Inc., sous-traitant ; des transferts hors de l'Union européenne peuvent avoir lieu, encadrés par les clauses contractuelles types de la Commission européenne).</p><p><b>Combien de temps :</b> tant que tu laisses la case coach cochée. Décocher la case ou toucher « Effacer mes données du serveur » efface ta progression tout de suite ; l'effacement efface aussi ton pseudo. Une fiche sans activité depuis 2 ans est supprimée.</p>
+<h4>Ce qui est envoyé sur notre serveur</h4><p><b>Ton pseudo</b>, pour le réserver (deux joueurs ne peuvent pas avoir le même), avec un jeton secret créé sur ton appareil qui prouve qu'il est à toi.</p><p><b>Ta progression préflop, seulement si tu coches « Les coachs peuvent voir ma progression »</b> : nombre de mains jouées, taux de réussite, record, et réussite par spot et par profondeur, spots acquis. Jamais tes mains, tes cartes, tes historiques ni tes captures.</p><p><b>But :</b> permettre aux coachs Poker Spin Trainer de suivre ta progression et de te conseiller. <b>Base légale :</b> ton consentement, que tu peux retirer à tout moment.</p><p><b>Qui peut la voir :</b> uniquement les coachs à qui nous avons donné un code coach. Elle n'est ni vendue, ni utilisée pour de la publicité.</p><p><b>Salon #challenge du Discord, seulement si tu coches « Publier mes réussites sur le Discord »</b> : ton pseudo, les profondeurs que tu valides, les spots que tu acquiers, les paliers que tu atteins (séries de bonnes réponses d'affilée), et chaque lundi ton nombre de mains et ta meilleure série de la semaine dans le classement. Ces messages sont visibles par tous les membres du serveur Discord Poker Spin Trainer et hébergés par Discord. Décocher la case arrête les publications ; pour faire retirer un message déjà publié, écris-nous.</p><p><b>Où :</b> sur un serveur Cloudflare (Cloudflare, Inc., sous-traitant ; des transferts hors de l'Union européenne peuvent avoir lieu, encadrés par les clauses contractuelles types de la Commission européenne).</p><p><b>Combien de temps :</b> tant que tu laisses la case coach cochée. Décocher la case ou toucher « Effacer mes données du serveur » efface ta progression tout de suite ; l'effacement efface aussi ton pseudo. Une fiche sans activité depuis 2 ans est supprimée.</p>
 <h4>Autres connexions</h4><p>Vérification de la licence (liste des clés hébergée sur GitHub) ; polices de caractères (Google Fonts) ; achats et abonnements par Google Play, qui traite le paiement (nous ne voyons jamais ta carte) ; parties multijoueurs (ton pseudo de table est visible des autres joueurs) ; publicités Google AdMob si elles sont activées, avec ton choix de consentement demandé avant. Ces services voient l'adresse IP de la connexion, comme pour toute page web.</p>
 <h4>La sauvegarde et le partage</h4><p>Les fichiers de sauvegarde et de partage sont créés là où tu choisis et envoyés à qui tu choisis. Nous n'y avons pas accès.</p>
-<h4>Tes droits</h4><p>Accès, rectification (change ton pseudo dans Réglages › Partage), effacement, retrait du consentement : directement dans l'appli, ou en écrivant à pokerspintrainer@gmail.com. Tu peux aussi saisir la CNIL (cnil.fr).</p>
+<h4>Tes droits</h4><p>Accès, rectification (pour corriger ton pseudo, écris-nous : il est bloqué une fois choisi), effacement, retrait du consentement : directement dans l'appli, ou en écrivant à pokerspintrainer@gmail.com. Tu peux aussi saisir la CNIL (cnil.fr).</p>
 <h4>Âge</h4><p>L'appli est réservée aux personnes majeures (18 ans et plus).</p>
 <h4>Changements</h4><p>Toute modification sera publiée ici et sur le site, avec sa date.</p>`;
   function showPolicy(){document.querySelectorAll('.pp-modal').forEach(x=>x.remove());const M=document.createElement('div');M.className='pv-modal pp-modal';
@@ -6509,117 +6568,39 @@ body.deck2 #sm-multi .mt-c.d{color:#d11f2e}body.deck2 #sm-multi .mt-c.c{color:#1
 })();
 </script>
 <script>
-/* Licence amis, liée à l'appareil, avec date de fin et annulation à distance.
-   Clé = PRENOM-XXXX-XXXX-EEEE (EEEE = date de fin, 0000 = illimitée ; les anciennes clés PRENOM-XXXX-XXXX restent illimitées).
-   Vérification hors ligne ; quand il y a internet (à l'ouverture, au retour dans l'appli et toutes les 2 minutes), l'appli lit la liste des clés annulées. */
-(()=>{const PLAY=!!(window.PST_PAY&&PST_PAY.store);if(PLAY)window.PST_LICENCE='play';
-  const SECRET='b82296d87119b39efd9f2f50',AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',LS='pst-licence-v2',LSID='pst-device-local',
-    REVOKE_URL='https://raw.githubusercontent.com/jeanmarie2/spin-keys-list/main/revoked.txt',LSREV='pst-revoked',
-    ALLOW_URL='https://raw.githubusercontent.com/jeanmarie2/spin-keys-list/main/allowed.txt',LSALLOW='pst-allowed',LSSEEN='pst-last-day',
-    DAY0=Date.UTC(2026,0,1);
+/* Licence de la version web : vérifiée par le serveur (le secret n'est plus dans la page).
+   activer.html enregistre la clé, le nom et les ranges ; ici, on revérifie la clé en ligne à l'ouverture,
+   au retour dans l'appli et toutes les 10 minutes. Sans vérification réussie depuis 3 jours : retour à l'activation. */
+(()=>{const AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',LSID='pst-device-local';
   function h53(s,seed){let a=0xdeadbeef^seed,b=0x41c6ce57^seed;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
     a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return 4294967296*(2097151&b)+(a>>>0)}
   function enc(v,w){let o='';for(let i=0;i<4;i++)o+=AL[Math.floor(v/Math.pow(32,i))%32];for(let i=0;i<4;i++)o+=AL[Math.floor(w/Math.pow(32,i))%32];return o.slice(0,4)+'-'+o.slice(4)}
-  const enc4=n=>{let o='';for(let i=0;i<4;i++)o+=AL[Math.floor(n/Math.pow(32,i))%32];return o},dec4=t=>{let n=0;for(let i=3;i>=0;i--){const k=AL.indexOf(t[i]);if(k<0)return -1;n=n*32+k}return n};
   function rawId(){let id='';
-    try{if(window.AndroidLic&&AndroidLic.deviceId)id='a:'+AndroidLic.deviceId()}catch(e){}
-    try{if(!id&&window.LicenseBridge&&LicenseBridge.deviceId){const w=LicenseBridge.deviceId();if(w)id='w:'+w}}catch(e){}
+    try{if(window.LicenseBridge&&LicenseBridge.deviceId){const w=LicenseBridge.deviceId();if(w)id='w:'+w}}catch(e){}
     if(!id||id.length<4){try{id=localStorage.getItem(LSID)||'';if(!id){id='b:'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem(LSID,id)}}catch(e){id='b:nostore'}}
     return id}
   const DEV=enc(h53(rawId(),3),h53(rawId(),5));
-  function code(name,dev,exp){const x=exp==null?'':'|'+exp;return enc(h53(SECRET+'|'+name+'|'+dev+x,7),h53(dev+'|'+name+x+'|'+SECRET,13))}
-  function clean(k){return String(k||'').toUpperCase().replace(/\s+/g,'').replace(/[–—_]/g,'-')}
-  const revHash=k=>h53('rev|'+clean(k),29).toString(36);
-  /* jour d'aujourd'hui, sans revenir en arrière si on recule l'horloge du téléphone */
-  function today(){const d=Math.floor((Date.now()-DAY0)/864e5);let seen=0;try{seen=+localStorage.getItem(LSSEEN)||0}catch(e){}
-    const t=Math.max(d,seen);try{localStorage.setItem(LSSEEN,String(t))}catch(e){}return t}
-  const dayStr=n=>new Date(DAY0+n*864e5).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
-  /* clés de test à la seconde : date de fin en secondes depuis le 1er janvier 2026 (6 caractères) */
-  const dec6=t=>{let n=0;for(let i=5;i>=0;i--){const k=AL.indexOf(t[i]);if(k<0)return -1;n=n*32+k}return n};
-  function nowSec(){const n=Math.floor((Date.now()-DAY0)/1000);let seen=0;try{seen=+localStorage.getItem(LSSEEN+'-s')||0}catch(e){}
-    const t=Math.max(n,seen);try{localStorage.setItem(LSSEEN+'-s',String(t))}catch(e){}return t}
-  const secStr=n=>{const d=new Date(DAY0+n*1000);return d.toLocaleDateString((LANG==='en'?'en-GB':'fr-FR'),{day:'numeric',month:'long',year:'numeric'})+(LANG==='en'?' at ':' à ')+d.toLocaleTimeString((LANG==='en'?'en-GB':'fr-FR'))};
-  const endStr=r=>r.sec?secStr(r.exp):dayStr(r.exp);
-  /* vérification en ligne obligatoire : à l'activation, puis au moins tous les 3 jours */
-  const GRACE=3*864e5;
-  function nowMs(){let seen=0;try{seen=+localStorage.getItem(LSSEEN+'-ms')||0}catch(e){}const t=Math.max(Date.now(),seen);try{localStorage.setItem(LSSEEN+'-ms',String(t))}catch(e){}return t}
-  function lastOk(){try{return +localStorage.getItem(LSREV+'-at')||0}catch(e){return 0}}
-  const stale=()=>nowMs()-lastOk()>GRACE;
-  /* liste blanche : quand le fichier allowed.txt contient « mode: actif », seules les clés qui y figurent marchent */
-  const okHash=k=>h53('ok|'+clean(k),31).toString(36);
-  function allowText(){try{return localStorage.getItem(LSALLOW)||''}catch(e){return ''}}
-  const allowOn=()=>/^\s*mode\s*:\s*actif\s*$/im.test(allowText());
-  const allowed=k=>allowText().split(/\s+/).includes(okHash(k));
-  function revoked(k){try{return (localStorage.getItem(LSREV)||'').split(/\s+/).includes(revHash(k))}catch(e){return false}}
-  /* {name, exp} si la clé est bonne pour cet appareil ; sinon {err} */
-  function check(k){const m=/^([A-Z0-9]{2,16})-([A-Z0-9]{4}-[A-Z0-9]{4})(?:-([A-Z0-9]{6}|[A-Z0-9]{4}))?$/.exec(clean(k));if(!m)return{err:'bad'};
-    const sec=!!m[3]&&m[3].length===6;
-    const exp=m[3]==null?null:sec?dec6(m[3]):dec4(m[3]);if(exp<0)return{err:'bad'};
-    if(code(m[1],DEV,sec?'s'+exp:exp)!==m[2])return{err:'bad'};
-    if(revoked(k))return{err:'revoked'};
-    if(allowOn()&&!allowed(k))return{err:'notallowed'};
-    if(sec?nowSec()>exp:(exp&&today()>exp))return{err:'expired',exp,sec};
-    if(stale())return{err:'offline',name:m[1]};
-    return{name:m[1],exp:exp||0,sec}}
-  /* version Play Store : la clé sert de code bêta-testeur (même clé liée à l'appareil, même liste blanche) */
-  if(PLAY){betaInit();return}
-  function betaInit(){const LSB='pst-beta-key',g=id=>document.getElementById(id),be=g('beta-err');
-    g('beta-dev').textContent=DEV;
-    g('beta-dev').parentElement.onclick=()=>{try{navigator.clipboard.writeText(DEV).then(()=>{g('beta-copied').textContent='Code copié'},()=>{})}catch(e){}};
-    g('pay-beta').onclick=()=>{g('beta').hidden=!g('beta').hidden;be.textContent=''};
-    /* hors ligne, l'accès reste ouvert : la liste est revérifiée dès qu'il y a internet */
-    const apply=()=>{let k='';try{k=localStorage.getItem(LSB)||''}catch(e){}if(!k){PST_PAY.beta(false);return}const r=check(k);PST_PAY.beta(!r.err||r.err==='offline')};
-    const msg=r=>r.err==='bad'?'Code non valable sur cet appareil. Vérifie qu\'il est bien recopié et fait pour le code de ton appareil.':
-      r.err==='revoked'?'Ce code a été annulé.':r.err==='notallowed'?'Ce code n\'est pas encore autorisé. Demande sur Discord qu\'on l\'active, puis touche Activer.':
-      r.err==='expired'?'Ce code a expiré le '+endStr(r)+'.':'Code non valable.';
-    let busy=false;
-    function go(){if(busy)return;const k=g('beta-key').value;let r=check(k);if(r.err==='bad'){be.textContent=msg(r);return}
-      busy=true;g('beta-go').disabled=true;be.textContent='Vérification en ligne…';
-      fetchList().then(()=>{r=check(k);if(r.err){be.textContent=msg(r);return}
-        try{localStorage.setItem(LSB,clean(k))}catch(e){}be.textContent='';g('beta').hidden=true;PST_PAY.beta(true)},
-        ()=>{be.textContent='Pas de connexion internet. Connecte-toi puis touche Activer : le code doit être vérifié en ligne.'})
-      .finally(()=>{busy=false;g('beta-go').disabled=false})}
-    g('beta-go').onclick=go;g('beta-key').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
-    apply();
-    const sync=()=>{let k='';try{k=localStorage.getItem(LSB)||''}catch(e){}if(k)fetchList().then(apply).catch(()=>{})};
-    sync();setInterval(sync,12e4);
-    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){apply();sync()}})}
-  const box=document.getElementById('lic'),err=document.getElementById('lic-err');
-  function lock(r){box.hidden=false;window.PST_LICENCE=null;
-    if(r.err==='offline'){let k='';try{k=localStorage.getItem(LS)||''}catch(e){}document.getElementById('lic-key').value=k}
-    err.textContent=r.err==='offline'?'Connecte-toi à internet puis touche Activer : l\'appli vérifie ta clé au moins tous les 3 jours.':r.err==='revoked'?'Cette clé a été annulée. Demande une nouvelle clé sur Discord.':r.err==='notallowed'?'Cette clé n\'est pas (ou plus) autorisée. Demande sur Discord qu\'on l\'active.':r.err==='expired'?'Ta clé a expiré le '+endStr(r)+'. Demande une nouvelle clé sur Discord.':''}
-  let saved=null;try{saved=localStorage.getItem(LS)}catch(e){}
-  document.getElementById('lic-dev').textContent=DEV;
-  document.getElementById('lic-dev').onclick=()=>{try{navigator.clipboard.writeText(DEV).then(()=>{document.getElementById('lic-copied').textContent='Code copié'},()=>{})}catch(e){}};
-  const r0=check(saved);if(r0.err){if(saved)lock(r0);else box.hidden=false}else window.PST_LICENCE=r0.name;
-  window.PST_DEVICE=DEV;
-  function fetchList(){const get=u=>fetch(u+'?t='+Date.now(),{cache:'no-store'});
-    return Promise.all([get(REVOKE_URL).then(r=>r.ok?r.text():Promise.reject()),
-      get(ALLOW_URL).then(r=>r.ok?r.text():r.status===404?'':Promise.reject())]).then(([t,a])=>{
-      try{localStorage.setItem(LSREV,t);localStorage.setItem(LSALLOW,a);localStorage.setItem(LSREV+'-at',String(nowMs()))}catch(e){}})}
+  const API='https://spin-multi.frkevin75.workers.dev/api/lic/open',LSW='pst-lic-web',GRACE=3*864e5;
+  const st=()=>{try{return JSON.parse(localStorage.getItem(LSW)||'null')}catch(e){return null}};
+  const out=why=>{try{localStorage.removeItem('pst-rd');localStorage.removeItem('pst-rd-v');if(why!=='offline')localStorage.removeItem(LSW)}catch(e){}
+    location.replace('activer.html?e='+why)};
+  let s=st();if(!s||!s.key){out('none');return}
+  const dead=()=>{s=st();if(!s)return out('none');if(s.until&&Date.now()>=s.until)return out('expired');if(Date.now()-(s.at||0)>GRACE)return out('offline')};
+  window.PST_LICENCE=s.name||'web';window.PST_DEVICE=DEV;
   let busy=false;
-  function go(){if(busy)return;const k=document.getElementById('lic-key').value;let r=check(k);
-    /* la clé est bonne pour cet appareil : on vérifie en ligne qu'elle n'est pas annulée avant d'ouvrir */
-    if(!r.err||r.err==='offline'||r.err==='notallowed'){busy=true;const btn=document.getElementById('lic-go');btn.disabled=true;err.textContent='Vérification en ligne…';
-      fetchList().then(()=>{r=check(k);if(r.err)return show(r);try{localStorage.setItem(LS,clean(k))}catch(e){}window.PST_LICENCE=r.name;box.hidden=true;err.textContent=''},
-        ()=>{err.textContent='Pas de connexion internet. Connecte-toi puis touche Activer : l\'appli doit vérifier ta clé en ligne.'})
-      .finally(()=>{busy=false;btn.disabled=false});return}
-    show(r)}
-  function show(r){if(r.err){err.textContent=r.err==='bad'?'Clé non valable sur cet appareil. Vérifie qu\'elle est bien recopiée et faite pour le code ci-dessus.':r.err==='revoked'?'Cette clé a été annulée.':r.err==='notallowed'?'Cette clé n\'est pas encore autorisée. Demande sur Discord qu\'on l\'active, puis touche Activer.':'Cette clé a expiré le '+endStr(r)+'.';return}}
-  document.getElementById('lic-go').onclick=go;
-  document.getElementById('lic-key').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
-  /* liste des clés annulées : à l'ouverture, au retour dans l'appli et toutes les 2 minutes, seulement s'il y a internet */
-  function sync(force){let last=0;try{last=+localStorage.getItem(LSREV+'-at')||0}catch(e){}
-    if(!force&&Date.now()-last<3e4)return;
-    fetchList().then(()=>{let k=null;try{k=localStorage.getItem(LS)}catch(e){}if(!k)return;const r=check(k);
-      if(r.err)lock(r);else if(!box.hidden){window.PST_LICENCE=r.name;box.hidden=true;err.textContent=''}}).catch(()=>{})}
-  sync(false);
-  /* revérifie la date de fin quand on revient dans l'appli */
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;let k=null;try{k=localStorage.getItem(LS)}catch(e){}if(k){const r=check(k);if(r.err)lock(r)}sync(false)});
-  window.PST_SYNC_REVOKED=()=>sync(true);
-  /* l'appli se rebloque d'elle-même à la fin de la clé, même si elle reste ouverte */
-  setInterval(()=>sync(false),12e4);
-  setInterval(()=>{if(!box.hidden)return;let k=null;try{k=localStorage.getItem(LS)}catch(e){}if(k){const r=check(k);if(r.err)lock(r)}},2000);
+  function check(){if(busy)return;busy=true;let v='';try{v=localStorage.getItem('pst-rd-v')||''}catch(e){}
+    fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:s.key,dev:DEV,v})})
+      .then(r=>r.json()).then(j=>{
+        if(!j.ok){if(['bad','revoked','expired','notallowed'].includes(j.error))out(j.error);return}
+        s={key:s.key,name:j.name,until:j.until||0,at:Date.now()};try{localStorage.setItem(LSW,JSON.stringify(s))}catch(e){}
+        window.PST_LICENCE=j.name;
+        /* ranges mises à jour sur le serveur : on les enregistre et on recharge */
+        if(j.data){try{localStorage.setItem('pst-rd',JSON.stringify(j.data));localStorage.setItem('pst-rd-v',j.v)}catch(e){}location.reload()}})
+      .catch(()=>{dead()}).finally(()=>{busy=false})}
+  dead();check();
+  window.PST_SYNC_REVOKED=check;
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){dead();check()}});
+  setInterval(check,6e5);setInterval(dead,6e4);
 })();
 </script>
 

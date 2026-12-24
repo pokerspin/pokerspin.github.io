@@ -1,8 +1,8 @@
 /* Poker Spin Trainer, version web : l'appli marche sans internet une fois ouverte.
    La page est servie depuis le cache tout de suite, et mise à jour en arrière-plan
    quand il y a internet (la nouvelle version s'affiche à l'ouverture suivante). */
-const CACHE = 'pst-web-v5.9.24';   // à changer à chaque version pour que les iPhone la reçoivent
-const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE = 'pst-web-v5.9.25';   // à changer à chaque version pour que les iPhone la reçoivent
+const CORE = ['./', './index.html', './activer.html', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -21,7 +21,8 @@ self.addEventListener('fetch', e => {
   // listes de clés : toujours en ligne, jamais en cache
   if (url.hostname === 'raw.githubusercontent.com') return;
   const isPage = req.mode === 'navigate';
-  const key = isPage ? './index.html' : req;
+  // page d'activation (version web) : rangée à part, pour ne jamais remplacer l'appli dans le cache
+  const key = isPage ? (url.pathname.endsWith('activer.html') ? './activer.html' : './index.html') : req;
   // la page : d'abord en ligne (nouvelle version tout de suite), le cache seulement sans internet
   if (isPage) {
     e.respondWith(fetch(req).then(r => {
