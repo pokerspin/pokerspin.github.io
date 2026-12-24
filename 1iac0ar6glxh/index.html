@@ -5794,11 +5794,13 @@ const SIM=(()=>{
   /* ---------- multijoueur : salon et tables sur le serveur Cloudflare (le serveur distribue les cartes) ---------- */
   const MP_URL=(()=>{try{return localStorage.getItem('spin-mp-url')||''}catch(e){return''}})()||'wss://spin-multi.frkevin75.workers.dev/ws';
   const MP={ws:null,up:false,tries:0,lobby:[],online:0,t:null,paid:{},done:{},pid:'',name:'',err:''};
-  try{MP.pid=localStorage.getItem(LS+'-pid')||('p'+Math.random().toString(36).slice(2,12));localStorage.setItem(LS+'-pid',MP.pid);MP.name=localStorage.getItem(LS+'-name')||(localStorage.getItem('spin-pseudo')||'').slice(0,16)}catch(e){MP.pid='p'+Math.random().toString(36).slice(2,12)}
+  /* en multijoueur, le nom est toujours le pseudo choisi au départ dans l'appli (il ne se change pas ici) */
+  const mpPs=()=>{try{return(localStorage.getItem('spin-pseudo')||'').slice(0,16)}catch(e){return''}},mpTok=()=>{try{return localStorage.getItem('spin-ptoken')||''}catch(e){return''}};
+  try{MP.pid=localStorage.getItem(LS+'-pid')||('p'+Math.random().toString(36).slice(2,12));localStorage.setItem(LS+'-pid',MP.pid);MP.name=mpPs()}catch(e){MP.pid='p'+Math.random().toString(36).slice(2,12)}
   let mode='ai',choose=null,after=null;
   const mpOn=()=>MP_URL&&!MP_URL.startsWith('__');
   function mpConnect(){if(!mpOn()||MP.ws&&MP.ws.readyState<2)return;let ws;try{ws=new WebSocket(MP_URL)}catch(e){return}MP.ws=ws;
-    ws.onopen=()=>{MP.up=true;MP.tries=0;ws.send(JSON.stringify({t:'hello',pid:MP.pid,name:MP.name||tx('Joueur','Player')}));mpRefresh()};
+    ws.onopen=()=>{MP.up=true;MP.tries=0;MP.name=mpPs();ws.send(JSON.stringify({t:'hello',pid:MP.pid,name:MP.name,tok:mpTok()}));mpRefresh()};
     ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}try{mpMsg(m)}catch(err){console.log('mp',err)}};
     ws.onclose=()=>{const was=MP.up;MP.up=false;MP.ws=null;if(was)mpRefresh();if(!$('sim').hidden||MP.t){setTimeout(mpConnect,Math.min(15000,1000*2**MP.tries++))}}}
   const mpSend=m=>{try{if(MP.ws&&MP.ws.readyState===1){MP.ws.send(JSON.stringify(m));return true}}catch(e){}return false};
@@ -5806,7 +5808,7 @@ const SIM=(()=>{
   function mpRefresh(){if($('sim').hidden)return;const a=document.activeElement;if(a&&a.id==='sm-name')return;if(['menu','mpwait','choose','mpname'].includes(view)||(view==='play'&&G&&G.online))render()}
   const waiting=b=>MP.lobby.filter(t=>t.state==='wait'&&t.humans<3&&(b==null||t.buy===b)&&!(MP.t&&MP.t.id===t.id));
   function mpMsg(m){
-    if(m.t==='hi'){return}
+    if(m.t==='hi'){MP.shown=m.name||'';mpRefresh();return}
     if(m.t==='lobby'){MP.lobby=m.tables||[];MP.online=m.online||0;mpRefresh();return}
     if(m.t==='err'){MP.err=m.e;if(m.e==='gone'||m.e==='full'){view='menu';mode='mp'}mpRefresh();return}
     if(m.t!=='table')return;
@@ -5855,7 +5857,9 @@ const SIM=(()=>{
     view='end';mpSend({t:'done'});MP.t=null}
   function mpCreate(b){if(bank.v<b-1e-9)return;if(!MP.name)return askName(()=>mpCreate(b));MP.err='';mpSend({t:'create',buy:b})}
   function mpJoin(t){if(bank.v<t.buy-1e-9)return;if(!MP.name)return askName(()=>mpJoin(t));MP.err='';mpSend({t:'join',id:t.id})}
-  function askName(next){after=next;view='mpname';render()}
+  function askName(next){/* pas encore de pseudo : on passe par l'écran Bienvenue de l'appli */
+    const go=()=>{MP.name=mpPs();if(!MP.name)return;mpSend({t:'hello',pid:MP.pid,name:MP.name,tok:mpTok()});setTimeout(next,400)};
+    if(window.showWelcome)window.showWelcome(go);else{after=next;view='mpname';render()}}
   /* pendule : les secondes qui restent au joueur dont c'est le tour */
   /* pendule : secondes qui restent ; les 5 dernières en rouge, avec un tic et une vibration pour toi */
   let lastTick=-1;
@@ -5877,7 +5881,7 @@ const SIM=(()=>{
     const list=MP.lobby;let h=`<div class="card sm-lobby"><h3 class="gtitle">${tx('Tables ouvertes','Open tables')}</h3>`;
     h+=list.length?list.map(t=>`<div class="sm-tb ${t.state}"><span class="sm-b">${eur(t.buy)}</span><span class="sm-tx"><b>${tx('Table de ','Table of ')}${esc(t.host)}</b><small>${esc(t.players.join(', '))} · ${t.state==='wait'?tx(`${t.humans}/3 joueurs, en attente`,`${t.humans}/3 players, waiting`):tx('partie en cours','game in progress')}</small></span>${t.state==='wait'&&t.humans<3?`<button class="next" data-join="${t.id}"${bank.v<t.buy-1e-9?' disabled':''}>${tx('Rejoindre','Join')}</button>`:''}</div>`).join(''):`<p class="note2">${tx('Aucune table ouverte pour l’instant. Ouvre la tienne : les autres joueurs la verront ici.','No open table yet. Open yours: other players will see it here.')}</p>`;
     h+=`</div><div class="card"><h3 class="gtitle">${tx('Ouvrir une table','Open a table')}</h3><div class="sm-buys">${LV.map(L=>`<button class="next" data-open="${L.b}"${bank.v<L.b-1e-9?' disabled':''}>${eur(L.b)}</button>`).join('')}</div>
-      <p class="note2">${tx('La partie démarre seule à 3 joueurs. Tu peux aussi la lancer avant : les places libres sont prises par l’IA.','The game starts by itself with 3 players. You can also start it earlier: empty seats are taken by the AI.')}</p>${MP.name?`<p class="note2">${tx('Ton pseudo : ','Your nickname: ')}<b>${esc(MP.name)}</b> · <a href="#" id="sm-rename">${tx('changer','change')}</a></p>`:''}</div>`;
+      <p class="note2">${tx('La partie démarre seule à 3 joueurs. Tu peux aussi la lancer avant : les places libres sont prises par l’IA.','The game starts by itself with 3 players. You can also start it earlier: empty seats are taken by the AI.')}</p>${MP.name?`<p class="note2">${tx('Ton pseudo : ','Your nickname: ')}<b>${esc(MP.shown||MP.name)}</b> 🔒</p>${MP.shown==='Invité'?`<p class="note2">${tx('Ce pseudo est réservé par un autre téléphone : tu joues en « Invité ».','This nickname is reserved by another phone: you play as “Invité”.')}</p>`:''}`:''}</div>`;
     return h}
   function waitHtml(){const t=MP.t;if(!t)return'';const host=t.host===MP.pid;
     return `<div class="sm-banner"><span class="sm-x" style="font-size:2rem">${eur(t.buy)}</span><span class="sm-prize">${tx('Table multijoueur','Multiplayer table')}<small>${tx('en attente de joueurs','waiting for players')}</small></span></div>
@@ -5901,8 +5905,7 @@ const SIM=(()=>{
       if(mode==='ai'&&nTab()>1&&window.MT){const n=Math.max(1,Math.min(nTab(),Math.floor((bank.v+1e-9)/LV[li].b)));if(n>1){sfx('spin');MT.open(li,n);return}}
       if(mpOn()){choose=li;view='choose';render()}else{sfx('spin');newSpin(li)}});
     box.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{ac();mpCreate(+b.dataset.open)});
-    box.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>{ac();const t=MP.lobby.find(x=>x.id===b.dataset.join);if(t)mpJoin(t)});
-    const rn=$('sm-rename');if(rn)rn.onclick=e=>{e.preventDefault();askName(()=>{view='menu';render()})}}
+    box.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>{ac();const t=MP.lobby.find(x=>x.id===b.dataset.join);if(t)mpJoin(t)});}
   function render(){render1();try{tickClock()}catch(e){}if(TB)tellParent();
     /* CHECK / FOLD coché d'avance : check si c'est gratuit, sinon fold */
     if(G&&H&&G.pre===G.hand&&!H.done&&!H.runout&&H.turn===0&&view==='play'){G.pre=0;const g=legal(0),a=g.toCall>0?{t:'fold'}:{t:'check'};setTimeout(()=>{if(H&&H.turn===0&&!H.done)heroDo(a)},300)}}
